@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear Kit</title>
+<meta name="description" content="Clear is a UI kit in the style of see-through electronics from around 2000. Plain HTML and CSS, no framework.">
+<link rel="icon" href="../docs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="clear.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+/* This page's own part: where things stand. Nothing here says how a part of the kit looks. */
+:root{color-scheme:light;scroll-behavior:smooth;scroll-padding-top:24px}
+.wrap{display:grid;grid-template-columns:172px minmax(0,1fr) 268px;gap:0 56px;max-width:1360px;margin:0 auto;padding:48px 32px 160px}
+.top{grid-column:1/-1;margin:0 0 36px}.top h1{margin:0;font-size:40px;line-height:1.1;letter-spacing:-.03em}.top p{margin:8px 0 0;max-width:46em;color:var(--cl-ink-2)}.top .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+nav{position:sticky;top:24px;align-self:start}
+.side{position:sticky;top:24px;align-self:start}
+main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:72px}
+.group>h2{margin:0 0 4px;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.part{padding:28px 0 32px;border-top:1px solid var(--cl-line)}.group>.part:first-of-type{border:0}
+.part>header{display:flex;align-items:start;gap:16px;margin:0 0 20px}.part>header>div{flex:1;min-width:0}
+.part h3{margin:0;font-size:17px;line-height:1.35}.part header p{margin:2px 0 0;color:var(--cl-ink-2);font-size:15px;max-width:44em}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px 32px}
+.narrow{max-width:420px}
+.app{margin-top:20px;padding:20px 28px 26px;overflow:hidden}
+.app .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.app .tools .cl-field{flex:1 1 190px}
+.who{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap}
+td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}.wearing{display:flex;justify-content:space-between;align-items:baseline}.wearing output{font-size:14px;color:var(--cl-ink-2)}
+/* A theme shows its three colours: keys, shell, Primary. */
+.swatch{position:relative;height:40px;padding:0;border:0;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(90deg,var(--cl-key) 50%,var(--cl-shell) 50%);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
+.swatch::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:var(--cl-primary);box-shadow:0 0 0 2px var(--cl-surface)}
+.swatch[aria-pressed="true"]{outline:2px solid var(--cl-ink);outline-offset:2px}.swatch:focus-visible{outline:2px solid var(--cl-primary);outline-offset:2px}
+.colours{display:grid;gap:10px;margin:0 0 18px;font-size:14px}.colours label{display:flex;align-items:center;gap:10px;cursor:pointer}.colours span{flex:1}
+.colours output{font:500 12px/1 var(--cl-font-mono);color:var(--cl-ink-2)}
+.colours input{-webkit-appearance:none;appearance:none;width:32px;height:24px;margin:0;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;overflow:hidden;box-shadow:0 0 0 1px light-dark(rgb(0 0 0/.2),rgb(255 255 255/.24))}
+.colours input::-webkit-color-swatch-wrapper{padding:0}.colours input::-webkit-color-swatch{border:0}.colours input::-moz-color-swatch{border:0}
+.side .cl-segmented{display:grid;margin:0 0 12px}.side h2{margin:0 0 14px;font-size:17px;line-height:1.3}
+.side .cl-actions{margin-top:18px}.side .cl-actions .cl-primary{flex:1}
+@media (max-width:1180px){.wrap{grid-template-columns:172px minmax(0,1fr)}.side{position:static;grid-column:1/-1;margin:0 0 48px;order:-1}.top{order:-2}.colours{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 28px}.themes{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.app{padding:14px 16px 18px}.top h1{font-size:32px}main{gap:56px}}
+.code{position:relative;margin:0 0 14px;padding:14px 16px;overflow:auto;border-radius:12px;background:var(--cl-soft);font:500 13px/1.65 var(--cl-font-mono);color:var(--cl-ink);tab-size:2}
+.group>p{margin:0 0 14px;max-width:44em}.group code{font:500 .86em var(--cl-font-mono);padding:.12em .36em;border-radius:5px;background:var(--cl-soft)}.group .code code{padding:0;background:none;font-size:1em}
+.sub{margin:30px 0 10px;font-size:17px;line-height:1.35}
+/* Colours by what they mean. The swatches are the theme's own, so they change with it. */
+.roles{display:grid;margin:0;padding:0;list-style:none}.roles li{display:grid;grid-template-columns:44px 11em minmax(0,1fr);align-items:center;gap:0 16px;padding:12px 0;border-top:1px solid var(--cl-line)}.roles li:first-child{border:0}
+.roles i{width:44px;height:32px;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.14),rgb(255 255 255/.18))}.roles b{font-weight:600}.roles span{color:var(--cl-ink-2)}
+.rules{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:22px 32px}.rules b{display:block;margin-bottom:2px}.rules li{color:var(--cl-ink-2);font-size:15px}.rules b{color:var(--cl-ink);font-size:16px}
+@media (max-width:560px){.roles li{grid-template-columns:44px minmax(0,1fr)}.roles span{grid-column:2}}
+</style>
+</head>
+<body class="cl-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5l1 2h5l1-2H20"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></g></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h9.500a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H9.500a1 1 0 0 1-1-1V9.500M5.500 15.500a1 1 0 0 1-1-1V5.500a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+<header class="top"><h1>Clear Kit</h1><p>Opaque plastic for what you work with, see-through plastic for what lies on top. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui/blob/main/kit/CLEAR.md">Guide</a></p></header>
+
+<nav aria-label="Parts"><div class="cl-tabs cl-vertical">
+<a class="cl-tab" href="#use" aria-current="page">In use</a><a class="cl-tab" href="#start">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
+</div></nav>
+
+<main>
+<section class="group" id="use"><h2>In use</h2>
+<div class="cl-card app">
+  <div class="cl-tabs" role="tablist" aria-label="Team">
+    <button class="cl-tab" role="tab" type="button" id="a-t1" aria-controls="a-p1" aria-selected="true">Members</button>
+    <button class="cl-tab" role="tab" type="button" id="a-t2" aria-controls="a-p2" aria-selected="false" tabindex="-1">Invites</button>
+    <button class="cl-tab" role="tab" type="button" id="a-t3" aria-controls="a-p3" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <div class="cl-tabpanel" role="tabpanel" id="a-p1" aria-labelledby="a-t1">
+    <div class="tools">
+      <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
+      <div class="cl-segmented" role="radiogroup" aria-label="Show"><label><input type="radio" name="a-show" value="" checked>All</label><label><input type="radio" name="a-show" value="Admin">Admins</label></div>
+      <button class="cl-button cl-primary" type="button" commandfor="a-invite" command="show-modal"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button>
+    </div>
+    <div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th class="cl-number">Files</th><th><span class="cl-live">Actions</span></th></tr></thead><tbody id="a-rows"></tbody></table></div>
+    <div class="cl-empty" id="a-none" hidden><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><b>No members found</b><p>Check the spelling, or look for part of the name.</p></div>
+  </div>
+  <div class="cl-tabpanel" role="tabpanel" id="a-p2" aria-labelledby="a-t2" hidden><div class="cl-empty" id="a-noinv"><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><b>No open invites</b><p>People you invite show up here until they join.</p><button class="cl-button" type="button" commandfor="a-invite" command="show-modal">Invite someone</button></div><ul class="cl-list" id="a-inv"></ul></div>
+  <div class="cl-tabpanel" role="tabpanel" id="a-p3" aria-labelledby="a-t3" hidden>
+    <label class="cl-switch"><span><b>Members can invite others</b><small>Admins can always invite.</small></span><input type="checkbox" role="switch" checked></label>
+    <label class="cl-switch"><span><b>Ask for a second step at sign-in</b><small>A code from an app or a security key.</small></span><input type="checkbox" role="switch"></label>
+  </div>
+</div>
+<div class="cl-menu cl-end" id="a-menu" popover aria-label="Member"><button class="cl-item" type="button" data-do="role"></button><button class="cl-item" type="button" data-do="mail">Copy email address</button><hr class="cl-separator"><button class="cl-item cl-danger" type="button" data-do="out">Remove from team…</button></div>
+<dialog class="cl-dialog" id="a-invite" aria-labelledby="a-it" closedby="any"><form id="a-form" novalidate><div class="cl-plate"><h2 id="a-it">Invite to the team</h2>
+  <label class="cl-label" for="a-mail">Email address</label><div class="cl-field"><input id="a-mail" name="mail" type="email" required autocomplete="off" aria-errormessage="a-me"></div><p class="cl-help cl-error" id="a-me">Enter an email address, such as name@example.com.</p>
+  <label class="cl-label" for="a-role" style="margin-top:20px">Role</label><select class="cl-select" id="a-role" name="role"><option>Member</option><option>Admin</option><option>Guest</option></select>
+</div><div class="cl-actions"><button class="cl-button" type="button" commandfor="a-invite" command="close">Cancel</button><button class="cl-button cl-primary" type="submit"><i class="cl-spinner"></i>Send invite</button></div></form></dialog>
+</section>
+
+<section class="group" id="start"><h2>Get started</h2>
+<p>Copy <code>clear.css</code> and <code>clear.js</code> into your project. There is nothing to install or build.</p>
+<pre class="code"><code>&lt;link rel="stylesheet" href="clear.css">
+&lt;link rel="stylesheet" href="themes.css">   &lt;!-- only for the ready themes -->
+
+&lt;html data-cl-theme="bondi" style="color-scheme: light dark">
+&lt;body class="cl-page">
+  &lt;button class="cl-button cl-primary" type="button">Save&lt;/button>
+  &lt;script src="clear.js">&lt;/script>
+&lt;/body></code></pre>
+<p>Every part below has a key that copies its HTML. <code>CLEAR.md</code> holds the same parts and rules as text, so an AI agent can read it and build screens with the kit.</p>
+</section>
+
+<section class="group" id="foundations"><h2>Foundations</h2>
+<h3 class="sub">Colours</h3>
+<p>You set these. Everything else, such as edges, shades, print and glow, is worked out from them.</p>
+<ul class="roles">
+<li><i style="--c:var(--cl-primary)"></i><b>Primary</b><span>What is on, how much, what is unread, and the main key.</span></li>
+<li><i style="--c:var(--cl-key)"></i><b>Keys</b><span>The opaque plastic of buttons, selects and segmented controls.</span></li>
+<li><i style="--c:var(--cl-shell)"></i><b>Shell</b><span>The clear plastic of menus, popovers, dialogs and toasts.</span></li>
+<li><i style="--c:var(--cl-surface)"></i><b>Surface</b><span>The ground of the page.</span></li>
+<li><i style="--c:var(--cl-danger)"></i><b>Danger</b><span>What cannot be undone, and what went wrong. Amber if Primary is red.</span></li>
+</ul>
+<h3 class="sub">Sizes</h3>
+<div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Class</th><th class="cl-number">Text</th><th class="cl-number">Key height</th><th>For</th></tr></thead><tbody>
+<tr><th scope="row">cl-small</th><td class="cl-number">14 px</td><td class="cl-number">28 px</td><td>Tools with much on one screen</td></tr>
+<tr><th scope="row">none</th><td class="cl-number">16 px</td><td class="cl-number">36 px</td><td>Most pages</td></tr>
+<tr><th scope="row">cl-large</th><td class="cl-number">18 px</td><td class="cl-number">44 px</td><td>Few, important things</td></tr>
+</tbody></table></div>
+<h3 class="sub">Rules</h3>
+<ol class="rules">
+<li><b>One main key</b>At most one Primary button in view.</li>
+<li><b>Clear plastic lies on top</b>Use it only for menus, popovers, dialogs and toasts. In the page itself there is nothing behind it to see.</li>
+<li><b>Primary has a meaning</b>It says on, how much, unread or main. It is not decoration.</li>
+<li><b>Light shows where you are</b>The open tab, the chosen row and the active field glow. Nothing else does.</li>
+<li><b>Never colour alone</b>A sign or a word always says the same thing.</li>
+<li><b>Undo before asking</b>If it can be undone, do it and offer Undo. Ask only when it cannot.</li>
+</ol>
+</section>
+
+<section class="group" id="actions"><h2>Actions</h2>
+<section class="part" id="button"><header><div><h3>Button</h3><p>Primary is the one key that matters most on a screen. Ghost is for keys that come in rows, such as in a toolbar or a table.</p></div></header><div class="demo bar">
+  <button class="cl-button cl-primary" type="button">Save</button>
+  <button class="cl-button" type="button">Cancel</button>
+  <button class="cl-button cl-ghost" type="button">Skip</button>
+  <button class="cl-button cl-primary cl-danger" type="button">Delete</button>
+  <button class="cl-button cl-square" type="button" aria-label="Reply" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg></button>
+  <button class="cl-button" type="button" disabled>Not available</button>
+  <button class="cl-button cl-primary" type="button" aria-busy="true"><i class="cl-spinner"></i>Saving</button>
+</div></section>
+<section class="part" id="split"><header><div><h3>Split button</h3><p>One way of doing it at hand, the others behind the arrow. Both halves belong to the same action.</p></div></header><div class="demo bar">
+  <div class="cl-split" role="group" aria-label="Reply">
+    <button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span></button>
+    <button class="cl-button cl-primary" type="button" aria-label="More ways to reply" popovertarget="m2"><svg class="cl-icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+  </div>
+  <div class="cl-menu cl-end" id="m2" popover>
+    <button class="cl-item" type="button"><span>Reply all</span></button>
+    <button class="cl-item" type="button"><span>Forward</span></button>
+  </div>
+</div></section>
+<section class="part" id="toggle"><header><div><h3>Toggle</h3><p>On or off by itself, such as bold or starred. It stays down while it is on. A setting that needs a sentence is a switch.</p></div></header><div class="demo bar">
+  <div class="cl-toggles" role="group" aria-label="Text style">
+    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="true" aria-label="Bold"><b>B</b></button>
+    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Italic"><i>I</i></button>
+    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Underline"><u>U</u></button>
+  </div>
+  <button class="cl-button cl-toggle" type="button" aria-pressed="false"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg>Star</button>
+</div></section>
+<section class="part" id="size"><header><div><h3>Sizes</h3><p>One class on a part, or on anything around it. Type goes 14, 16, 18.</p></div></header><div class="demo bar">
+  <button class="cl-button cl-small" type="button">Small</button>
+  <button class="cl-button" type="button">Medium</button>
+  <button class="cl-button cl-large" type="button">Large</button>
+</div></section>
+<section class="part" id="menu"><header><div><h3>Menu</h3><p>What can be done with one thing. Up to about ten items; for a longer list to choose from, use Select.</p></div></header><div class="demo bar">
+  <button class="cl-button" type="button" popovertarget="m1">More</button>
+  <div class="cl-menu" id="m1" popover>
+    <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span><kbd class="cl-kbd">R</kbd></button>
+    <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg><span>Star</span><kbd class="cl-kbd">S</kbd></button>
+    <button class="cl-item" type="button" disabled><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Move to inbox</span></button>
+    <hr class="cl-separator">
+    <button class="cl-item cl-danger" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></button>
+  </div>
+</div></section>
+</section>
+
+<section class="group" id="inputs"><h2>Inputs</h2>
+<section class="part" id="field"><header><div><h3>Text field</h3><p>The lamp under the words shows where you are typing. It turns red when something is wrong, with a line that says what to do.</p></div></header><div class="demo two">
+  <div>
+    <label class="cl-label" for="f1">Full name</label>
+    <div class="cl-field"><input id="f1" type="text" value="Hana Mori" aria-describedby="f1h"></div>
+    <p class="cl-help" id="f1h">Shown to everyone in the team.</p>
+  </div>
+  <div>
+    <label class="cl-label" for="f2">Email address</label>
+    <div class="cl-field"><input id="f2" type="email" value="hana@" aria-invalid="true" aria-errormessage="f2e"></div>
+    <p class="cl-help cl-error" id="f2e">Enter a full address, such as name@example.com.</p>
+  </div>
+  <div>
+    <label class="cl-label" for="f3">Note</label>
+    <div class="cl-field"><textarea id="f3" placeholder="Add a note"></textarea></div>
+  </div>
+  <div>
+    <label class="cl-label" for="f4">Workspace address</label>
+    <div class="cl-field"><input id="f4" type="text" value="studio-kiln" disabled></div>
+  </div>
+</div></section>
+<section class="part" id="checkbox"><header><div><h3>Checkbox and radio</h3><p>Checkbox for any number of things, radio for one of a few that need a line of explanation.</p></div></header><div class="demo two">
+  <div>
+    <label class="cl-checkbox"><input type="checkbox" checked><span>Mentions</span></label>
+    <label class="cl-checkbox"><input type="checkbox"><span>Comments<small>Only on files you follow.</small></span></label>
+    <label class="cl-checkbox"><input type="checkbox" disabled><span>Weekly report</span></label>
+  </div>
+  <div role="radiogroup" aria-label="Who can open the link">
+    <label class="cl-radio"><input type="radio" name="r1" checked><span>Only invited people</span></label>
+    <label class="cl-radio"><input type="radio" name="r1"><span>Anyone with the link<small>No sign-in needed.</small></span></label>
+  </div>
+</div></section>
+<section class="part" id="switch"><header><div><h3>Switch</h3><p>Turns one thing on or off at once, without a Save key.</p></div></header><div class="demo narrow">
+  <label class="cl-switch"><span><b>Email me about new comments</b><small>At most once an hour.</small></span><input type="checkbox" role="switch" checked></label>
+  <label class="cl-switch"><span><b>Play a sound</b></span><input type="checkbox" role="switch"></label>
+</div></section>
+<section class="part" id="select"><header><div><h3>Select</h3><p>One out of many. It is as wide as its longest choice needs, not as wide as the page.</p></div></header><div class="demo">
+  <label class="cl-label" for="s1">Time zone</label>
+  <select class="cl-select" id="s1"><option>London</option><option>Berlin</option><option>Delhi</option><option selected>Tokyo</option><option>Auckland</option><option>Los Angeles</option><option>New York</option></select>
+</div></section>
+<section class="part" id="combobox"><header><div><h3>Combobox</h3><p>One out of so many that typing is quicker than looking. It is a text field with a datalist. Only what is on the list counts, unless the input has data-cl-free.</p></div></header><div class="demo narrow">
+  <label class="cl-label" for="c1">City</label>
+  <div class="cl-field cl-combobox"><input id="c1" type="text" list="cities" value="Tokyo"></div>
+  <datalist id="cities"><option>Amsterdam</option><option>Auckland</option><option>Bangkok</option><option>Berlin</option><option>Buenos Aires</option><option>Cairo</option><option>Chicago</option><option>Copenhagen</option><option>Dublin</option><option>Helsinki</option><option>Hong Kong</option><option>Istanbul</option><option>Lisbon</option><option>London</option><option>Los Angeles</option><option>Madrid</option><option>Mexico City</option><option>Montréal</option><option>Mumbai</option><option>Nairobi</option><option>New York</option><option>Osaka</option><option>Oslo</option><option>Paris</option><option>Rome</option><option>São Paulo</option><option>Seoul</option><option>Singapore</option><option>Stockholm</option><option>Sydney</option><option>Taipei</option><option>Tokyo</option><option>Toronto</option><option>Vienna</option><option>Zürich</option></datalist>
+</div></section>
+<section class="part" id="number"><header><div><h3>Number field</h3><p>A small whole number that is often changed by one or two. It rolls like a counter. Type over it, use the arrow keys, or hold a key down.</p></div></header><div class="demo">
+  <div class="cl-number-field" role="group" aria-label="Copies">
+    <button class="cl-button cl-square" type="button" data-cl-step="-1" aria-label="One less"><svg class="cl-icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <span class="cl-counter"><input type="number" min="0" max="999" value="12" aria-label="Copies"></span>
+    <button class="cl-button cl-square" type="button" data-cl-step="1" aria-label="One more"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+</div></section>
+<section class="part" id="segmented"><header><div><h3>Segmented control</h3><p>One of two to four, all in view. For how something is shown, not for going to another page.</p></div></header><div class="demo">
+  <div class="cl-segmented" role="radiogroup" aria-label="View">
+    <label><input type="radio" name="g1" checked>Day</label>
+    <label><input type="radio" name="g1">Week</label>
+    <label><input type="radio" name="g1">Month</label>
+  </div>
+</div></section>
+<section class="part" id="slider"><header><div><h3>Slider</h3><p>A rough amount between two ends. For an exact number, use a text field.</p></div></header><div class="demo narrow">
+  <input class="cl-slider" type="range" min="0" max="100" value="64" aria-label="Volume">
+</div></section>
+<section class="part" id="upload"><header><div><h3>File upload</h3><p>The file is a disc, and how far it is in is the progress. You send the file; the kit shows how it goes. The eject key stops it, or takes the file out again.</p></div></header><div class="demo narrow" data-code="&lt;div class=&quot;cl-upload&quot; id=&quot;up&quot;>&lt;input type=&quot;file&quot; aria-label=&quot;Attach a file&quot;>&lt;/div>&#10;&lt;script>&#10;  Clear.upload('#up', async (file, { progress, signal }) => {&#10;    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1&#10;  });&#10;&lt;/script>">
+  <div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
+</div></section>
+</section>
+
+<section class="group" id="navigation"><h2>Navigation</h2>
+<section class="part" id="tabs"><header><div><h3>Tabs</h3><p>Pages of one thing. The lamp shows which is open and falls on the page below it.</p></div></header><div class="demo">
+  <div class="cl-tabs" role="tablist" aria-label="File">
+    <button class="cl-tab" role="tab" type="button" id="t1" aria-controls="p1" aria-selected="true">Overview</button>
+    <button class="cl-tab" role="tab" type="button" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Comments</button>
+    <button class="cl-tab" role="tab" type="button" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">History</button>
+  </div>
+  <div class="cl-tabpanel" role="tabpanel" id="p1" aria-labelledby="t1">Shell sample B, 2.4&nbsp;mm walls.</div>
+  <div class="cl-tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>Three comments, all resolved.</div>
+  <div class="cl-tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>Changed by Hana Mori on Tuesday.</div>
+</div></section>
+<section class="part" id="sidebar"><header><div><h3>Vertical tabs</h3><p>The same for the main places of an app, down its left side. Use links, and aria-current for the one you are at.</p></div></header><div class="demo" style="max-width:210px">
+  <nav class="cl-tabs cl-vertical" aria-label="Mail">
+    <a class="cl-tab" href="#sidebar" aria-current="page"><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span></a>
+    <a class="cl-tab" href="#sidebar"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg><span>Starred</span></a>
+    <a class="cl-tab" href="#sidebar"><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Trash</span></a>
+  </nav>
+</div></section>
+<section class="part" id="accordion"><header><div><h3>Accordion</h3><p>Things most people skip. Each opens by itself. Give them the same name if only one may be open.</p></div></header><div class="demo narrow">
+  <details class="cl-accordion" open><summary>Shell</summary><p>Clear polycarbonate, 2.4&nbsp;mm thick. Two halves, held by four corner screws.</p></details>
+  <details class="cl-accordion"><summary>Keys</summary><p>Solid caps on a rubber membrane. They can be pulled off and washed.</p></details>
+  <details class="cl-accordion"><summary>Care</summary><p>Wipe it with a soft, damp cloth. Alcohol turns clear plastic cloudy.</p></details>
+</div></section>
+</section>
+
+<section class="group" id="display"><h2>Display</h2>
+<section class="part" id="table"><header><div><h3>Table</h3><p>Things with the same facts, to compare. Numbers to the right. On a narrow screen it scrolls sideways in its own frame.</p></div></header><div class="demo cl-table-scroll">
+  <table class="cl-table">
+    <thead><tr><th>Part</th><th>Material</th><th class="cl-number">Walls</th><th class="cl-number">Price</th></tr></thead>
+    <tbody>
+      <tr aria-selected="true"><th scope="row">Shell B</th><td>Clear polycarbonate</td><td class="cl-number">2.4 mm</td><td class="cl-number">¥1,280</td></tr>
+      <tr><th scope="row">Shell A</th><td>Clear polycarbonate</td><td class="cl-number">2.0 mm</td><td class="cl-number">¥1,140</td></tr>
+      <tr><th scope="row">Key set</th><td>Matte ABS</td><td class="cl-number">1.6 mm</td><td class="cl-number">¥620</td></tr>
+    </tbody>
+  </table>
+</div></section>
+<section class="part" id="list"><header><div><h3>List</h3><p>Things to go through one by one. The lamp shows the open one, the dot what is new.</p></div></header><div class="demo narrow">
+  <ul class="cl-list">
+    <li><button class="cl-row" type="button" aria-current="true"><b>Hana Mori</b><time>09:41</time><span>Shell sample B is in</span></button></li>
+    <li><button class="cl-row cl-unread" type="button"><b>Studio Kiln</b><time>08:15</time><span>Quote for 40 clear housings</span></button></li>
+    <li><button class="cl-row" type="button"><b>Build bot</b><time>Tue</time><span>Nightly 2318 passed</span></button></li>
+  </ul>
+</div></section>
+<section class="part" id="card"><header><div><h3>Card</h3><p>An opaque plate for things that belong together. Not for every section: most need only space around them.</p></div></header><div class="demo">
+  <div class="cl-card narrow"><b>Shell sample B</b><br>Both samples are on your desk.</div>
+</div></section>
+<section class="part" id="badge"><header><div><h3>Badge</h3><p>One or two words, or a number. Primary for what is new, danger for what needs you.</p></div></header><div class="demo bar">
+  <span class="cl-badge">Draft</span><span class="cl-badge cl-primary">New</span><span class="cl-badge cl-danger">Failed</span><span class="cl-badge">12</span>
+</div></section>
+<section class="part" id="avatar"><header><div><h3>Avatar</h3><p>A picture, or two letters. The colour of the letters is a hue you choose for the person.</p></div></header><div class="demo bar">
+  <span class="cl-avatar cl-large" role="img" aria-label="Hana Mori" style="--cl-ah:262">HM</span>
+  <span class="cl-avatar" role="img" aria-label="June Park" style="--cl-ah:20">JP</span>
+  <span class="cl-avatar cl-small" role="img" aria-label="Studio Kiln" style="--cl-ah:150">SK</span>
+</div></section>
+<section class="part" id="tooltip"><header><div><h3>Tooltip</h3><p>The name of a key that shows only an icon. Nothing that people need in order to go on.</p></div></header><div class="demo bar">
+  <button class="cl-button cl-square cl-ghost" type="button" aria-label="Star" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg></button>
+  <button class="cl-button cl-square cl-ghost" type="button" aria-label="Delete" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+</div></section>
+<section class="part" id="kbd"><header><div><h3>Keyboard shortcut</h3><p>One cap for each key. A cap goes down with the real one: try it.</p></div></header><div class="demo bar">
+  <span>Find <kbd class="cl-kbd">⌘</kbd> <kbd class="cl-kbd">K</kbd></span>
+  <span>Star <kbd class="cl-kbd">S</kbd></span>
+  <span>Close <kbd class="cl-kbd">Esc</kbd></span>
+</div></section>
+<section class="part" id="separator"><header><div><h3>Separator</h3><p>Try space first. A line only where space is not enough.</p></div></header><div class="demo narrow stack">
+  <hr class="cl-separator">
+  <div class="cl-separator cl-named" role="separator">Older</div>
+</div></section>
+<section class="part" id="empty"><header><div><h3>Empty state</h3><p>Says what will be here, and gives the key that fills it.</p></div></header><div class="demo">
+  <div class="cl-empty">
+    <svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg>
+    <b>No messages yet</b>
+    <p>Messages from your team show up here.</p>
+    <button class="cl-button" type="button">Write a message</button>
+  </div>
+</div></section>
+</section>
+
+<section class="group" id="feedback"><h2>Feedback</h2>
+<section class="part" id="dialog"><header><div><h3>Dialog</h3><p>For a question that has to be answered first. The page stays in view through the plastic.</p></div></header><div class="demo bar">
+  <button class="cl-button" type="button" commandfor="d1" command="show-modal">Rename…</button>
+  <dialog class="cl-dialog" id="d1" aria-labelledby="d1t" closedby="any">
+    <form method="dialog">
+      <div class="cl-plate">
+        <h2 id="d1t">Rename the file</h2>
+        <label class="cl-label" for="d1i">Name</label>
+        <div class="cl-field"><input id="d1i" type="text" value="Shell sample B"></div>
+      </div>
+      <div class="cl-actions">
+        <button class="cl-button" type="button" commandfor="d1" command="close">Cancel</button>
+        <button class="cl-button cl-primary" value="ok">Rename</button>
+      </div>
+    </form>
+  </dialog>
+</div></section>
+<section class="part" id="confirm"><header><div><h3>Confirm</h3><p>A dialog with two answers, from one line of script. For what cannot be undone, and only for that: otherwise do it, and offer Undo in a toast.</p></div></header><div class="demo bar" data-code="const yes = await Clear.confirm({&#10;  title: 'Delete the draft?',&#10;  text: 'It cannot be brought back.',&#10;  ok: 'Delete', danger: true&#10;});">
+  <button class="cl-button" type="button" id="x-confirm">Delete draft…</button>
+</div></section>
+<section class="part" id="toast"><header><div><h3>Toast</h3><p>News that passes by itself: something was done, and maybe a way back. Never an error that needs an answer.</p></div></header><div class="demo bar" data-code="Clear.toast('Draft saved');&#10;Clear.toast('Message deleted', { action: 'Undo', onAction: () => {} });">
+  <button class="cl-button" type="button" id="x-t1">Save draft</button>
+  <button class="cl-button" type="button" id="x-t2">Delete message</button>
+</div></section>
+<section class="part" id="popover"><header><div><h3>Popover</h3><p>A few settings or facts about the thing beside it. Press anywhere else to close it.</p></div></header><div class="demo bar">
+  <button class="cl-button" type="button" popovertarget="o1">Share</button>
+  <div class="cl-popover" id="o1" popover>
+    <div class="cl-plate">
+      <label class="cl-switch"><span><b>Anyone with the link</b><small>Can look, not change.</small></span><input type="checkbox" role="switch"></label>
+      <button class="cl-button" type="button">Copy link</button>
+    </div>
+  </div>
+</div></section>
+<section class="part" id="alert"><header><div><h3>Alert</h3><p>Stays until the matter is settled. For news that passes, use a toast.</p></div></header><div class="demo stack">
+  <div class="cl-alert cl-danger" role="alert"><i class="cl-sign" aria-hidden="true"></i><b>Storage is almost full</b><p>9.6 of 10&nbsp;GB used. New mail may not arrive.</p></div>
+  <div class="cl-alert" role="status"><i class="cl-sign" aria-hidden="true"></i><b>You are offline</b><p>Mail is sent when you are back.</p></div>
+</div></section>
+<section class="part" id="progress"><header><div><h3>Progress</h3><p>When you know how far it is. Without a value it only says that something is going on.</p></div></header><div class="demo stack narrow">
+  <progress class="cl-progress" value="60" max="100" aria-label="Upload"></progress>
+  <progress class="cl-progress" aria-label="Getting ready"></progress>
+</div></section>
+<section class="part" id="spinner"><header><div><h3>Spinner</h3><p>A wait of unknown length. In a key it stands in the button itself: set aria-busy.</p></div></header><div class="demo bar">
+  <i class="cl-spinner" role="img" aria-label="Loading"></i>
+  <i class="cl-spinner cl-large" role="img" aria-label="Loading"></i>
+</div></section>
+<section class="part" id="skeleton"><header><div><h3>Skeleton</h3><p>The place of what is still loading, the first time only. A reload keeps what is there.</p></div></header><div class="demo narrow stack" aria-busy="true">
+  <div><div class="cl-skeleton" style="width:38%"></div><div class="cl-skeleton" style="width:72%;margin-top:10px"></div><div class="cl-skeleton" style="width:61%;margin-top:10px"></div></div>
+</div></section>
+</section>
+</main>
+
+<aside class="side" aria-label="Theme"><div class="cl-card">
+  <h2 class="wearing">Theme<output id="worn"></output></h2>
+  <div class="themes" id="themes" role="group" aria-label="Ready themes"></div>
+  <div class="colours" id="colours">
+    <label><span>Primary</span><output></output><input type="color" data-k="primary"></label>
+    <label><span>Keys</span><output></output><input type="color" data-k="key"></label>
+    <label><span>Clear shell</span><output></output><input type="color" data-k="shell"></label>
+    <label><span>Page</span><output></output><input type="color" data-k="surface"></label>
+  </div>
+  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
+  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
+  <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
+</div></aside>
+</div>
+
+<script>
+/* The HTML to copy is taken from the page itself, before anything runs, so it can never be out of step with what is shown. */
+const CODE = new Map([...document.querySelectorAll('.demo')].map(d => {
+  let s = d.dataset.code || d.innerHTML; if (/cl-table-scroll/.test(d.className)) s = `\n  <div class="cl-table-scroll">${s.replace(/\n/g, '\n  ')}\n  </div>`;
+  s = s.replace(/<svg class="cl-icon"([^>]*)><use href="#([\w-]+)"[^>]*><\/use><\/svg>/g, (_, a, id) => `<svg class="cl-icon"${a} viewBox="0 0 24 24">${document.getElementById(id).innerHTML}</svg>`).replace(/=""/g, '').replace(/&nbsp;/g, ' ');
+  const cut = Math.min(...s.split('\n').filter(l => l.trim()).map(l => l.match(/^ */)[0].length)); return [d, s.split('\n').map(l => l.slice(cut)).join('\n').trim()];
+}));
+</script>
+<script src="clear.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* A page in a frame may not be allowed to use the clipboard: then the old way, and if that fails too, the text is shown to be copied by hand. */
+async function copy(text, said) {
+  let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
+  if (ok) return Clear.toast(said);
+  const d = document.createElement('dialog'); d.className = 'cl-dialog'; d.setAttribute('closedby', 'any'); d.innerHTML = '<div class="cl-plate"><h2>Copy this</h2><div class="cl-field"><textarea readonly rows="8"></textarea></div></div><form method="dialog" class="cl-actions"><button class="cl-button">Close</button></form>'; $('textarea', d).value = text; document.body.append(d); d.showModal(); $('textarea', d).select(); d.onclose = () => d.remove();
+}
+for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; b.dataset.clTip = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${b.dataset.clTip}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(b); }
+
+/* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
+const THEMES = [['', 'Default'], ...[...document.styleSheets].find(x => x.href?.includes('themes.css')).cssRules].map(t => Array.isArray(t) ? t : (id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])(t.selectorText.match(/"(.+)"/)[1])), root = document.documentElement;
+const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+let worn = 'bondi', look = 'light', own = {};
+const value = k => getComputedStyle(root).getPropertyValue('--cl-' + k).trim();
+const hex = k => { const e = document.createElement('i'); e.style.color = `var(--cl-${k})`; document.body.append(e); paper.fillStyle = getComputedStyle(e).color; e.remove(); paper.fillRect(0, 0, 1, 1); return '#' + [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), dark = h => { const [r, g, b] = rgb(h).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .3; };
+const red = h => { const [r, g, b] = rgb(h), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (hi !== r || d < .3) return false; const a = 60 * (g - b) / d; return a < 16 && a > -45; };   // too near to danger to be told from it
+function wear() {
+  if (worn) root.dataset.clTheme = worn; else delete root.dataset.clTheme; root.style.colorScheme = look;
+  for (const k of KEYS) root.style.removeProperty('--cl-' + k); for (const k in own) root.style.setProperty('--cl-' + k, own[k]);
+  for (const i of $$('#colours input')) { i.value = hex(i.dataset.k); i.previousElementSibling.value = i.value; }
+  $$('#themes button').forEach(b => b.ariaPressed = String(b.dataset.id === worn && !Object.keys(own).length)); $('#worn').value = Object.keys(own).length ? 'Your own' : THEMES.find(t => t[0] === worn)[1];
+}
+for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.dataset.clTip = ''; b.onclick = () => { worn = id; own = {}; wear(); }; $('#themes').append(b); }
+$('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value; if (k === 'surface') { const other = (root.style.colorScheme = look === 'light' ? 'dark' : 'light', hex('surface')); own.surface = look === 'light' ? `light-dark(${v}, ${other})` : `light-dark(${other}, ${v})`; } else own[k] = v;
+  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
+$$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
+$$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
+$('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after clear.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: light dark;\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
+wear();
+const spy = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) $$('.wrap>nav a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -75% 0px' }); $$('.group').forEach(g => spy.observe(g));
+
+/* ── The sample screen ── PROTOTYPE: the people are made up, sending an invite is a timer, and everything is forgotten on reload. */
+let team = [['Hana Mori', 262, 'Admin', 'Now', 128], ['June Park', 20, 'Member', '2 hours ago', 64], ['Tomas Lind', 150, 'Member', 'Yesterday', 212], ['Ada Okoye', 318, 'Admin', 'Tuesday', 37], ['Leo Brandt', 85, 'Guest', '3 weeks ago', 5]].map(([name, hue, role, seen, files]) => ({ name, hue, role, seen, files })), who;
+const rows = () => { const q = $('#a-find').value.trim().toLowerCase(), r = $('[name="a-show"]:checked').value, some = team.filter(m => m.name.toLowerCase().includes(q) && (!r || m.role === r));
+  $('#a-rows').innerHTML = some.map(m => `<tr><td><span class="who"><span class="cl-avatar cl-small" aria-hidden="true" style="--cl-ah:${m.hue}">${m.name.split(' ').map(w => w[0]).join('')}</span>${m.name}</span></td><td>${m.role === 'Admin' ? '<span class="cl-badge">Admin</span>' : m.role}</td><td class="quiet">${m.seen}</td><td class="cl-number">${m.files}</td><td class="act"><button class="cl-button cl-ghost cl-square" type="button" popovertarget="a-menu" data-who="${m.name}" aria-label="Actions for ${m.name}"><svg class="cl-icon" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>`).join('');
+  $('#a-none').hidden = some.length > 0; $('.app table').hidden = !some.length; }, back = m => $(`[data-who="${m.name}"]`)?.focus({ preventScroll: true });   // the rows are made anew, so the place of the keyboard has to be given back
+rows(); $('#a-find').oninput = rows; $$('[name="a-show"]').forEach(r => r.onchange = rows);
+$('#a-rows').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; who = team.find(m => m.name === b.dataset.who); $('#a-menu [data-do="role"]').textContent = who.role === 'Admin' ? 'Make member' : 'Make admin'; }, true);
+$('#a-menu').addEventListener('click', async e => { const what = e.target.closest('[data-do]')?.dataset.do, m = who; if (!what) return;
+  if (what === 'mail') copy(m.name.toLowerCase().replace(' ', '.') + '@example.com', 'Email address copied');
+  if (what === 'role') { const was = m.role; m.role = was === 'Admin' ? 'Member' : 'Admin'; rows(); back(m); Clear.toast(`${m.name} is now ${m.role === 'Admin' ? 'an admin' : 'a member'}`, { action: 'Undo', onAction: () => { m.role = was; rows(); back(m); } }); }
+  if (what === 'out' && await Clear.confirm({ title: `Remove ${m.name}?`, text: 'They lose access at once. Their files stay with the team.', ok: 'Remove', danger: true })) { const at = team.indexOf(m); team.splice(at, 1); rows(); Clear.toast(`${m.name} removed`, { action: 'Undo', onAction: () => { team.splice(at, 0, m); rows(); back(m); } }); } });
+$('#a-form').onsubmit = e => { e.preventDefault(); const f = e.target, b = $('[type="submit"]', f); if (!f.checkValidity()) { f.elements.mail.focus(); return; } if (b.ariaBusy === 'true') return;
+  b.ariaBusy = 'true'; setTimeout(() => { b.ariaBusy = 'false'; const mail = f.elements.mail.value, li = document.createElement('li'); li.innerHTML = '<div class="cl-row"><b></b><span></span></div>'; $('b', li).textContent = mail; $('span', li).textContent = `Invited as ${f.elements.role.value.toLowerCase()}`; $('#a-inv').prepend(li); $('#a-noinv').hidden = true; $('#a-invite').close(); f.reset(); Clear.toast(`Invite sent to ${mail}`); }, 900); };
+$('#x-confirm').onclick = async () => { if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) Clear.toast('Draft deleted'); };
+/* PROTOTYPE: nothing is sent. The upload is a timer, and a file with "fail" in its name fails, to show what that looks like. */
+Clear.upload('#up', async (file, { progress, signal }) => { for (let p = 0; p < 1; p += .05) { if (signal.aborted) return; progress(p); await new Promise(f => setTimeout(f, 60)); if (/fail/i.test(file.name) && p > .5) throw new Error('Not sent'); } });
+$('#x-t1').onclick = () => Clear.toast('Draft saved'); $('#x-t2').onclick = () => Clear.toast('Message deleted', { action: 'Undo', onAction: () => Clear.toast('Message is back') });
+</script>
+</body>
+</html>

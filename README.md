@@ -1,0 +1,69 @@
+# Clear
+
+A UI made of see-through plastic, in the spirit of the clear gadgets of around 2000.
+
+**[Try the demo](https://charlie5188.github.io/clear-ui/)** · **[See the UI kit](https://charlie5188.github.io/clear-ui/kit/)**
+
+![The demo in four themes: mail, messenger, music player, timer and theme editor as windows of coloured clear plastic on a printed desk.](docs/demo.jpg)
+
+This repository holds two things:
+
+- **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
+- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with one small script. No framework, no build step.
+
+## Use the kit
+
+Copy `clear.css`, `clear.js` and, if you want the ready themes, `themes.css` from [`kit/`](kit) into your project.
+
+```html
+<!DOCTYPE html>
+<html lang="en" data-cl-theme="bondi" style="color-scheme: light dark">
+<head>
+  <link rel="stylesheet" href="clear.css">
+  <link rel="stylesheet" href="themes.css">
+</head>
+<body class="cl-page">
+  <button class="cl-button cl-primary" type="button">Save</button>
+  <button class="cl-button" type="button">Cancel</button>
+  <script src="clear.js"></script>
+</body>
+</html>
+```
+
+- [The kit page](https://charlie5188.github.io/clear-ui/kit/) shows every part. Each one has a key that copies its HTML.
+- [CLEAR.md](kit/CLEAR.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
+- [example.html](kit/example.html) is a small page to start from.
+
+![The kit page: a team table with tabs and a search field, beside the theme panel.](docs/kit.jpg)
+
+## Themes
+
+Pick a ready one with `data-cl-theme`, or set your own colours:
+
+```css
+:root {
+  --cl-primary: #2f6fed;
+  --cl-key: #f6f6f4;
+  --cl-shell: #8fc1ec;
+}
+```
+
+The kit works out the edges, shades, print and glow from these colours.
+
+## Browsers
+
+Built and tested in Chrome on a Mac. The bent edges of the plastic need a Chromium browser. Safari and Firefox are not tested yet.
+
+## What is only a prototype
+
+The demo is a design study. Its mail, chats and people are made up, syncing and uploads are simulated, and nothing leaves your browser. The music is written for this page and played by the browser.
+
+The kit is version 0.1. Names of classes and variables may still change.
+
+## Credits and license
+
+The desk of the demo is drawn with [Paper Shaders](https://shaders.paper.design). Fonts: Space Grotesk and DM Mono. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+This is a personal project. It is not affiliated with the makers of the products that inspired it, and it contains none of their logos or artwork.
+
+[MIT](LICENSE)

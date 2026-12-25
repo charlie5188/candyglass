@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:light dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear: a page to start from</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="clear.css">
+<style>
+  /* Your colours: paste what "Copy theme" gives you here. */
+  main { max-width: 460px; margin: 0 auto; padding: 64px 24px; display: grid; gap: 24px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+</style>
+</head>
+<body class="cl-page">
+<main>
+  <h1>Your profile</h1>
+  <form id="form" novalidate style="display:grid;gap:22px">
+    <div>
+      <label class="cl-label" for="name">Full name</label>
+      <div class="cl-field"><input id="name" required aria-errormessage="name-error"></div>
+      <p class="cl-help cl-error" id="name-error">Enter your name.</p>
+    </div>
+    <label class="cl-switch"><span><b>Email me about new comments</b><small>At most once an hour.</small></span><input type="checkbox" role="switch" checked></label>
+    <div><button class="cl-button cl-primary" type="submit">Save</button></div>
+  </form>
+</main>
+<script src="clear.js"></script>
+<script>
+  form.onsubmit = event => { event.preventDefault(); if (form.checkValidity()) Clear.toast('Profile saved'); else form.querySelector(':invalid').focus(); };
+</script>
+</body>
+</html>

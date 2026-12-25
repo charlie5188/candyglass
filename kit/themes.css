@@ -1,0 +1,18 @@
+/* Clear: fifteen ready themes. Load it after clear.css and name one: <html data-cl-theme="bondi">, or put the attribute on any part of a page.
+   Each is a few colours and nothing else, so it can also be copied into a stylesheet of yours. All of them follow light and dark.
+   Where Primary itself is red or pink, danger is amber: the two must not look alike. */
+[data-cl-theme="bondi"] { --cl-primary: #f2600c; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #2fb3b5; }
+[data-cl-theme="atomic-purple"] { --cl-primary: light-dark(#12a89a, #35d0c0); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #7a55c9; }
+[data-cl-theme="clear"] { --cl-primary: #f2c230; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #b9c6cc; }
+[data-cl-theme="strawberry"] { --cl-primary: #e0357c; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #f0569a; --cl-danger: #f2c230; }
+[data-cl-theme="jewel"] { --cl-primary: light-dark(#6fae12, #9be22d); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #5c7a2e; }
+[data-cl-theme="dot-matrix"] { --cl-primary: #c22a72; --cl-key: #cfccc1; --cl-key-tone: light; --cl-shell: #b7b39f; --cl-surface: light-dark(#efede6, #26262b); --cl-danger: #f2c230; }
+[data-cl-theme="ice"] { --cl-primary: #2f6fed; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #8fc1ec; }
+[data-cl-theme="tangerine"] { --cl-primary: #2f6fed; --cl-key: #ece4d0; --cl-key-tone: light; --cl-shell: #f59a3c; }
+[data-cl-theme="glyph"] { --cl-primary: #e5383b; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #c4ccd0; --cl-danger: #f2c230; }
+[data-cl-theme="model-kit"] { --cl-primary: #e5383b; --cl-key: #f0a800; --cl-key-tone: light; --cl-shell: #a9c0dc; --cl-surface: light-dark(#fff, #1a2238); --cl-danger: #f2c230; }
+[data-cl-theme="hotline"] { --cl-primary: #f2600c; --cl-key: #e4e6ea; --cl-key-tone: light; --cl-shell: #2a52d8; --cl-surface: light-dark(#fff, #151d2e); }
+[data-cl-theme="lime"] { --cl-primary: light-dark(#1b1b1d, #b5dc2e); --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #a3cf2c; }
+[data-cl-theme="cartridge"] { --cl-primary: #e5383b; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #a81e2d; --cl-surface: light-dark(#f7f0e0, #231a1a); --cl-danger: #f2c230; }
+[data-cl-theme="watermelon"] { --cl-primary: light-dark(#1f9d55, #37c978); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #e02234; }
+[data-cl-theme="sixteen-bit"] { --cl-primary: light-dark(#5a45b0, #8f7ae6); --cl-key: #c3b8ee; --cl-key-tone: light; --cl-shell: #9a8fd0; --cl-surface: light-dark(#f4f3f8, #201f27); }

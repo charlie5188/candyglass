@@ -1,0 +1,531 @@
+/* Clear, a UI kit. One stylesheet, one small script (clear.js), no framework. How to use it: CLEAR.md.
+   The look of the parts is taken from the demo, rule by rule. To change it, set the variables below, do not edit the rules.
+   An app says who it is with five colours. Everything else follows from them.
+     --cl-primary   what is on, how much, unread, and the one key that matters most on a screen
+     --cl-surface   the ground everything stands on
+     --cl-key       the plastic of the keys
+     --cl-shell     the see-through plastic of what lies on top: menu, popover, dialog, toast, tooltip
+     --cl-danger    what cannot be undone, what went wrong
+   Light and dark follow color-scheme. A part of a page that is to have colours of its own gets the class cl-theme.
+   Fifteen ready sets of colours are in themes.css. */
+@property --cl-page{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --cl-key-lip{syntax:'<color>';inherits:true;initial-value:transparent}
+@property --cl-key-drop{syntax:'<color>';inherits:true;initial-value:transparent}
+@property --cl-lk{syntax:'<number>';inherits:true;initial-value:0}
+:where(:root){
+  --cl-primary:#f2600c;
+  --cl-surface:light-dark(#fff,#1b1b1d);
+  --cl-key:light-dark(#f6f6f4,#1b1b1d);
+  --cl-shell:light-dark(#a6c9de,#86a9bf);
+  --cl-danger:#dc2f3d}
+:root,.cl-theme,[data-cl-theme]{
+  --cl-text:16px;--cl-s:1.143;--cl-sh:.875;   /* medium: 16px, keys 36px high. cl-small and cl-large set all three */
+  --cl-accent:var(--cl-primary);--cl-on0:var(--cl-primary);--cl-um:var(--cl-surface);--cl-uk:var(--cl-key);--cl-u:var(--cl-um);--cl-hit:0;--cl-mid:0;--cl-pw:1;--cl-lum:1;--cl-lk:0;--cl-sq:1;
+  --cl-page:light-dark(#fff,#000);
+  --cl-dye:light-dark(oklab(from var(--cl-shell) .9 calc(a*min(.5,.1/max(hypot(a,b),.001))) calc(b*min(.5,.1/max(hypot(a,b),.001)))),oklab(from var(--cl-shell) .84 calc(a*min(.5,.1/max(hypot(a,b),.001))) calc(b*min(.5,.1/max(hypot(a,b),.001)))));   /* multiplied into the page behind, as a filter does: white turns to the plastic's colour, black stays black */
+  --cl-dye-edge:oklab(from var(--cl-shell) .6 calc(a*min(.85,.16/max(hypot(a,b),.001))) calc(b*min(.85,.16/max(hypot(a,b),.001))));
+  --cl-body:light-dark(oklab(from var(--cl-shell) .8 calc(a*min(.6,.12/max(hypot(a,b),.001))) calc(b*min(.6,.12/max(hypot(a,b),.001)))/.12),oklab(from var(--cl-shell) .66 calc(a*min(.8,.15/max(hypot(a,b),.001))) calc(b*min(.8,.15/max(hypot(a,b),.001)))/.2));   /* what the plastic itself gives back: the only thing that keeps its colour over a dark page */
+  --cl-cast:0 0 0 .5px color-mix(in oklab,var(--cl-dye-edge) 60%,transparent),0 1px 3px rgb(8 10 18/.2),7px 12px 20px -5px light-dark(oklab(from var(--cl-shell) max(l - .15,.52) calc(a*.5) calc(b*.5)/.42),rgb(0 0 0/.4)),14px 26px 50px -10px rgb(8 10 18/.34);   /* light that came through the plastic keeps its hue, but never as strong as the plastic itself; what stands inside throws the dark part */
+  --cl-font:"Space Grotesk","Inter","PingFang SC","Hiragino Sans",system-ui,sans-serif;
+  --cl-font-mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --cl-plate-edge:light-dark(rgba(0,0,0,.28),rgba(0,0,0,.85));
+  --cl-plate-hi:light-dark(#fff,rgba(255,255,255,.13));
+  --cl-ink:light-dark(#151517,#f2f2ef);
+  --cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)));
+  --cl-soft:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.08));
+  --cl-gh-sh:light-dark(rgba(0,0,0,.26),rgba(0,0,0,.8));
+  --cl-gh-hi:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.17));
+  --cl-key-a:light-dark(oklab(from var(--cl-uk) min(l + .09,.996) calc(a*.35) calc(b*.35)),oklab(from var(--cl-uk) min(l + .24,.5) a b));
+  --cl-key-b:light-dark(oklab(from var(--cl-uk) min(l + .01,.932) a b),oklab(from var(--cl-uk) min(l + .11,.43) a b));
+  --cl-key-ink:light-dark(#2b2b2f,#e4e4e1);
+  --cl-key-seam:light-dark(rgba(20,20,26,.2),rgba(0,0,0,.62));
+  --cl-key-lip:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07));
+  --cl-key-drop:light-dark(rgba(20,20,30,.2),rgba(0,0,0,.6));
+  --cl-key-hi:light-dark(#fff,rgba(255,255,255,.18));
+  --cl-key-lo:light-dark(rgba(20,20,30,.09),rgba(0,0,0,.45));
+  --cl-key-dn:light-dark(rgba(20,20,30,.14),rgba(0,0,0,.28));
+  --cl-slot-in:light-dark(rgba(20,20,30,.28),#000);
+  --cl-rib-a:light-dark(rgba(20,20,30,.24),rgba(0,0,0,.7));
+  --cl-rib-b:light-dark(#fff,rgba(255,255,255,.2));
+  --cl-cap-ln:light-dark(#35353a,#fff);
+  --cl-track:light-dark(rgba(20,20,30,.17),rgb(4 4 5/.5));
+  --cl-track-in:light-dark(rgba(20,20,30,.22),rgba(0,0,0,.5));
+  --cl-th:228;
+  --cl-tc:0;
+  --cl-la:-39;
+  --cl-gl:.37;
+  --cl-sx:.629;
+  --cl-sy:.777;
+  --cl-sk:1.906;
+  --cl-sa:.666;
+  --cl-val0:color-mix(in oklab,var(--cl-accent) 90%,#fff);
+  --cl-mark:light-dark(oklab(from var(--cl-accent) min(l,.66) a b),color-mix(in oklab,var(--cl-accent) 80%,#fff));
+  --cl-lamp0:light-dark(oklab(from var(--cl-accent) min(l,.7) a b),#fff);
+  --cl-lampg0:light-dark(color-mix(in oklab,var(--cl-accent) 42%,transparent),rgba(255,255,255,.85));
+  --cl-lamp:var(--cl-lamp0);
+  --cl-lamp-glow:var(--cl-lampg0);
+  --cl-val:var(--cl-val0);
+  --cl-slot:light-dark(oklab(from var(--cl-u) calc(l - .15) calc(a*1.3) calc(b*1.3)),oklab(from var(--cl-u) calc(l*.5) calc(a*.5) calc(b*.5)));
+  --cl-well:light-dark(oklab(from var(--cl-u) calc(l - .135) calc(a*1.3) calc(b*1.3)),oklab(from var(--cl-u) calc(l*.35) calc(a*.4) calc(b*.4)));
+  --cl-line:light-dark(rgb(20 20 30/.2),rgb(0 0 0/.62));
+  --cl-lt:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.1));
+  --cl-tape:oklch(.35 min(.1,calc(var(--cl-tc)*1.25)) var(--cl-th));
+  --cl-ln:6px}
+
+/* ── Parts, as they are in the original ── */
+svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cl-row,.cl-table tr,.cl-select option,.cl-item[aria-checked="true"],.cl-tab,.cl-select option{--cl-gk:1;--cl-gw:light-dark(color-mix(in oklab,var(--cl-lamp0) calc(62%*(1 - var(--cl-hit))),#fff),#fff);--cl-gm:calc(var(--cl-gk)*var(--cl-lk)*var(--cl-pw));
+  --cl-g1:color-mix(in oklab,var(--cl-gw) calc(30%*var(--cl-gm)),transparent);--cl-g2:light-dark(color-mix(in oklab,var(--cl-gw) calc(38%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.25*var(--cl-gm))));
+  --cl-g3:light-dark(color-mix(in oklab,var(--cl-gw) calc(15%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.095*var(--cl-gm))));--cl-g4:light-dark(rgb(20 20 30/calc(.022*var(--cl-gm))),rgb(255 255 255/calc(.03*var(--cl-gm))))}
+.cl-button:not(.cl-ghost,.cl-primary),.cl-select,.cl-segmented label:has(:checked){--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
+.cl-slider::-webkit-slider-thumb{color-scheme:var(--cl-key-tone,inherit)}
+.cl-slider::-moz-range-thumb{color-scheme:var(--cl-key-tone,inherit)}
+.cl-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;height:calc(2.572em*var(--cl-sh,1));padding:0 calc(.5em + .643em*var(--cl-sh,1));border:0;border-radius:var(--cl-kr);white-space:nowrap;--cl-kr:calc(.76em*var(--cl-sh,1));--cl-col:.3em;
+  font:600 1em/1 var(--cl-font);color:var(--cl-key-ink);background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));
+  box-shadow:inset 0 .2em .38em -.12em var(--cl-key-hi),inset 0 -.24em .42em -.16em var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 4px 6px -1px var(--cl-key-drop);transition:translate .08s,box-shadow .08s,filter .12s}
+.cl-button:hover{filter:brightness(1.06)}
+.cl-button:active{translate:0 1px;box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 2px 3px var(--cl-key-dn),0 0 0 1px var(--cl-key-seam)}
+.cl-button:active::before{translate:0 -1px}
+.cl-button.cl-primary{--cl-key-hi:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.18));--cl-key-lo:light-dark(rgba(0,0,0,.2),rgba(0,0,0,.45));--cl-key-seam:light-dark(rgba(0,0,0,.26),rgba(0,0,0,.62));color:var(--cl-on-m);background:radial-gradient(130% 130% at 50% 0%,color-mix(in oklab,var(--cl-on) 86%,#fff),var(--cl-on))}
+.cl-button.cl-ghost{color:var(--cl-ink);background:none;box-shadow:none;border-radius:.94em;isolation:isolate}
+.cl-button.cl-ghost::before{display:none}
+.cl-button.cl-ghost::after{content:"";position:absolute;z-index:-1;inset:.2em;border-radius:.76em;pointer-events:none;filter:blur(.24em);opacity:.85;
+  box-shadow:inset .07em .17em .34em -.1em var(--cl-gh-hi),inset -.08em -.2em .36em -.1em var(--cl-gh-sh),.08em .2em .34em -.08em var(--cl-gh-sh),-.06em -.14em .3em -.08em var(--cl-gh-hi);transition:box-shadow .1s,opacity .12s}
+.cl-button.cl-ghost:hover{filter:none}
+.cl-button.cl-ghost:hover::after{opacity:1}
+.cl-button.cl-ghost:active{translate:none}
+.cl-button.cl-ghost:active::after{box-shadow:inset .08em .2em .36em -.1em var(--cl-gh-sh),inset -.07em -.17em .34em -.1em var(--cl-gh-hi)}
+.cl-button.cl-square{width:calc(2.572em*var(--cl-sh,1));padding:0}
+.cl-button:disabled{opacity:.38;pointer-events:none}
+.cl-slider{-webkit-appearance:none;appearance:none;flex:1;min-width:3em;width:100%;height:2em;margin:0;background:none;font-size:inherit;cursor:pointer;--cl-v:50%;
+  --cl-cap:linear-gradient(var(--cl-cap-ln),var(--cl-cap-ln)) 50% 50%/1.5px 56% no-repeat,repeating-linear-gradient(90deg,var(--cl-rib-a) 0 1px,var(--cl-rib-b) 1px 2px,transparent 2px 4px) 50% 50%/14px 56% no-repeat,linear-gradient(var(--cl-key-a),var(--cl-key-b));
+  --cl-cap-sh:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 3px 4px -1px var(--cl-key-drop)}
+.cl-slider::-webkit-slider-runnable-track{height:var(--cl-ln);border-radius:99px;background:linear-gradient(90deg,var(--cl-val) var(--cl-v),var(--cl-track) var(--cl-v));box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}
+.cl-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:1.714em;margin-top:calc(var(--cl-ln)/2 - .857em);border-radius:4px;cursor:grab;background:var(--cl-cap);box-shadow:var(--cl-cap-sh);transition:filter .12s,box-shadow .12s}
+.cl-slider::-moz-range-track{height:var(--cl-ln);border-radius:99px;background:linear-gradient(90deg,var(--cl-val) var(--cl-v),var(--cl-track) var(--cl-v));box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}
+.cl-slider::-moz-range-thumb{width:16px;height:1.714em;border:0;border-radius:4px;cursor:grab;background:var(--cl-cap);box-shadow:var(--cl-cap-sh)}
+.cl-slider:hover::-webkit-slider-thumb{filter:brightness(1.1)}
+.cl-slider:active::-webkit-slider-thumb{cursor:grabbing;box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 1px 2px -1px var(--cl-key-drop)}
+.cl-field,.cl-segmented{--cl-mist:0;--cl-md:0;--cl-ml:1;--cl-hnl:var(--cl-h1);--cl-hnd:var(--cl-h2);--cl-sml:.08;--cl-smd:.34;--cl-smoke:light-dark(rgb(calc(255*var(--cl-mist)) calc(255*var(--cl-mist)) calc(255*var(--cl-mist))/calc(var(--cl-sml) + .3*var(--cl-mist))),rgb(0 0 0/var(--cl-smd)));--cl-hint:light-dark(color-mix(in oklab,var(--cl-ink) clamp(0%,var(--cl-hnl) + max(0,.72 - var(--cl-ml))*58%,100%),transparent),color-mix(in oklab,var(--cl-ink) min(100%,var(--cl-hnd) + 24%*var(--cl-md)),transparent))}
+.cl-segmented{--cl-sml:.13;--cl-smd:.46}
+.cl-segmented{--cl-h1:78%;--cl-h2:72%;--cl-h3:98%;--cl-h4:98%}
+.cl-field{--cl-h1:66%;--cl-h2:56%;--cl-h3:72%;--cl-h4:58%}
+.cl-segmented{position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:100%;--cl-sp:.2em;padding:var(--cl-sp);--cl-tr:calc(.76em*var(--cl-sh,1));border-radius:var(--cl-tr);
+  background:var(--cl-smoke);box-shadow:inset 0 .1em .22em light-dark(rgba(20,20,30,.17),rgba(0,0,0,.6)),inset 0 0 0 1px light-dark(rgba(20,20,30,.07),rgba(0,0,0,.35)),0 1px 0 var(--cl-key-lip)}
+.cl-segmented::before{content:"";position:absolute;z-index:-1;left:0;top:var(--cl-sp);bottom:var(--cl-sp);border-radius:calc(var(--cl-tr) - var(--cl-sp));color-scheme:var(--cl-key-tone,inherit);
+  background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:inset 0 .16em .3em -.1em var(--cl-key-hi),inset 0 -.18em .34em -.14em var(--cl-key-lo),0 0 0 .5px var(--cl-key-seam),0 .16em .26em -.06em var(--cl-key-drop);
+  transition:translate .24s cubic-bezier(.3,.9,.3,1),width .24s cubic-bezier(.3,.9,.3,1)}
+.cl-segmented label{display:flex;align-items:center;justify-content:center;min-width:0;height:calc(2.572em*var(--cl-sh,1) - .4em);padding:0 .86em;border:0;border-radius:calc(var(--cl-tr) - var(--cl-sp));background:none;font:600 1em/1 var(--cl-font);color:var(--cl-hint);white-space:nowrap;transition:color .16s}
+.cl-segmented label:hover{color:var(--cl-ink)}
+.cl-segmented label:has(:checked){color:var(--cl-key-ink)}
+.cl-field{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:.5em;flex:1;min-width:6em;height:calc(2.572em*var(--cl-sh,1));padding:0 .95em;border-radius:calc(.76em*var(--cl-sh,1));color:var(--cl-hint);cursor:text;background:var(--cl-smoke);transition:color .15s}
+.cl-field::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(70% 130% at 50% 118%,light-dark(color-mix(in oklab,var(--cl-lamp) 24%,#fff),rgba(255,255,255,.3)),light-dark(color-mix(in oklab,var(--cl-lamp) 7%,#fff),rgba(255,255,255,.07)) 62%,light-dark(#fff,transparent));opacity:0;transition:opacity .18s}
+.cl-field::after{content:"";position:absolute;left:.95em;right:.95em;bottom:.24em;height:.15em;border-radius:99px;pointer-events:none;background:var(--cl-lamp);box-shadow:0 0 .6em var(--cl-lamp-glow),0 0 .15em var(--cl-lamp);opacity:0;scale:.7 1;transition:opacity .15s,scale .22s cubic-bezier(.2,.85,.25,1)}
+.cl-field:focus-within::before{opacity:1}
+.cl-field:focus-within::after{opacity:1;scale:1}
+.cl-field:focus-within{color:var(--cl-ink)}
+.cl-field input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 1em/1 var(--cl-font);color:var(--cl-ink);caret-color:var(--cl-mark)}
+.cl-field input::placeholder{color:var(--cl-hint);font-weight:400;opacity:1}
+.cl-field:focus-within input::placeholder{color:light-dark(color-mix(in oklab,var(--cl-ink) 62%,transparent),var(--cl-hint))}
+.cl-field input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:1.1em;height:1.1em;margin:0;cursor:pointer;background:var(--cl-ink);opacity:.7;--cl-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--cl-x);mask:var(--cl-x)}
+.cl-field input::-webkit-search-cancel-button:hover{opacity:1}
+.cl-badge{display:inline-flex;align-items:center;gap:.45em;padding:.42em .62em;border-radius:.28em;font:500 .86em/1 var(--cl-font-mono);letter-spacing:.04em;color:var(--cl-ink-2);background:color-mix(in oklab,var(--cl-ink) 9%,transparent)}
+.cl-badge.cl-primary{font-weight:600;color:var(--cl-on-m);background:var(--cl-on)}
+.cl-badge.cl-danger{font-weight:600;color:var(--cl-on-m);background:var(--cl-on)}
+.cl-badge.cl-danger::before{content:"";width:1.05em;height:1em;margin:-.1em 0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 20'%3E%3Cpath fill-rule='evenodd' d='M8.6 1.6a2.2 2.2 0 0 1 3.8 0l7.8 13.8a2.2 2.2 0 0 1-1.9 3.3H2.7a2.2 2.2 0 0 1-1.9-3.3zM9 6.2l.4 6h2.2l.4-6zM10.5 13.7a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'/%3E%3C/svg%3E") 50%/contain no-repeat}
+.cl-row{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;width:100%;padding:8px 10px 9px 8px;border:0;border-radius:9px;background:none;text-align:left;font:400 14px/1.35 var(--cl-font);color:var(--cl-ink);position:relative}
+.cl-row:hover{background:var(--cl-soft)}
+.cl-row[aria-current="true"]{--cl-lk:1}
+.cl-row[aria-current="true"],.cl-item[aria-checked="true"]{background:radial-gradient(30px 34px at 5px 50%,var(--cl-g1),transparent),radial-gradient(82% 135% at 0 50%,var(--cl-g2),var(--cl-g3) 48%,transparent),linear-gradient(var(--cl-g4) 0 0)}
+.cl-row[aria-current="true"]::after{content:"";position:absolute;left:4px;top:50%;width:3px;height:20px;translate:0 -50%;border-radius:99px;background:var(--cl-lamp);box-shadow:0 0 .5em var(--cl-lamp-glow),0 0 .12em var(--cl-lamp);opacity:min(1,var(--cl-lk));transition:background .3s;pointer-events:none}
+.cl-avatar{--cl-az:36px;--cl-af:max(1.5px,calc(var(--cl-az)*.042));--cl-ar:calc(var(--cl-az)*.17);--cl-r1:light-dark(rgb(255 255 255/calc(.45 + var(--cl-gl)*.9)),rgb(255 255 255/calc(.12 + var(--cl-gl)*.5)));--cl-r2:light-dark(rgb(150 160 178/.3),rgb(255 255 255/.12));--cl-r3:light-dark(rgb(255 255 255/calc(.4 + var(--cl-gl)*.9)),rgb(255 255 255/calc(.12 + var(--cl-gl)*.34)));--cl-rl:light-dark(rgb(20 20 30/.22),rgb(0 0 0/.5));
+  position:relative;flex:none;display:grid;place-items:center;box-sizing:border-box;width:var(--cl-az);height:var(--cl-az);padding:var(--cl-af);border-radius:var(--cl-ar);font:600 calc(var(--cl-az)*.34)/1 var(--cl-font);letter-spacing:.01em;font-style:normal;color:#fff;
+  background:linear-gradient(calc(var(--cl-la)*1deg + 180deg),oklch(.6 .085 var(--cl-ah,250)),oklch(.52 .09 var(--cl-ah,250))) content-box,linear-gradient(calc(var(--cl-la)*1deg + 180deg),var(--cl-r1),var(--cl-r2) 38%,var(--cl-r2) 62%,var(--cl-r3)) padding-box;
+  box-shadow:0 0 0 .5px var(--cl-rl),inset 0 0 0 .5px light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16)),calc(var(--cl-sx)*var(--cl-az)*.02*var(--cl-sk)) calc(var(--cl-sy)*var(--cl-az)*.02*var(--cl-sk)) calc(var(--cl-az)*.045*var(--cl-sq)) light-dark(rgb(20 20 30/calc(.2*var(--cl-sa))),rgb(0 0 0/calc(.4*var(--cl-sa))))}
+.cl-avatar svg{grid-area:1/1;display:block;width:100%;height:100%;border-radius:calc(var(--cl-ar) - var(--cl-af))}
+.cl-avatar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(calc(var(--cl-la)*1deg + 167deg),rgb(255 255 255/min(.26,.02 + var(--cl-gl)*.34)),rgb(255 255 255/min(.07,.01 + var(--cl-gl)*.07)) 39%,transparent calc(39.4% + max(0,var(--cl-sq) - .6)*9%))}
+.cl-checkbox,.cl-radio,.cl-switch,.cl-button.cl-primary,.cl-sign,.cl-badge:is(.cl-primary,.cl-danger){--cl-on:var(--cl-on0);--cl-lc-y:(.2126729*pow(r*.93 + .07,2.4) + .7151522*pow(g*.93 + .07,2.4) + .072175*pow(b*.93 + .07,2.4));
+  --cl-m:clamp(.07,(.2928 - var(--cl-lc-y))*9999,1);--cl-on-m:color(from var(--cl-on) srgb var(--cl-m) var(--cl-m) var(--cl-m));
+  --cl-me:clamp(0,(var(--cl-lc-y) - .2928)*9999,1);--cl-on-e:color(from var(--cl-on) srgb var(--cl-me) var(--cl-me) var(--cl-me)/.3)}
+.cl-button.cl-primary.cl-danger,.cl-badge.cl-danger,.cl-sign{--cl-on:var(--cl-danger)}
+.cl-item{position:relative;isolation:isolate;--cl-kr:9px;--cl-col:2.5px;display:flex;align-items:center;gap:calc(9px*var(--cl-s,1));height:calc(32px*var(--cl-s,1));padding:0 calc(12px*var(--cl-s,1));border:0;border-radius:var(--cl-kr);background:none;text-align:left;font:500 calc(14px*var(--cl-s,1))/1 var(--cl-font);color:var(--cl-ink);cursor:pointer;outline:0}
+.cl-item .cl-icon{width:calc(16px*var(--cl-s,1));height:calc(16px*var(--cl-s,1));color:var(--cl-ink-2)}
+.cl-item{flex:none}
+.cl-item span{flex:1;min-width:0;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cl-item[aria-checked="true"]{--cl-lk:1;font-weight:600}
+.cl-item[aria-checked="true"]::after{content:"";position:absolute;left:4px;top:50%;width:3px;height:calc(14px*var(--cl-s,1));translate:0 -50%;border-radius:99px;background:var(--cl-lamp);box-shadow:0 0 .5em var(--cl-lamp-glow),0 0 .12em var(--cl-lamp);pointer-events:none}
+.cl-item[aria-checked="true"] .cl-icon{color:var(--cl-ink)}
+.cl-tooltip{padding:6px 9px 5px;border-radius:1.5px;font:600 12px/1 var(--cl-font-mono);letter-spacing:.09em;text-transform:uppercase;color:#fff;white-space:nowrap;text-shadow:0 0 1.6px rgb(255 255 255/.6),0 1px 0 rgb(0 0 0/.4);
+  background:linear-gradient(rgb(255 255 255/.2),rgb(255 255 255/.05) 24%,transparent 62%,rgb(0 0 0/.2)),var(--cl-tape);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.2),0 0 0 .5px rgb(0 0 0/.5),0 4px 9px -3px rgb(0 0 0/.5)}
+.cl-tabs{display:flex;gap:2px;min-width:0;padding:0 0 3px 6px;overflow-x:auto;scrollbar-width:none}
+.cl-tabs::-webkit-scrollbar{display:none}
+.cl-tab{position:relative;isolation:isolate;--cl-gk:calc(.62 - .5*var(--cl-mid));--cl-lk:0;display:grid;justify-items:center;align-content:center;gap:calc(8px*var(--cl-s,1));flex:none;height:calc(36px*var(--cl-s,1)*var(--cl-sh,1));padding:2px calc(11px*var(--cl-s,1)) 0;border:0;border-radius:calc(8px*var(--cl-s,1));background:none;font:500 calc(12.5px*var(--cl-s,1))/1 var(--cl-font-mono);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in oklab,var(--cl-ink) 55%,var(--cl-ink-2));cursor:pointer;transition:color .12s,--cl-lk .1s}
+.cl-tab::before{content:"";order:1;width:calc(22px*var(--cl-s,1));height:calc(4px*var(--cl-s,1));border-radius:99px;background:var(--cl-slot);box-shadow:inset 0 1px 1px var(--cl-slot-in),0 .5px 0 rgba(255,255,255,.12);transition:background .15s,box-shadow .15s}
+.cl-tab:hover{color:var(--cl-ink)}
+.cl-tab:is([aria-selected="true"],[aria-current="page"]){--cl-lk:1;color:var(--cl-ink);transition:color .12s,--cl-lk .26s cubic-bezier(.3,1.7,.5,1) .07s}
+.cl-tab::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-12px;width:112px;height:46px;translate:-50% 0;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,var(--cl-g2),var(--cl-g3) 45%,transparent)}
+.cl-tab:is([aria-selected="true"],[aria-current="page"])::before{background:var(--cl-lamp);box-shadow:0 0 .7em var(--cl-lamp-glow),0 0 .15em var(--cl-lamp);transition-delay:.07s}
+.cl-tab:focus-visible{outline-offset:-2px}
+.cl-tabs.cl-vertical{flex-direction:column;padding:3px 0 0;overflow:visible}
+.cl-tabs.cl-vertical .cl-tab{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px 0 4px;text-align:left}
+.cl-tabs.cl-vertical .cl-tab::before{order:-1;width:4px;height:20px}
+.cl-tabs.cl-vertical .cl-tab::after{left:-46px;bottom:auto;top:50%;width:150px;height:62px;translate:0 -50%}
+.cl-split{display:inline-flex;gap:1.5px;max-width:100%}
+.cl-split .cl-button:first-child{border-top-right-radius:.22em;border-bottom-right-radius:.22em;min-width:0}
+.cl-split .cl-button:last-child{border-top-left-radius:.22em;border-bottom-left-radius:.22em;width:2.2em}
+.cl-split .cl-button:last-child .cl-icon{transition:rotate .18s}
+.cl-split .cl-button>span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.cl-field textarea{display:block;box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:6.2em;max-height:13em;padding:.72em .95em .95em;border:0;outline:0;resize:none;background:none;font:500 1em/1.5 var(--cl-font);color:var(--cl-ink);caret-color:var(--cl-mark);field-sizing:content;scrollbar-width:none}
+.cl-field textarea::placeholder{color:var(--cl-hint);font-weight:400;opacity:1}
+.cl-separator{display:block;flex:none;height:1px;background:var(--cl-line);box-shadow:0 1px 0 var(--cl-lt)}
+.cl-separator.cl-vertical{width:1px;height:auto;align-self:stretch;box-shadow:1px 0 0 var(--cl-lt)}
+.cl-separator.cl-named{display:flex;align-items:center;gap:.86em;height:auto;background:none;box-shadow:none;font:500 .86em/1.3 var(--cl-font);color:var(--cl-ink-2)}
+.cl-separator.cl-named::before,.cl-separator.cl-named::after{content:"";flex:1;height:1px;background:var(--cl-line);box-shadow:0 1px 0 var(--cl-lt)}
+.cl-button.cl-toggle::after{content:"";position:absolute;left:50%;bottom:.36em;width:1.1em;height:.2em;translate:-50% 0;border-radius:99px;background:light-dark(rgb(20 20 30/.2),rgb(0 0 0/.6));box-shadow:inset 0 .5px 1px light-dark(rgb(20 20 30/.2),#000);transition:background .12s,box-shadow .12s}
+.cl-button.cl-toggle{padding-bottom:.4em}
+.cl-button.cl-toggle[aria-pressed="true"],.cl-button.cl-toggle:active{translate:0 1px;box-shadow:inset 0 .16em .34em light-dark(rgb(20 20 30/.3),rgb(0 0 0/.7)),inset 0 0 0 .5px light-dark(rgb(20 20 30/.12),rgb(0 0 0/.5)),0 0 0 1px var(--cl-key-seam)}
+.cl-button.cl-toggle[aria-pressed="true"]{background:linear-gradient(light-dark(rgb(20 20 30/.075),rgb(0 0 0/.3)),light-dark(rgb(20 20 30/.03),rgb(0 0 0/.16))),radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b))}
+.cl-button.cl-toggle[aria-pressed="true"]:active{translate:0 2px}
+.cl-button.cl-toggle[aria-pressed="true"]::after{background:var(--cl-mark);box-shadow:0 0 .5em color-mix(in oklab,var(--cl-mark) 62%,transparent),0 0 .12em var(--cl-mark)}
+.cl-toggles{display:inline-flex;gap:1.5px}
+.cl-toggles .cl-button{border-radius:.22em}
+.cl-toggles .cl-button:first-child{border-top-left-radius:var(--cl-kr);border-bottom-left-radius:var(--cl-kr)}
+.cl-toggles .cl-button:last-child{border-top-right-radius:var(--cl-kr);border-bottom-right-radius:var(--cl-kr)}
+.cl-kbd{--cl-kt:light-dark(rgb(255 255 255/.42),rgb(255 255 255/.12));--cl-ks:light-dark(rgb(20 20 30/.05),rgb(255 255 255/.045));--cl-kf:light-dark(rgb(20 20 30/.105),rgb(0 0 0/.2));
+  display:inline-grid;place-items:center;box-sizing:border-box;min-width:1.8em;height:1.8em;padding:0 .3em;border:solid;border-width:.1em .18em .27em;border-color:var(--cl-kt) var(--cl-ks) var(--cl-kf);border-radius:.4em;font:500 .857em/1 var(--cl-font);font-style:normal;color:var(--cl-ink-2);
+  background:linear-gradient(90deg,light-dark(rgb(20 20 30/.02),rgb(0 0 0/.06)),transparent 30% 70%,light-dark(rgb(20 20 30/.02),rgb(0 0 0/.06))) padding-box,linear-gradient(light-dark(rgb(255 255 255/.16),rgb(255 255 255/.03)),light-dark(rgb(255 255 255/.34),rgb(255 255 255/.06))) padding-box;
+  box-shadow:0 0 0 .5px light-dark(rgb(20 20 30/.12),rgb(0 0 0/.3));transition:translate .06s,border-width .06s,color .06s}
+.cl-kbd.cl-down{translate:0 .1em;border-width:.16em .18em .21em;color:var(--cl-ink);box-shadow:0 0 0 .5px light-dark(rgb(20 20 30/.26),rgb(0 0 0/.55))}
+.cl-item .cl-kbd{flex:none;font-size:calc(12px*var(--cl-s,1))}
+.cl-button[aria-busy="true"]{pointer-events:none}
+.cl-alert{position:relative;display:grid;grid-template-columns:1.86em minmax(0,1fr);gap:.2em .86em;align-items:start;isolation:isolate;outline:0;font:400 1em/1.4 var(--cl-font);color:var(--cl-ink-2);--cl-w:light-dark(rgb(from var(--cl-danger) r g b/.42),rgb(from var(--cl-danger) r g b/.5))}
+.cl-alert b{font-weight:600;color:var(--cl-ink)}
+.cl-alert p{margin:0;grid-column:2}
+.cl-sign{--cl-cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.6'/%3E%3C/svg%3E");--cl-sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.6' r='1.45'/%3E%3Crect x='10.75' y='10.5' width='2.5' height='6.6' rx='1.25'/%3E%3C/svg%3E");position:relative;grid-row:1/3;width:1.86em;height:1.86em;margin-top:-.23em}
+.cl-alert.cl-danger .cl-sign{--cl-cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.7 21 19.5H3z' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");--cl-sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='10.75' y='8' width='2.5' height='6.4' rx='1.25'/%3E%3Ccircle cx='12' cy='17.1' r='1.45'/%3E%3C/svg%3E")}
+.cl-sign::before,.cl-sign::after{content:"";position:absolute;inset:0;background:color-mix(in oklab,var(--cl-ink) 17%,transparent);mask:var(--cl-cap) 50%/contain no-repeat}
+.cl-sign::after{background:var(--cl-ink);mask-image:var(--cl-sign)}
+.cl-alert.cl-danger .cl-sign::after{background:var(--cl-on-m)}
+.cl-alert.cl-danger::before{content:"";position:absolute;z-index:-1;left:-9.07em;top:-5.7em;width:min(20em,calc(100% + 9em));height:12.8em;pointer-events:none;   
+  background:radial-gradient(10em 6.4em at 10em 50%,var(--cl-w),color-mix(in srgb,var(--cl-w) 82%,transparent) 10%,color-mix(in srgb,var(--cl-w) 53%,transparent) 22%,color-mix(in srgb,var(--cl-w) 28%,transparent) 37%,color-mix(in srgb,var(--cl-w) 12%,transparent) 55%,color-mix(in srgb,var(--cl-w) 3%,transparent) 77%,transparent)}
+/* ── Ground ── No rule here touches a bare element: everything hangs on a class of the kit, so the kit can stand in any page. */
+:where([class^="cl-"],[class*=" cl-"]),:where([class^="cl-"],[class*=" cl-"])::before,:where([class^="cl-"],[class*=" cl-"])::after{box-sizing:border-box}
+:is([class^="cl-"],[class*=" cl-"])[hidden]{display:none!important}
+.cl-page{margin:0;background:var(--cl-surface);color:var(--cl-ink);font:400 var(--cl-text)/1.5 var(--cl-font);-webkit-font-smoothing:antialiased}
+.cl-small{--cl-text:14px;--cl-s:1;--cl-sh:.778}.cl-large{--cl-text:18px;--cl-s:1.286;--cl-sh:.951}
+@media (pointer:coarse){:root,.cl-theme,[data-cl-theme]{--cl-sh:1.07}.cl-small{--cl-sh:1.222}.cl-large{--cl-sh:1}}   /* a finger needs 44px */
+svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:is(.cl-button,.cl-select,.cl-tab,.cl-item,.cl-row):focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
+.cl-item:focus-visible{outline:0}.cl-tab:focus-visible,.cl-row:focus-visible{outline-offset:-2px}
+
+/* ── Keys ── */
+.cl-button{margin:0;font-size:var(--cl-text);line-height:1;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.cl-button.cl-ghost::after{opacity:.4}   /* on a white page the full relief of the original is a grey stain beside every word */
+.cl-button:is(:disabled,[aria-disabled="true"]){cursor:default;opacity:.45;pointer-events:none}
+
+.cl-split .cl-button:last-child{padding:0}
+.cl-button.cl-toggle.cl-ghost::after{opacity:1}
+.cl-kbd{font-size:calc(var(--cl-text)*.857);vertical-align:middle}
+
+/* ── Select ── The browser's own <select>. Where it can be drawn (appearance:base-select) the list is hazy plastic like every menu;
+   elsewhere the key is ours and the list is the system's. Either way forms, keyboards, phones and screen readers know it. */
+.cl-select{position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:.86em;min-width:min(12em,100%);max-width:100%;margin:0;padding:0 .8em 0 1em;height:calc(2.572em*var(--cl-sh,1));border:0;border-radius:var(--cl-kr);--cl-kr:calc(.76em*var(--cl-sh,1));font:600 var(--cl-text)/1 var(--cl-font);color:var(--cl-key-ink);text-align:left;cursor:pointer;
+  -webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858589' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") calc(100% - .7em) 50%/1.2em no-repeat,radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));padding-right:2.4em;
+  box-shadow:inset 0 .2em .38em -.12em var(--cl-key-hi),inset 0 -.24em .42em -.16em var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 4px 6px -1px var(--cl-key-drop)}
+.cl-select:hover{filter:brightness(1.06)}.cl-select:disabled{cursor:default;opacity:.45}
+@supports (appearance:base-select){
+  .cl-select,.cl-select::picker(select){appearance:base-select}
+  .cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));padding-right:.8em}
+  .cl-select::picker-icon{content:"";width:1.1em;height:1.1em;background:currentColor;transition:rotate .15s;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") 50%/contain no-repeat}
+  .cl-select:open::picker-icon{rotate:180deg}
+  .cl-select::picker(select){color-scheme:light;min-width:calc(anchor-size(self-inline) + 14px);max-height:min(340px,60vh);margin:6px 0 6px -7px;padding:8px;overflow:auto;scrollbar-width:thin;border:0;border-radius:18px;color:var(--cl-ink);
+    background:linear-gradient(light-dark(rgb(255 255 255/var(--cl-fog)),color-mix(in oklab,var(--cl-surface) calc(var(--cl-fog)*100%),transparent)) 0 0),linear-gradient(light-dark(color-mix(in oklab,var(--cl-dye) 62%,transparent),color-mix(in oklab,var(--cl-dye-edge) 17%,transparent)) 0 0);box-shadow:inset 0 0 calc(var(--cl-e)*.8) calc(var(--cl-e)*.1) light-dark(rgb(255 255 255/.3),rgb(214 218 232/.13)),inset 0 0 calc(var(--cl-e)*.22) calc(var(--cl-e)*.03) color-mix(in oklab,var(--cl-dye-edge) 60%,transparent),inset calc(var(--cl-e)*-.35) calc(var(--cl-e)*-.6) calc(var(--cl-e)*.8) calc(var(--cl-e)*-.4) color-mix(in oklab,var(--cl-dye-edge) 55%,transparent),var(--cl-cast);--cl-e:7px;--cl-fog:.75;backdrop-filter:blur(26px);
+    opacity:0;scale:1.045;transition:opacity .1s,scale .22s cubic-bezier(.2,.8,.25,1),overlay .1s allow-discrete,display .1s allow-discrete}
+  .cl-select:open::picker(select){opacity:1;scale:1}
+  @starting-style{.cl-select:open::picker(select){opacity:0;scale:1.045}}
+  @container style(--cl-page:#000){.cl-select::picker(select){color-scheme:dark}}
+  /* The rows are those of a menu: the one under the pointer or the arrow keys is lit, the chosen one has the lamp. */
+  .cl-select option{position:relative;display:flex;align-items:center;min-height:calc(32px*var(--cl-s,1));padding:0 calc(12px*var(--cl-s,1));border-radius:9px;outline:0;font:500 var(--cl-text)/1.3 var(--cl-font);color:var(--cl-ink);cursor:pointer}
+  .cl-select option:is(:hover,:focus){background-color:var(--cl-soft)}.cl-select option:disabled{opacity:.42}
+  .cl-select option:checked{--cl-lk:1;font-weight:600;background-image:radial-gradient(30px 34px at 5px 50%,var(--cl-g1),transparent),radial-gradient(82% 135% at 0 50%,var(--cl-g2),var(--cl-g3) 48%,transparent)}
+  .cl-select option::checkmark{display:block;content:"";position:absolute;left:4px;top:50%;width:3px;height:calc(14px*var(--cl-s,1));translate:0 -50%;border-radius:99px;background:var(--cl-lamp);box-shadow:0 0 .5em var(--cl-lamp-glow),0 0 .12em var(--cl-lamp)}
+  .cl-select option:not(:checked)::checkmark{display:none}
+}
+
+/* ── Fields ── A name, a line of help, an error. Something is wrong with what is typed there, so the lamp of the field itself says
+   so: the slot along its lower edge burns in the warning colour, also while nobody is in the field. The words under it say what to
+   do and carry the sign too, so it is never told by colour alone. aria-invalid, or the browser's own check after a try. */
+.cl-field{--cl-sml:.052;font-size:var(--cl-text);min-width:0}   /* on pure white the smoke of a module reads as grey, and a grey field as one that is switched off */
+.cl-field :is(input,textarea){margin:0;height:auto;box-shadow:none;border-radius:0}.cl-field input{align-self:stretch;padding:0}
+.cl-field:has(:disabled){opacity:.45}
+.cl-field::before{border-radius:inherit;box-shadow:inset 0 0 0 1px light-dark(rgb(20 20 30/.13),transparent)}   /* while you are in it its ground is white: on a white page it needs an outline then */
+.cl-field:has(textarea){height:auto;padding:0;align-items:stretch}
+.cl-label{display:block;margin:0 0 .4em;font:600 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink)}
+.cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid)){--cl-lamp:var(--cl-danger);--cl-lamp-glow:color-mix(in oklab,var(--cl-danger) 45%,transparent)}
+.cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))::after{opacity:1;scale:1}
+.cl-help{margin:.45em 0 0;font:400 calc(var(--cl-text)*.875)/1.43 var(--cl-font);color:var(--cl-ink-2)}
+.cl-help.cl-error{display:none;gap:.5em;font-weight:500;color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}
+.cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))~.cl-help.cl-error,.cl-help.cl-error:not(.cl-field~.cl-help){display:flex}.cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))~.cl-help:not(.cl-error),.cl-help[hidden]{display:none}
+.cl-help.cl-error::before{content:"";flex:none;width:1.15em;height:1.1em;margin-top:.13em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 20'%3E%3Cpath fill-rule='evenodd' d='M8.6 1.6a2.2 2.2 0 0 1 3.8 0l7.8 13.8a2.2 2.2 0 0 1-1.9 3.3H2.7a2.2 2.2 0 0 1-1.9-3.3zM9 6.2l.4 6h2.2l.4-6zM10.5 13.7a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'/%3E%3C/svg%3E") 50%/contain no-repeat}
+
+/* ── Checkbox, radio, switch ── Each is the browser's own input, drawn anew. An empty box is a key of the page's own colour, not of
+   --key: a black or a lavender one on a white page looked filled in, which is to say chosen. */
+.cl-checkbox,.cl-radio{position:relative;display:flex;align-items:flex-start;gap:.64em;margin:0;padding:.43em 0;font:500 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(.cl-checkbox,.cl-radio,.cl-switch) small{display:block;font:400 .929em/1.43 var(--cl-font);color:var(--cl-ink-2)}
+:is(.cl-checkbox,.cl-radio,.cl-switch) b{font-weight:600}
+:is(.cl-checkbox,.cl-radio) input{-webkit-appearance:none;appearance:none;position:relative;flex:none;margin:.143em 0 0;padding:0;border:0;outline:0;font-size:.693em;width:1.65em;height:1.65em;--cl-kr:.5em;border-radius:var(--cl-kr);cursor:inherit;
+  --cl-key-a:light-dark(oklab(from var(--cl-surface) min(l + .09,.996) calc(a*.35) calc(b*.35)),oklab(from var(--cl-surface) min(l + .24,.5) a b));--cl-key-b:light-dark(oklab(from var(--cl-surface) min(l + .01,.932) a b),oklab(from var(--cl-surface) min(l + .11,.43) a b));
+  background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:inset 0 .14em .26em -.08em var(--cl-key-hi),inset 0 -.16em .3em -.1em var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 .2em .3em -.05em var(--cl-key-drop);transition:translate .1s,box-shadow .1s}
+.cl-radio input{--cl-kr:50%}
+:is(.cl-checkbox,.cl-radio) input:is(:checked,:indeterminate){--cl-key-hi:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.22));--cl-key-lo:light-dark(rgba(0,0,0,.2),rgba(0,0,0,.4));--cl-key-seam:color-mix(in oklab,var(--cl-on) 72%,#000);background:radial-gradient(130% 130% at 50% 0%,color-mix(in oklab,var(--cl-on) 88%,#fff),var(--cl-on))}
+.cl-radio input:not(:checked){--cl-key-hi:light-dark(#fff,rgba(255,255,255,.18));--cl-key-lo:light-dark(rgba(20,20,30,.09),rgba(0,0,0,.45));--cl-key-seam:light-dark(rgba(20,20,26,.2),rgba(0,0,0,.62));background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b))}   /* a radio group with none chosen matches :indeterminate */
+.cl-checkbox input::after{content:"";position:absolute;left:50%;top:43%;width:.7em;height:.37em;translate:-50% -50%;rotate:-45deg;border:solid transparent;border-width:0 0 .23em .23em;border-radius:1.5px}
+.cl-checkbox input:is(:checked,:indeterminate)::after{border-color:var(--cl-on-m);filter:drop-shadow(0 .5px .3px var(--cl-on-e))}
+.cl-checkbox input:indeterminate::after{top:50%;width:.74em;height:0;rotate:0deg;border-width:0 0 .23em}
+.cl-radio input::after{content:"";position:absolute;left:50%;top:50%;width:.66em;height:.66em;translate:-50% -50%;border-radius:50%;background:var(--cl-on-m);box-shadow:0 .5px .8px var(--cl-on-e);opacity:0;transition:opacity .08s}
+.cl-radio input:checked::after{opacity:1}
+:is(.cl-checkbox,.cl-radio):active input:enabled{translate:0 1px;box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 2px 3px var(--cl-key-dn),0 0 0 1px var(--cl-key-seam)}
+:is(.cl-checkbox,.cl-radio) input:focus-visible{outline:2px solid var(--cl-accent);outline-offset:3px}
+:is(.cl-checkbox,.cl-radio,.cl-switch):has(input:disabled){cursor:default;opacity:.45}
+.cl-switch{position:relative;display:flex;align-items:center;gap:1.14em;margin:0;padding:.72em 0;font:400 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cl-switch>span{flex:1;min-width:0}.cl-switch+.cl-switch{box-shadow:0 -1px 0 var(--cl-soft)}
+.cl-switch input{-webkit-appearance:none;appearance:none;position:relative;isolation:isolate;flex:none;margin:0;padding:0;border:0;outline:0;font-size:1em;width:3.143em;height:1.714em;border-radius:.57em;cursor:inherit;background:var(--cl-well);
+  box-shadow:inset 0 .18em .3em light-dark(rgba(20,20,30,.2),rgba(0,0,0,.6)),inset 0 0 0 1px light-dark(rgba(20,20,30,.12),rgba(0,0,0,.5)),0 .08em .16em var(--cl-key-lip)}
+.cl-switch input::after{content:"";position:absolute;z-index:-1;left:.143em;top:.143em;bottom:.143em;width:1.6em;border-radius:.43em;opacity:0;background:linear-gradient(90deg,var(--cl-on),color-mix(in oklab,var(--cl-on) 80%,#fff));box-shadow:inset 0 .1em .2em rgba(0,0,0,.35),0 0 .7em color-mix(in oklab,var(--cl-accent) 55%,transparent);transition:opacity .15s .05s}
+.cl-switch input::before{content:"";position:absolute;z-index:1;left:.143em;top:.143em;bottom:.143em;width:1.6em;border-radius:.43em;background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,rgba(255,255,255,.7) 1px 2px,transparent 2px 4px) 50% 50%/1em 58% no-repeat,linear-gradient(#fbfbf9,#d9d9d5);
+  box-shadow:inset 0 1px .5px #fff,inset 0 -2px 2px -1px rgba(0,0,0,.16),0 0 0 1px light-dark(rgba(20,20,30,.2),rgba(0,0,0,.35)),.12em 0 .25em light-dark(rgba(20,20,30,.24),rgba(0,0,0,.5));transition:translate .17s cubic-bezier(.5,0,.15,1),box-shadow .17s}
+.cl-switch:hover input:enabled::before{filter:brightness(1.04)}
+.cl-switch input:checked::before{translate:1.257em 0;box-shadow:inset 0 1px .5px #fff,inset 0 -2px 2px -1px rgba(0,0,0,.16),0 0 0 1px light-dark(rgba(20,20,30,.2),rgba(0,0,0,.35)),-.12em 0 .25em light-dark(rgba(20,20,30,.24),rgba(0,0,0,.45))}
+.cl-switch input:checked::after{opacity:1}
+.cl-switch::after{content:"";position:absolute;right:1.942em;top:50%;width:.86em;height:.86em;translate:0 -50%;opacity:0;pointer-events:none;background:var(--cl-on-m);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'%3E%3Cpath d='M3.7 8.4l2.8 2.8 5.8-6.4' stroke='%23fff'/%3E%3C/svg%3E") 50%/contain no-repeat;transition:opacity .15s .05s}   /* the tick: on is told by a sign too. It belongs to the label because an input has only two layers of its own */
+.cl-switch:has(input:checked)::after{opacity:1}
+.cl-switch input:focus-visible{outline:2px solid var(--cl-accent);outline-offset:3px}
+
+/* ── Segmented ── Radio buttons in one slot. The slab hangs on the chosen one by itself (anchor), so it is right however the choice was
+   made, and slides there. Where a browser cannot do that, the chosen part is the slab. */
+.cl-segmented{font-size:var(--cl-text);margin:0;border:0}
+.cl-segmented label{margin:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cl-segmented input{position:absolute;inset:0;margin:0;opacity:0;cursor:inherit}
+.cl-segmented label:has(:focus-visible){outline:2px solid var(--cl-accent);outline-offset:1px}
+.cl-segmented{anchor-scope:--cl-seg}
+.cl-segmented label:has(:checked){anchor-name:--cl-seg}
+.cl-segmented:has(:disabled){opacity:.45}
+@supports (anchor-name:--cl-a){.cl-segmented::before{position-anchor:--cl-seg;left:anchor(left);width:anchor-size(width);translate:none;transition:left .2s cubic-bezier(.3,.9,.3,1)}.cl-segmented:not(:has(:checked))::before{display:none}}
+@supports not (anchor-name:--cl-a){.cl-segmented::before{display:none}.cl-segmented label:has(:checked){background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:0 0 0 .5px var(--cl-key-seam),0 .16em .26em -.06em var(--cl-key-drop)}}
+
+/* ── Slider ── */
+.cl-slider{font-size:var(--cl-text);padding:0;border:0;outline:0}
+.cl-slider:focus-visible::-webkit-slider-thumb{outline:2px solid var(--cl-accent);outline-offset:3px}.cl-slider:focus-visible::-moz-range-thumb{outline:2px solid var(--cl-accent);outline-offset:3px}
+.cl-slider:disabled{opacity:.45;cursor:default}
+/* How far the line is filled follows the cap itself, not a script, so it is right also when an app sets the value. clear.js does it where a browser cannot. */
+@supports (animation-timeline:--cl-a){.cl-slider{overflow:hidden;timeline-scope:--cl-cap-at;animation:cl-fill linear both reverse;animation-timeline:--cl-cap-at;animation-range:contain}.cl-slider::-webkit-slider-thumb{view-timeline:--cl-cap-at inline}}
+@property --cl-v{syntax:'<percentage>';inherits:true;initial-value:50%}
+@keyframes cl-fill{from{--cl-v:0%}to{--cl-v:100%}}
+
+/* ── Combobox ── A text field with a <datalist>. clear.js puts a list of the kit in the place of the browser's; without it the browser's own opens. */
+.cl-field.cl-combobox input{padding-right:1.7em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858589' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") 100% 50%/1.2em no-repeat}
+.cl-field.cl-combobox input::-webkit-calendar-picker-indicator{display:none!important}
+.cl-menu.cl-options{display:none;padding:0;overflow:hidden}.cl-menu.cl-options:popover-open{display:block}
+.cl-options .cl-scroll{display:grid;gap:1px;max-height:min(300px,46vh);padding:8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cl-options .cl-item{cursor:pointer}.cl-options .cl-item[aria-selected="true"]{background-color:var(--cl-soft)}.cl-options .cl-none{padding:.45em .8em;color:var(--cl-ink-2)}
+
+/* ── Number field ── A counter with drums. The number field of the browser lies over it, unseen: it takes the keys, the form, the phone's
+   number pad and the screen reader. The drums show what it holds, and roll there, so that a change is seen going up or down. */
+.cl-number-field{display:inline-flex;align-items:center;gap:.6em}
+.cl-counter{--cl-cp:.1em;position:relative;display:inline-flex;gap:1px;height:calc(2.572em*var(--cl-sh,1));padding:var(--cl-cp);border-radius:calc(.5em*var(--cl-sh,1));font-size:var(--cl-text);background:light-dark(rgb(20 20 30/.16),rgb(0 0 0/.62));box-shadow:inset 0 .5px 1px light-dark(rgb(20 20 30/.12),rgb(0 0 0/.8)),0 1px 0 var(--cl-lt)}
+.cl-counter input{margin:0;padding:0 .5em;border:0;outline:0;width:5em;background:none;font:500 1.14em/1 var(--cl-font-mono);color:var(--cl-ink);text-align:center;-webkit-appearance:none;appearance:none}
+.cl-counter:has(i) input{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:0;cursor:text}
+.cl-counter:focus-within{outline:2px solid var(--cl-accent);outline-offset:3px}
+.cl-counter i{position:relative;overflow:hidden;box-sizing:border-box;width:1.34em;border-radius:.14em;background:light-dark(color-mix(in oklab,var(--cl-surface),#fff 86%),color-mix(in oklab,var(--cl-surface),#fff 7%));font:500 1.14em/1 var(--cl-font-mono);font-style:normal;color:var(--cl-ink)}
+.cl-counter i:first-of-type{border-top-left-radius:calc(.44em*var(--cl-sh,1) - .088em);border-bottom-left-radius:calc(.44em*var(--cl-sh,1) - .088em)}.cl-counter i:last-of-type{border-top-right-radius:calc(.44em*var(--cl-sh,1) - .088em);border-bottom-right-radius:calc(.44em*var(--cl-sh,1) - .088em)}
+.cl-counter i b{position:absolute;inset:0 0 auto;display:grid;font-weight:inherit;will-change:transform}.cl-counter i b u{display:grid;place-items:center;height:calc(2.256em*var(--cl-sh,1) - .175em);text-decoration:none}
+.cl-counter i::after{content:"";position:absolute;inset:0;background:linear-gradient(light-dark(rgb(20 20 30/.13),rgb(0 0 0/.6)),transparent 30%,light-dark(transparent,rgb(255 255 255/.08)) 47%,transparent 66%,light-dark(rgb(20 20 30/.11),rgb(0 0 0/.6)))}   /* a drum: bright where it comes nearest */
+.cl-number-field:has(input:disabled){opacity:.45}
+
+/* ── File upload ── A drive with a slot. A file is a disc, and the disc is the progress: it is in as far as the upload has got. The eject key
+   brings it out again at any moment; before it is all in, that is Cancel. Everything inside is made by Clear.upload(). */
+.cl-upload{position:relative;display:grid;border-radius:.86em;overflow:hidden;isolation:isolate;font:500 var(--cl-text)/1.35 var(--cl-font);color:var(--cl-ink-2);background:color-mix(in oklab,var(--cl-ink) 6%,transparent)}
+.cl-upload:not(:has(.cl-bay)){padding:1em}
+.cl-upload .cl-bay{position:relative;overflow:hidden;display:flex;align-items:center;gap:.86em;height:4.6em;padding:0 1em}
+.cl-upload .cl-bay>*{transition:opacity .16s}.cl-upload[data-state="busy"] .cl-bay>:not(.cl-disc,.cl-eject){opacity:0;pointer-events:none}
+.cl-upload .cl-bay .cl-eject{z-index:1}.cl-upload:not([data-state="busy"],[data-state="full"]) .cl-eject,.cl-upload:is([data-state="busy"],[data-state="full"]) .cl-pick{display:none}
+.cl-upload .cl-said{flex:1;min-width:0}.cl-upload .cl-said b{display:block;font-weight:600;color:var(--cl-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-upload .cl-said small{font:500 .82em/1.5 var(--cl-font-mono)}
+.cl-upload[data-state="error"] .cl-said{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}
+.cl-upload .cl-pick{position:relative;cursor:pointer}.cl-upload:has(.cl-bay) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}.cl-upload:has(input:focus-visible){outline:2px solid var(--cl-accent);outline-offset:2px}
+.cl-upload .cl-lip{position:relative;display:flex;align-items:flex-start;gap:.7em;height:2.14em;margin:0 .43em;padding:0 .57em}
+.cl-upload .cl-lip::before{content:"";flex:1;height:.36em;border-radius:99px;background:linear-gradient(#000,#1a1a1d);box-shadow:inset 0 1px 2px #000,0 1px 0 var(--cl-key-lip);transition:box-shadow .15s}
+.cl-upload[data-over] .cl-lip::before{box-shadow:inset 0 0 .5em var(--cl-lamp),0 1px 0 var(--cl-key-lip),0 0 1.1em .1em var(--cl-lamp-glow)}   /* a file is held over it */
+.cl-upload .cl-led{width:.43em;height:.43em;border-radius:50%;background:light-dark(rgb(20 20 30/.2),rgb(0 0 0/.6));box-shadow:inset 0 1px 1px light-dark(rgb(20 20 30/.2),#000)}
+.cl-upload:is([data-state="busy"],[data-state="full"]) .cl-led{background:var(--cl-lamp);box-shadow:0 0 .5em var(--cl-lamp-glow)}.cl-upload[data-state="busy"] .cl-led{animation:cl-blink .22s steps(2,jump-none) infinite}.cl-upload[data-state="error"] .cl-led{background:var(--cl-danger);box-shadow:0 0 .5em color-mix(in oklab,var(--cl-danger) 45%,transparent)}
+@keyframes cl-blink{from{opacity:.15}to{opacity:1}}
+.cl-upload .cl-percent{position:absolute;left:.7em;top:.86em;font:500 .82em/1.3 var(--cl-font-mono)}
+.cl-disc{position:absolute;left:calc(50% - 1.8em);bottom:0;width:11em;height:11em;margin-left:-5.5em;border-radius:50%;translate:0 -10.5em;visibility:hidden;pointer-events:none;
+  background:radial-gradient(circle,transparent 0 .62em,rgb(255 255 255/.6) .66em .74em,rgb(214 218 226/.72) .78em 1.5em,rgb(120 126 140/.5) 1.52em,rgb(246 247 249/.93) 1.6em 4.86em,rgb(120 126 140/.28) 4.9em,transparent 4.98em),conic-gradient(from 20deg,#e9ebf0,#f6b8d0 7%,#f8e6a0 12%,#a9ecc4 17%,#9cd0f7 22%,#e3e6ec 30%,#c3c7cf 44%,#eef0f4 52%,#c9b6f5 58%,#9fd9f5 63%,#b4efc0 68%,#f7e3a2 73%,#e6e8ed 80%,#bfc3cb 92%,#e9ebf0);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.6),0 0 0 .5px rgb(0 0 0/.35);-webkit-mask:radial-gradient(circle,transparent .6em,#000 .64em);mask:radial-gradient(circle,transparent .6em,#000 .64em)}
+.cl-disc b{position:absolute;left:2.05em;right:2.05em;top:1.06em;height:2.7em;display:grid;place-items:center;text-align:center;rotate:-2deg}.cl-disc b span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font:600 1.16em/1.12 "Bradley Hand","Segoe Print","Comic Sans MS",cursive;letter-spacing:-.02em;color:#22315c}
+
+/* ── Accordion ── The browser's own <details>. The cover lies flush in its surface: all that shows is the seam round it. The arrow is two short bars on a hinge. */
+.cl-accordion{margin:0;padding:0;border:0;font:400 var(--cl-text)/1.5 var(--cl-font);color:var(--cl-ink-2)}.cl-accordion+.cl-accordion{margin-top:.43em}
+.cl-accordion>summary{box-sizing:border-box;position:relative;display:flex;align-items:center;min-height:calc(2.72em*var(--cl-sh,1));margin:0;padding:.4em 2.8em .4em .86em;border-radius:.57em;list-style:none;font:600 var(--cl-text)/1.3 var(--cl-font);color:var(--cl-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 1px var(--cl-line),inset 0 1px 0 var(--cl-lt),0 2px 0 var(--cl-lt);transition:background .12s}
+.cl-accordion>summary::-webkit-details-marker{display:none}
+.cl-accordion>summary:hover{background:var(--cl-soft)}.cl-accordion>summary:focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
+.cl-accordion>summary::before,.cl-accordion>summary::after{content:"";position:absolute;top:calc(50% - .06em);width:.52em;height:.125em;border-radius:1em;background:var(--cl-ink);opacity:.72;transition:rotate .34s cubic-bezier(.35,1.5,.5,1)}
+.cl-accordion>summary::before{right:1.27em;rotate:38deg}.cl-accordion>summary::after{right:.93em;rotate:-38deg}
+.cl-accordion[open]>summary::before{rotate:-38deg}.cl-accordion[open]>summary::after{rotate:38deg}
+.cl-accordion>:not(summary){margin:0 .86em}.cl-accordion>summary+*{margin-top:.72em}.cl-accordion>:last-child:not(summary){margin-bottom:.6em}
+
+/* ── Tabs and the page they open ── A line cut into the surface, and the tab's light falling over it. Row and page reach --out further
+   than what stands in them, so that the light round the first tab runs out by itself and is not cut off square; its name stands in line
+   with the page. */
+.cl-tab{margin:0;text-decoration:none}
+.cl-tab:lang(zh),.cl-tab:lang(ja),.cl-tab:lang(ko){font-family:var(--cl-font);font-size:calc(14px*var(--cl-s,1));letter-spacing:0}   /* capitals set in mono are a trait of Latin only */
+.cl-tabs:not(.cl-vertical){--cl-out:28px;margin-left:calc(var(--cl-out)*-1);padding:0 0 3px calc(var(--cl-out) - 11px*var(--cl-s,1))}
+.cl-tabpanel{--cl-out:28px;--cl-lk:1;margin-inline:calc(var(--cl-out)*-1);padding:2em var(--cl-out) 0;outline:0;background:linear-gradient(var(--cl-line) 0 0) var(--cl-out) 0/calc(100% - 2*var(--cl-out)) 1px no-repeat,
+  radial-gradient(46px 2.5px at var(--cl-tab,48px) 0,color-mix(in oklab,var(--cl-lamp0) 60%,transparent),transparent),
+  radial-gradient(min(120px,var(--cl-tab,48px)) 58px at var(--cl-tab,48px) -4px,light-dark(color-mix(in oklab,var(--cl-lamp0) 20%,transparent),rgb(255 255 255/.22)),light-dark(color-mix(in oklab,var(--cl-lamp0) 6%,transparent),rgb(255 255 255/.07)) 48%,transparent)}
+.cl-tabpanel[hidden]{display:none}
+@media (max-width:460px){.cl-tabs:not(.cl-vertical),.cl-tabpanel{--cl-out:16px}}
+.cl-tabs.cl-vertical{gap:0;padding:0;overflow:visible;margin:0}
+.cl-tabs.cl-vertical .cl-tab{width:100%;text-transform:none;font:500 calc(14px*var(--cl-s,1))/1 var(--cl-font);letter-spacing:0;height:calc(36px*var(--cl-s,1)*var(--cl-sh,1))}
+.cl-tabs.cl-vertical .cl-tab::before{height:calc(20px*var(--cl-s,1));width:calc(4px*var(--cl-s,1))}.cl-tabs.cl-vertical .cl-tab .cl-icon{width:1.15em;height:1.15em}
+
+/* ── Rows and table ── The chosen one has a lamp at its left, whose light falls into the row. */
+.cl-list{--cl-lk:0;display:grid;gap:1px;list-style:none;margin:0;padding:0}
+.cl-list>li{margin:0;padding:0}
+.cl-row{grid-template-columns:7px minmax(0,1fr) auto;gap:1px 8px;margin:0;font:400 var(--cl-text)/1.4 var(--cl-font);border-radius:9px;text-decoration:none;cursor:pointer}
+.cl-row::before{content:"";grid-area:1/1;align-self:center;width:6px;height:6px;border-radius:50%}
+.cl-row.cl-unread::before{background:var(--cl-accent)}
+.cl-row b{grid-column:2;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-row time,.cl-row .cl-meta{grid-column:3;font:500 .8em/1 var(--cl-font-mono);color:var(--cl-ink-2)}
+.cl-row span:not(.cl-meta){grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-row{color:var(--cl-ink)}
+.cl-table-scroll{overflow-x:auto;scrollbar-width:thin}
+.cl-table{width:100%;margin:0;border:0;border-collapse:separate;border-spacing:0;background:none;font:400 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink);text-align:left}
+.cl-table :is(th,td){padding:.7em calc(var(--cl-text)*.86);border:0;background:none;text-align:inherit;vertical-align:middle}
+.cl-table thead th{padding-block:calc(var(--cl-text)*.45);font:500 calc(var(--cl-text)*.8)/1.43 var(--cl-font);color:var(--cl-ink-2);white-space:nowrap;border-bottom:1px solid var(--cl-line);box-shadow:0 1px 0 var(--cl-lt)}
+.cl-table tbody th{font-weight:600}
+.cl-table tbody tr+tr>*{border-top:1px solid var(--cl-soft)}
+.cl-table .cl-number{text-align:right;font-variant-numeric:tabular-nums}
+.cl-table tbody tr:is(:has(a,button,input)):hover>*{background:var(--cl-soft)}
+.cl-table tbody tr[aria-selected="true"]{--cl-lk:1;background:linear-gradient(var(--cl-lamp) 0 0) 0 50%/3px 20px no-repeat,radial-gradient(30px 34px at 5px 50%,var(--cl-g1),transparent),radial-gradient(82% 135% at 0 50%,var(--cl-g2),var(--cl-g3) 48%,transparent),linear-gradient(var(--cl-g4) 0 0)}   /* as in a list, and on the row itself, so that no cell cuts the light off */
+
+/* ── Display ── */
+.cl-card{--cl-R:17px;position:relative;margin:0;padding:1.25em;border-radius:var(--cl-R);color:var(--cl-ink);font:400 var(--cl-text)/1.5 var(--cl-font);background:light-dark(var(--cl-surface),color-mix(in oklab,var(--cl-surface),#fff 4%));
+  box-shadow:0 0 0 .5px var(--cl-plate-edge),inset 0 1px 0 var(--cl-plate-hi),0 1px 2px rgb(8 10 18/.1),1px 3px 6px -2px rgb(8 10 18/.12)}
+.cl-avatar{--cl-az:36px;overflow:hidden}.cl-avatar.cl-small{--cl-az:28px}.cl-avatar.cl-large{--cl-az:56px}
+.cl-avatar>img{grid-area:1/1;display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--cl-ar) - var(--cl-af))}
+.cl-badge{font-size:calc(var(--cl-text)*.8);white-space:nowrap;vertical-align:middle}
+.cl-separator{margin:0;border:0;height:1px}.cl-separator.cl-named{height:auto;font-size:calc(var(--cl-text)*.86)}
+.cl-tooltip{position:fixed;inset:auto;margin:0;border:0;pointer-events:none;--cl-tape:oklab(from var(--cl-shell) .35 calc(a*min(1,.1/max(hypot(a,b),.001))) calc(b*min(1,.1/max(hypot(a,b),.001))))}
+.cl-empty{display:grid;justify-items:center;gap:.35em;margin:0;padding:2.6em 1.5em;text-align:center;font:400 var(--cl-text)/1.5 var(--cl-font);color:var(--cl-ink-2)}
+.cl-empty b{font-weight:600;font-size:1.06em;color:var(--cl-ink)}.cl-empty p{margin:0;max-width:34em}.cl-empty .cl-button{margin-top:.9em}
+.cl-empty>svg.cl-icon{width:3.1em;height:3.1em;padding:.75em;margin-bottom:.45em;border-radius:.9em;color:var(--cl-ink-2);background:var(--cl-smoke,light-dark(rgb(0 0 0/.045),rgb(0 0 0/.3)));box-shadow:inset 0 .1em .22em light-dark(rgba(20,20,30,.17),rgba(0,0,0,.6)),0 1px 0 var(--cl-key-lip)}   /* the place where the things will be: an empty bay */
+
+/* ── Feedback ── */
+.cl-progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:var(--cl-ln);border:0;border-radius:99px;overflow:hidden;color:var(--cl-accent);background:var(--cl-track);box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}
+.cl-progress::-webkit-progress-bar{background:none}
+.cl-progress::-webkit-progress-value{border-radius:99px;background:var(--cl-val);box-shadow:inset 0 1px 2px var(--cl-track-in);transition:width .5s}
+.cl-progress::-moz-progress-bar{border-radius:99px;background:var(--cl-val)}
+.cl-progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,transparent,var(--cl-val) 45% 55%,transparent) 130% 0/45% 100% no-repeat;animation:cl-run 1.5s cubic-bezier(.45,.1,.55,.9) infinite}   /* a light that runs along the groove. A full line that breathes read as done */
+.cl-progress:indeterminate::-moz-progress-bar{background:linear-gradient(90deg,transparent,var(--cl-val) 45% 55%,transparent) 130% 0/45% 100% no-repeat;animation:cl-run 1.5s cubic-bezier(.45,.1,.55,.9) infinite}
+@keyframes cl-run{from{background-position:-90% 0}to{background-position:190% 0}}
+/* A disc being read. Rainbow and light leave the middle open: there the clear hub and its hole are painted on the disc itself. */
+.cl-spinner{--cl-d:24px;--cl-rim:7.5%;--cl-th1:.05;--cl-si:light-dark(#cfd3da,#b6bac1);--cl-cl:light-dark(rgb(255 255 255/.72),rgb(232 238 250/.62));
+  position:relative;flex:none;display:inline-block;width:var(--cl-d);height:var(--cl-d);border-radius:50%;isolation:isolate;vertical-align:middle;animation:cl-land .38s both;
+  background:radial-gradient(circle at 50% 50%,light-dark(#ececea,#3a3a3e) calc(var(--cl-d)*.12),light-dark(rgb(20 20 30/.5),rgb(0 0 0/.75)) calc(var(--cl-d)*.125) calc(var(--cl-d)*.145),var(--cl-cl) calc(var(--cl-d)*.15) calc(var(--cl-d)*.185),light-dark(rgb(40 44 60/.45),rgb(0 0 0/.5)) calc(var(--cl-d)*.19) calc(var(--cl-d)*.2),transparent calc(var(--cl-d)*.205)),
+    radial-gradient(closest-side,var(--cl-si) calc(99.4% - 2*var(--cl-rim)),light-dark(rgb(90 98 120/.5),rgb(20 24 36/.55)) calc(100% - 2*var(--cl-rim)) calc(101% - 2*var(--cl-rim)),var(--cl-cl) calc(103% - 2*var(--cl-rim)));
+  box-shadow:0 0 0 .5px light-dark(rgb(40 44 60/.42),rgb(0 0 0/.6)),inset calc(var(--cl-sx)*var(--cl-d)*.03) calc(var(--cl-sy)*var(--cl-d)*.03) calc(var(--cl-d)*.02) rgb(255 255 255/.7),calc(var(--cl-sx)*var(--cl-d)*var(--cl-th1)) calc(var(--cl-sy)*var(--cl-d)*var(--cl-th1)) 0 .3px light-dark(#969ca9,#6d7380),calc(var(--cl-sx)*var(--cl-d)*.09) calc(var(--cl-sy)*var(--cl-d)*.09) calc(var(--cl-d)*.1) light-dark(rgb(20 20 30/.22),rgb(0 0 0/.4))}
+.cl-spinner::before,.cl-spinner::after{content:"";position:absolute;inset:var(--cl-rim);border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 47%,#000 48.5%);mask:radial-gradient(closest-side,transparent 47%,#000 48.5%)}
+.cl-spinner::before{mix-blend-mode:multiply;animation:cl-up .6s cubic-bezier(.333,0,.667,.333) backwards,cl-spin .6s .6s linear infinite;background:conic-gradient(transparent 1%,oklch(.76 .16 330) 9%,oklch(.86 .14 90) 14.5%,oklch(.84 .14 155) 19%,oklch(.8 .11 225) 25%,transparent 34% 50%,oklch(.84 .08 225) 59%,oklch(.88 .09 155) 64.5%,oklch(.9 .09 90) 69%,oklch(.82 .1 330) 74%,transparent 83%)}
+.cl-spinner::after{background:conic-gradient(from -39deg,rgb(255 255 255/.7),transparent 9% 41%,rgb(255 255 255/.48) 50%,transparent 59% 91%,rgb(255 255 255/.7))}
+.cl-spinner.cl-large{--cl-d:56px;--cl-rim:4.5%;--cl-th1:.024}.cl-spinner[hidden]{display:none}
+.cl-button .cl-spinner{--cl-d:20px;position:absolute;inset:0;margin:auto}
+.cl-button:not([aria-busy="true"])>.cl-spinner{display:none}
+.cl-button[aria-busy="true"]{color:transparent}   /* the name stays, for the width of the key and for screen readers; the disc lies over it */
+@keyframes cl-land{0%{opacity:0;translate:0 -.5em;scale:1.55;animation-timing-function:cubic-bezier(.4,0,.8,.7)}45%{opacity:1}58%{translate:0 0;scale:.9;animation-timing-function:ease-out}80%{scale:1.05;animation-timing-function:ease-in-out}100%{scale:1}}
+@keyframes cl-up{from{transform:rotate(-180deg)}}
+@keyframes cl-spin{to{transform:rotate(1turn)}}
+@keyframes cl-bulb{0%,66%,to{opacity:0}20%,34%{opacity:1}}
+@keyframes cl-breathe{50%{opacity:.18}}
+/* What is still loading: a slot of the size of what will stand there, with a small lamp inside that comes and goes. For a first load only. */
+.cl-skeleton{position:relative;display:block;width:100%;height:1em;border-radius:.3em;font-size:var(--cl-text);background:light-dark(rgb(20 20 30/.055),rgb(0 0 0/.2));box-shadow:inset calc(var(--cl-sx)*1px) calc(var(--cl-sy)*1.2px) 1.5px light-dark(rgb(20 20 30/.17),rgb(0 0 0/.5)),calc(var(--cl-sx)*.8px) calc(var(--cl-sy)*1px) 0 var(--cl-lt)}
+.cl-skeleton::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;--cl-w1:light-dark(rgb(255 255 255/.56),rgb(255 255 255/.14));--cl-w2:light-dark(rgb(255 255 255/.36),rgb(255 255 255/.085));--cl-w3:light-dark(rgb(255 255 255/.14),rgb(255 255 255/.03));animation:cl-bulb 1.8s calc(var(--cl-n,0)*200ms) ease-in-out infinite;background:radial-gradient(1.5em 1.3em at .3em 50%,var(--cl-w1),transparent),radial-gradient(8em 2.6em at 0 50%,var(--cl-w2),var(--cl-w3) 48%,transparent)}
+.cl-skeleton:nth-child(2){--cl-n:1}.cl-skeleton:nth-child(3){--cl-n:2}.cl-skeleton:nth-child(4){--cl-n:3}
+.cl-alert{margin:0;font-size:var(--cl-text)}.cl-alert.cl-danger .cl-sign::before{background:linear-gradient(color-mix(in oklab,var(--cl-danger) 86%,#fff),var(--cl-danger) 70%)}.cl-alert>b{grid-column:2}.cl-sign{display:block;font-style:normal}
+
+/* ── What lies on top: menu, popover, dialog, toast ── These, and only these, are see-through. An ordinary page has nothing behind it,
+   so a clear plate there would be a clear plate on white. What lies on top always has the page behind it: your work is still there.
+   What has to be read stands on an opaque plate, or on plastic hazy enough to read on.
+   Order: the shadow (box-shadow of the part), the page bent, blurred and dyed (.glass, backdrop), the milk of the plastic and its
+   edge (.glass), the light on the roll (canvas, clear.js), then the content. */
+:is(.cl-menu,.cl-popover,.cl-dialog,.cl-toast){--cl-wall:10px;--cl-haze:.7px;--cl-fog:.12;color:var(--cl-ink);border:0;margin:0;isolation:isolate;background:none;box-shadow:var(--cl-cast);font:400 var(--cl-text)/1.5 var(--cl-font)}
+.cl-glass{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;--cl-e:var(--cl-wall);
+  -webkit-backdrop-filter:blur(var(--cl-haze));backdrop-filter:blur(var(--cl-haze));
+  background:linear-gradient(light-dark(rgb(255 255 255/var(--cl-fog)),color-mix(in oklab,var(--cl-surface) calc(var(--cl-fog)*100%),transparent)) 0 0),linear-gradient(var(--cl-body) 0 0);box-shadow:inset 0 0 calc(var(--cl-e)*.8) calc(var(--cl-e)*.1) light-dark(rgb(255 255 255/.3),rgb(214 218 232/.13)),inset 0 0 calc(var(--cl-e)*.22) calc(var(--cl-e)*.03) color-mix(in oklab,var(--cl-dye-edge) 60%,transparent),inset calc(var(--cl-e)*-.35) calc(var(--cl-e)*-.6) calc(var(--cl-e)*.8) calc(var(--cl-e)*-.4) color-mix(in oklab,var(--cl-dye-edge) 55%,transparent)}
+.cl-glass[style*="--cl-lens"]{backdrop-filter:blur(var(--cl-haze)) var(--cl-lens)}
+.cl-glass:not([style*="--cl-lens"]){background:linear-gradient(light-dark(rgb(255 255 255/var(--cl-fog)),color-mix(in oklab,var(--cl-surface) calc(var(--cl-fog)*100%),transparent)) 0 0),linear-gradient(light-dark(color-mix(in oklab,var(--cl-dye) 74%,transparent),color-mix(in oklab,var(--cl-dye-edge) 17%,transparent)) 0 0)}   /* no filter of its own: the dye is laid on instead of multiplied in, on a dark page thinly, where it would lie like milk */
+.cl-dialog>.cl-glass:not([style*="--cl-lens"]){--cl-haze:3px}
+.cl-glass>*{position:absolute;inset:0;width:100%;height:100%}
+.cl-glass canvas{-webkit-mask:linear-gradient(light-dark(rgb(0 0 0/var(--cl-shl,1)),rgb(0 0 0/var(--cl-shd,.62))) 0 0);mask:linear-gradient(light-dark(rgb(0 0 0/var(--cl-shl,1)),rgb(0 0 0/var(--cl-shd,.62))) 0 0)}
+:is(.cl-menu,.cl-toast)>.cl-glass{--cl-shl:.75;--cl-shd:.45}   /* on a thin wall the same light is squeezed into a line, and over a dark page it stands out more */
+.cl-mould{fill:light-dark(oklab(from var(--cl-shell) .97 calc(a*min(.2,.04/max(hypot(a,b),.001))) calc(b*min(.2,.04/max(hypot(a,b),.001)))/.46),oklab(from var(--cl-shell) .8 calc(a*min(.5,.09/max(hypot(a,b),.001))) calc(b*min(.5,.09/max(hypot(a,b),.001)))/.27));filter:drop-shadow(0 .7px .4px rgb(0 0 0/.22))}
+.cl-plate{border-radius:calc(var(--cl-R) - var(--cl-wall));background:light-dark(var(--cl-surface),color-mix(in oklab,var(--cl-surface),#fff 5%));box-shadow:0 0 0 .5px var(--cl-plate-edge),inset 0 1px 0 var(--cl-plate-hi),1px 2px 3px rgb(8 10 18/.2)}
+
+/* Menu: a list fills its shell, so with a plate in it nothing was left to look through but a ring, and that read as a coloured border.
+   Here the rows are printed on the plastic, which is hazy enough to read on: what lies behind is there as colour only, and spread so
+   wide that no patch of it can be taken for a row under the pointer. */
+.cl-menu{--cl-wall:7px;--cl-haze:30px;--cl-fog:.75;position:fixed;inset:auto;display:none;gap:1px;min-width:12em;max-width:calc(100vw - 16px);padding:8px;border-radius:18px}
+.cl-menu:popover-open{display:grid}
+/* A popover knows the key that opened it (popovertarget); it hangs under it, or above where there is no room. clear.js places it where a browser cannot. */
+@supports (position-area:bottom){:is(.cl-menu,.cl-popover){position-area:bottom span-right;margin:6px 0;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;position-try-order:normal}:is(.cl-menu,.cl-popover).cl-end{position-area:bottom span-left}}
+.cl-item{width:100%;margin:0;font-size:var(--cl-text);text-decoration:none}.cl-item.cl-danger{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}.cl-item.cl-danger .cl-icon{color:inherit}
+.cl-menu:not(:has(:focus-visible)) .cl-item:hover,.cl-item:focus-visible{background-color:var(--cl-soft)}   /* one row is lit: the one under the mouse, or, once the keys are used, the one they are at */
+.cl-item:is(:disabled,[aria-disabled="true"]){opacity:.42;pointer-events:none}
+:is(.cl-item[aria-checked="true"],.cl-select option:checked){--cl-g2:light-dark(color-mix(in oklab,var(--cl-gw) calc(38%*var(--cl-gm)),transparent),rgb(255 255 255/.15));--cl-g3:light-dark(color-mix(in oklab,var(--cl-gw) calc(15%*var(--cl-gm)),transparent),rgb(255 255 255/.06))}   /* the lamp stands right beside the first letter: on this lighter ground its full light would swallow it */
+
+.cl-popover{--cl-R:24px;--cl-wall:12px;--cl-inner-haze:7;position:fixed;inset:auto;width:min(320px,calc(100vw - 16px));padding:var(--cl-wall);border-radius:var(--cl-R)}
+.cl-popover .cl-plate{padding:.9em 1em 1em;max-height:60vh;overflow:auto}
+
+/* The page is sharp in the wall, where it is bent, and hazy in the middle: there it would stand between the keys as half words. */
+.cl-dialog{--cl-R:30px;--cl-wall:16px;--cl-inner-haze:7;position:fixed;inset:0;margin:auto;top:-8vh;width:min(420px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);padding:var(--cl-wall);border-radius:var(--cl-R);overflow:visible}
+.cl-dialog::backdrop{background:light-dark(rgb(20 20 22/.2),rgb(0 0 0/.36))}
+.cl-dialog .cl-plate{padding:18px 20px 20px;max-height:60vh;overflow:auto}
+.cl-dialog :is(h1,h2,h3){margin:0 0 .4em;padding:0;font:700 calc(var(--cl-text)*1.4)/1.2 var(--cl-font);letter-spacing:-.02em;color:var(--cl-ink)}.cl-dialog .cl-plate>p:not(.cl-help){margin:0 0 1em;color:var(--cl-ink-2)}.cl-dialog .cl-plate>:last-child{margin-bottom:0}.cl-dialog form{margin:0}
+.cl-actions{display:flex;gap:.7em;margin:0}.cl-dialog .cl-actions{padding:14px 0 1px}.cl-dialog .cl-actions .cl-button:last-child{flex:1}
+
+.cl-toast{--cl-wall:8px;--cl-haze:8px;--cl-fog:.5;position:fixed;inset:auto;left:50%;bottom:var(--cl-toast-at,28px);translate:-50% 0;align-items:center;gap:.9em;width:max-content;max-width:calc(100vw - 32px);min-height:46px;padding:0 9px 0 20px;border-radius:99px;font:500 14px/1.35 var(--cl-font)}
+.cl-toast:popover-open{display:flex}
+.cl-toast:not(:has(.cl-button)){padding-right:20px}
+.cl-toast .cl-button{--cl-text:14px;--cl-sh:.8;--cl-kr:99px;padding:0 1.1em}
+@media (pointer:coarse){.cl-toast{min-height:58px}.cl-toast .cl-button{--cl-sh:1.12}:is(.cl-checkbox,.cl-radio){padding-block:.62em}.cl-item{height:44px}.cl-select option{min-height:44px}}
+.cl-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Put down from above, picked up again: a little larger at first, never smaller, or it would seem to rise through the page. A
+   see-through thing must not fade as a whole: while it does, the browser shows it nothing of what lies behind, and the glass would come
+   up blind and then clear with a jump. So each layer fades for itself. */
+@media (prefers-reduced-motion:no-preference){
+  :is(.cl-menu,.cl-popover,.cl-dialog){scale:1.045;transition:scale .22s cubic-bezier(.2,.8,.25,1),overlay .1s allow-discrete,display .1s allow-discrete}
+  :is(.cl-menu,.cl-popover,.cl-dialog)>*{opacity:0;transition:opacity .1s}
+  .cl-dialog::backdrop{opacity:0;transition:opacity .1s,overlay .1s allow-discrete,display .1s allow-discrete}
+  :is(.cl-menu,.cl-popover):popover-open,.cl-dialog[open]{scale:1}
+  :is(.cl-menu,.cl-popover):popover-open>*,.cl-dialog[open]>*,.cl-dialog[open]::backdrop{opacity:1}
+  .cl-menu:popover-open>.cl-item:is(:disabled,[aria-disabled="true"]){opacity:.42}
+  @supports (interpolate-size:allow-keywords){.cl-accordion{interpolate-size:allow-keywords}.cl-accordion::details-content{height:0;overflow:hidden;transition:height .3s cubic-bezier(.25,.8,.25,1),content-visibility .3s allow-discrete}.cl-accordion[open]::details-content{height:auto}}
+  .cl-toast{translate:-50% 160px;transition:translate .35s cubic-bezier(.5,0,.8,.2),overlay .35s allow-discrete,display .35s allow-discrete}
+  .cl-toast:popover-open{translate:-50% 0;transition:translate .4s cubic-bezier(.2,.85,.25,1),overlay .4s allow-discrete,display .4s allow-discrete}
+  @starting-style{:is(.cl-menu,.cl-popover):popover-open,.cl-dialog[open]{scale:1.045}:is(.cl-menu,.cl-popover):popover-open>*,.cl-dialog[open]>*,.cl-dialog[open]::backdrop{opacity:0}.cl-toast:popover-open{translate:-50% 160px}}
+}
+@media (prefers-reduced-motion:reduce){
+  [class^="cl-"],[class*=" cl-"],[class^="cl-"]::before,[class*=" cl-"]::before,[class^="cl-"]::after,[class*=" cl-"]::after{transition:none!important}
+  .cl-accordion>summary::before,.cl-accordion>summary::after{transition:none}.cl-upload[data-state="busy"] .cl-led{animation:none}.cl-spinner{animation:none}.cl-spinner::before{animation:cl-breathe 2.2s ease-in-out infinite}.cl-skeleton::after{animation:cl-breathe 2.6s ease-in-out infinite;opacity:.7}.cl-progress:indeterminate::-webkit-progress-bar{background:var(--cl-val);animation:cl-breathe 2.6s ease-in-out infinite}}
+/* Someone who asks the system for less transparency, or for more contrast, gets plates that nothing shows through. */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .cl-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:light-dark(var(--cl-surface),color-mix(in oklab,var(--cl-surface),#fff 6%))!important}
+  .cl-select::picker(select){backdrop-filter:none;background:light-dark(var(--cl-surface),color-mix(in oklab,var(--cl-surface),#fff 6%))}}
+@media (prefers-contrast:more){:root,.cl-theme,[data-cl-theme]{--cl-key-seam:currentColor;--cl-ink-2:var(--cl-ink);--cl-line:var(--cl-ink)}.cl-field,:is(.cl-checkbox,.cl-radio) input{box-shadow:0 0 0 1px var(--cl-ink)}}
+/* Windows high contrast takes shadows and backgrounds away; lines have to say what they said. */
+@media (forced-colors:active){
+  .cl-button,.cl-select,.cl-field,.cl-segmented,.cl-card,.cl-counter,.cl-upload,.cl-accordion>summary,.cl-kbd,:is(.cl-menu,.cl-popover,.cl-dialog,.cl-toast),.cl-switch input,:is(.cl-checkbox,.cl-radio) input,.cl-badge,.cl-skeleton,.cl-progress{border:1px solid ButtonText}
+  :is(.cl-checkbox,.cl-radio,.cl-switch) input:checked,.cl-segmented label:has(:checked),.cl-button.cl-toggle[aria-pressed="true"],.cl-button.cl-primary{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .cl-tab:is([aria-selected="true"],[aria-current]),.cl-row[aria-current="true"],.cl-item[aria-checked="true"]{outline:2px solid Highlight;outline-offset:-2px}
+  .cl-switch input::before{background:ButtonText}.cl-glass canvas,.cl-mould{display:none}}
