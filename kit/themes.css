@@ -1,18 +1,19 @@
 /* Clear: fifteen ready themes. Load it after clear.css and name one: <html data-cl-theme="bondi">, or put the attribute on any part of a page.
-   Each is a few colours and nothing else, so it can also be copied into a stylesheet of yours. All of them follow light and dark.
+   Each is a few colours and nothing else, so it can also be copied into a stylesheet of yours. They follow light and dark, except where the case of a theme is
+   dark or light by nature: then --cl-plate-tone says so.
    Where Primary itself is red or pink, danger is amber: the two must not look alike. */
-[data-cl-theme="bondi"] { --cl-primary: #f2600c; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #2fb3b5; }
-[data-cl-theme="atomic-purple"] { --cl-primary: light-dark(#12a89a, #35d0c0); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #7a55c9; }
-[data-cl-theme="clear"] { --cl-primary: #f2c230; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #b9c6cc; }
-[data-cl-theme="strawberry"] { --cl-primary: #e0357c; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #f0569a; --cl-danger: #f2c230; }
-[data-cl-theme="jewel"] { --cl-primary: light-dark(#6fae12, #9be22d); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #5c7a2e; }
-[data-cl-theme="dot-matrix"] { --cl-primary: #c22a72; --cl-key: #cfccc1; --cl-key-tone: light; --cl-shell: #b7b39f; --cl-surface: light-dark(#efede6, #26262b); --cl-danger: #f2c230; }
-[data-cl-theme="ice"] { --cl-primary: #2f6fed; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #8fc1ec; }
-[data-cl-theme="tangerine"] { --cl-primary: #2f6fed; --cl-key: #ece4d0; --cl-key-tone: light; --cl-shell: #f59a3c; }
-[data-cl-theme="glyph"] { --cl-primary: #e5383b; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #c4ccd0; --cl-danger: #f2c230; }
-[data-cl-theme="model-kit"] { --cl-primary: #e5383b; --cl-key: #f0a800; --cl-key-tone: light; --cl-shell: #a9c0dc; --cl-surface: light-dark(#fff, #1a2238); --cl-danger: #f2c230; }
-[data-cl-theme="hotline"] { --cl-primary: #f2600c; --cl-key: #e4e6ea; --cl-key-tone: light; --cl-shell: #2a52d8; --cl-surface: light-dark(#fff, #151d2e); }
-[data-cl-theme="lime"] { --cl-primary: light-dark(#1b1b1d, #b5dc2e); --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #a3cf2c; }
-[data-cl-theme="cartridge"] { --cl-primary: #e5383b; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #a81e2d; --cl-surface: light-dark(#f7f0e0, #231a1a); --cl-danger: #f2c230; }
-[data-cl-theme="watermelon"] { --cl-primary: light-dark(#1f9d55, #37c978); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #e02234; }
-[data-cl-theme="sixteen-bit"] { --cl-primary: light-dark(#5a45b0, #8f7ae6); --cl-key: #c3b8ee; --cl-key-tone: light; --cl-shell: #9a8fd0; --cl-surface: light-dark(#f4f3f8, #201f27); }
+[data-cl-theme="bondi"] { --cl-primary: #f2600c; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #2fb3b5; --cl-case: #167f8e; --cl-solid: 0.92; --cl-case-2: #e8f0f2; --cl-solid-2: 0.16; --cl-plate: #212124; --cl-board: #2b2b2e; --cl-bar-tone: dark; --cl-plate-tone: dark; }
+[data-cl-theme="atomic-purple"] { --cl-primary: light-dark(#12a89a, #35d0c0); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #7a55c9; --cl-solid: 0.42; --cl-plate: #33244f; --cl-board: #3b2a5c; --cl-bar-tone: dark; --cl-plate-tone: dark; }
+[data-cl-theme="clear"] { --cl-primary: #f2c230; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #b9c6cc; --cl-solid: 0.12; --cl-plate: #164530; --cl-board: #1b5039; --cl-bar-tone: dark; --cl-plate-tone: dark; }
+[data-cl-theme="strawberry"] { --cl-primary: #e0357c; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #f0569a; --cl-danger: #f2c230; --cl-solid: 0.62; --cl-case-2: light-dark(#fbdbe8, #a85a7c); --cl-solid-2: 0.4; --cl-plate: light-dark(#fffafc, #2b2529); --cl-board: light-dark(#f3e4ea, #392e34); }
+[data-cl-theme="jewel"] { --cl-primary: light-dark(#6fae12, #9be22d); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #5c7a2e; --cl-solid: 0.3; --cl-plate: #232326; --cl-board: #2d2e2c; --cl-bar-tone: dark; --cl-plate-tone: dark; }
+[data-cl-theme="dot-matrix"] { --cl-primary: #c22a72; --cl-key: #cfccc1; --cl-key-tone: light; --cl-shell: #b7b39f; --cl-surface: light-dark(#efede6, #26262b); --cl-danger: #f2c230; --cl-case: #dbd8ce; --cl-solid: 1; --cl-plate: #474753; --cl-board: #474753; --cl-bar-tone: light; --cl-bay-tone: light; --cl-plate-tone: dark; }
+[data-cl-theme="ice"] { --cl-primary: #2f6fed; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #8fc1ec; --cl-case: #c3dcf0; --cl-solid: 0.22; --cl-plate: light-dark(#f8f9fa, #23272c); --cl-board: light-dark(#e3e9ee, #2e343b); --cl-desk: light-dark(#d5dfe8, #1c2126); }
+[data-cl-theme="tangerine"] { --cl-primary: #2f6fed; --cl-key: #ece4d0; --cl-key-tone: light; --cl-shell: #f59a3c; --cl-solid: 0.78; --cl-case-2: #fff3e2; --cl-solid-2: 0.2; --cl-plate: light-dark(#f3ecdb, #2c2823); --cl-board: light-dark(#e2d8c2, #3a352d); --cl-bar-tone: light; }
+[data-cl-theme="glyph"] { --cl-primary: #e5383b; --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #c4ccd0; --cl-danger: #f2c230; --cl-case: #e6eaec; --cl-solid: 0.14; --cl-plate: light-dark(#f7f7f5, #242426); --cl-board: light-dark(#e2e2e0, #313134); }
+[data-cl-theme="model-kit"] { --cl-primary: #e5383b; --cl-key: #f0a800; --cl-key-tone: light; --cl-shell: #a9c0dc; --cl-surface: light-dark(#fff, #1a2238); --cl-danger: #f2c230; --cl-case: #d5e2f3; --cl-solid: 0.14; --cl-plate: #f8f8f6; --cl-board: #2450b8; --cl-bar-tone: dark; --cl-bay-tone: dark; --cl-plate-tone: light; }
+[data-cl-theme="hotline"] { --cl-primary: #f2600c; --cl-key: #e4e6ea; --cl-key-tone: light; --cl-shell: #2a52d8; --cl-surface: light-dark(#fff, #151d2e); --cl-solid: 0.45; --cl-plate: #1a2e52; --cl-board: #1d3560; --cl-bar-tone: dark; --cl-plate-tone: dark; --cl-desk: light-dark(#e6e8ee, #12161f); }
+[data-cl-theme="lime"] { --cl-primary: light-dark(#1b1b1d, #b5dc2e); --cl-key: #f6f6f4; --cl-key-tone: light; --cl-shell: #a3cf2c; --cl-case: light-dark(#a3cf2c, #7d9f24); --cl-solid: 0.5; --cl-plate: light-dark(#fafbf5, #25271f); --cl-board: light-dark(#e6ead9, #33372a); }
+[data-cl-theme="cartridge"] { --cl-primary: #e5383b; --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #a81e2d; --cl-surface: light-dark(#f7f0e0, #231a1a); --cl-danger: #f2c230; --cl-solid: 0.94; --cl-case-2: #efe4cb; --cl-solid-2: 0.94; --cl-plate: #ece0c4; --cl-board: #d9ccad; --cl-bar-tone: dark; --cl-bay-tone: light; --cl-plate-tone: light; }
+[data-cl-theme="watermelon"] { --cl-primary: light-dark(#1f9d55, #37c978); --cl-key: #1b1b1d; --cl-key-tone: dark; --cl-shell: #e02234; --cl-solid: 0.5; --cl-plate: #2c1d20; --cl-board: #3a2327; --cl-bar-tone: dark; --cl-plate-tone: dark; }
+[data-cl-theme="sixteen-bit"] { --cl-primary: light-dark(#5a45b0, #8f7ae6); --cl-key: #c3b8ee; --cl-key-tone: light; --cl-shell: #9a8fd0; --cl-surface: light-dark(#f4f3f8, #201f27); --cl-case: #d2d0da; --cl-solid: 0.95; --cl-plate: light-dark(#f3f2f7, #26252e); --cl-board: #bbb9c8; --cl-bar-tone: light; --cl-bay-tone: light; --cl-desk: light-dark(#bdbbc8, #1d1c23); }

@@ -24,8 +24,7 @@ main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:72px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px 32px}
 .narrow{max-width:420px}
-.app{margin-top:20px;padding:20px 28px 26px;overflow:hidden}
-.app .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.app .tools .cl-field{flex:1 1 190px}
+.app .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.app .cl-bar .cl-field{flex:0 1 260px}
 .who{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap}
 td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}.wearing{display:flex;justify-content:space-between;align-items:baseline}.wearing output{font-size:14px;color:var(--cl-ink-2)}
@@ -40,7 +39,7 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .side .cl-segmented{display:grid;margin:0 0 12px}.side h2{margin:0 0 14px;font-size:17px;line-height:1.3}
 .side .cl-actions{margin-top:18px}.side .cl-actions .cl-primary{flex:1}
 @media (max-width:1180px){.wrap{grid-template-columns:172px minmax(0,1fr)}.side{position:static;grid-column:1/-1;margin:0 0 48px;order:-1}.top{order:-2}.colours{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 28px}.themes{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
-@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.app{padding:14px 16px 18px}.top h1{font-size:32px}main{gap:56px}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.top h1{font-size:32px}main{gap:56px}}
 .code{position:relative;margin:0 0 14px;padding:14px 16px;overflow:auto;border-radius:12px;background:var(--cl-soft);font:500 13px/1.65 var(--cl-font-mono);color:var(--cl-ink);tab-size:2}
 .group>p{margin:0 0 14px;max-width:44em}.group code{font:500 .86em var(--cl-font-mono);padding:.12em .36em;border-radius:5px;background:var(--cl-soft)}.group .code code{padding:0;background:none;font-size:1em}
 .sub{margin:30px 0 10px;font-size:17px;line-height:1.35}
@@ -49,6 +48,14 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .roles i{width:44px;height:32px;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.14),rgb(255 255 255/.18))}.roles b{font-weight:600}.roles span{color:var(--cl-ink-2)}
 .rules{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:22px 32px}.rules b{display:block;margin-bottom:2px}.rules li{color:var(--cl-ink-2);font-size:15px}.rules b{color:var(--cl-ink);font-size:16px}
 @media (max-width:560px){.roles li{grid-template-columns:44px minmax(0,1fr)}.roles span{grid-column:2}}
+/* The first screen lies on a desk, the rest is an ordinary page. The desk is the ground of the first row, from edge to edge of the window; the theme panel goes down with the page. */
+body{overflow-x:clip}.wrap{position:relative;padding-top:0}
+.ground{position:absolute;inset:0 calc(50% - 50vw) auto;height:var(--first,860px);z-index:0}
+.first{grid-column:1/3;position:relative;z-index:1;padding:44px 0 72px}.first h1{margin:0;font-size:64px;line-height:1;letter-spacing:-.035em}.first>p{margin:12px 0 0;max-width:36em;font-size:17px;font-weight:500}.first .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.first .cl-case{margin-top:30px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
+.wrap>nav,.wrap>main{margin-top:56px}
+@media (max-width:1180px){.first{grid-column:1/-1;padding-bottom:40px}.side{grid-column:1/-1;grid-row:auto;order:0;margin:0 0 48px}.top,.side{order:0}}
+@media (max-width:760px){.app .cl-bar h2{flex-basis:100%}.app .cl-bar .cl-field{flex:1 1 140px}.first h1{font-size:46px}.wrap>main{margin-top:0}}
 </style>
 </head>
 <body class="cl-page">
@@ -66,25 +73,22 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 </defs></svg>
 
 <div class="wrap">
-<header class="top"><h1>Clear Kit</h1><p>Opaque plastic for what you work with, see-through plastic for what lies on top. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui/blob/main/kit/CLEAR.md">Guide</a></p></header>
-
-<nav aria-label="Parts"><div class="cl-tabs cl-vertical">
-<a class="cl-tab" href="#use" aria-current="page">In use</a><a class="cl-tab" href="#start">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
-</div></nav>
-
-<main>
-<section class="group" id="use"><h2>In use</h2>
-<div class="cl-card app">
+<div class="cl-desk ground" aria-hidden="true"></div>
+<section class="first" id="use"><h1>Clear Kit</h1><p>See-through plastic for the case, opaque plastic for what you press. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui/blob/main/kit/CLEAR.md">Guide</a></p>
+<div class="cl-case app">
+  <header class="cl-bar"><h2>Team</h2>
+      <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
+      <button class="cl-button cl-primary" type="button" commandfor="a-invite" command="show-modal"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button>
+  </header>
   <div class="cl-tabs" role="tablist" aria-label="Team">
     <button class="cl-tab" role="tab" type="button" id="a-t1" aria-controls="a-p1" aria-selected="true">Members</button>
     <button class="cl-tab" role="tab" type="button" id="a-t2" aria-controls="a-p2" aria-selected="false" tabindex="-1">Invites</button>
     <button class="cl-tab" role="tab" type="button" id="a-t3" aria-controls="a-p3" aria-selected="false" tabindex="-1">Settings</button>
   </div>
+  <div class="cl-plate">
   <div class="cl-tabpanel" role="tabpanel" id="a-p1" aria-labelledby="a-t1">
     <div class="tools">
-      <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
       <div class="cl-segmented" role="radiogroup" aria-label="Show"><label><input type="radio" name="a-show" value="" checked>All</label><label><input type="radio" name="a-show" value="Admin">Admins</label></div>
-      <button class="cl-button cl-primary" type="button" commandfor="a-invite" command="show-modal"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button>
     </div>
     <div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th class="cl-number">Files</th><th><span class="cl-live">Actions</span></th></tr></thead><tbody id="a-rows"></tbody></table></div>
     <div class="cl-empty" id="a-none" hidden><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><b>No members found</b><p>Check the spelling, or look for part of the name.</p></div>
@@ -94,6 +98,7 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
     <label class="cl-switch"><span><b>Members can invite others</b><small>Admins can always invite.</small></span><input type="checkbox" role="switch" checked></label>
     <label class="cl-switch"><span><b>Ask for a second step at sign-in</b><small>A code from an app or a security key.</small></span><input type="checkbox" role="switch"></label>
   </div>
+  </div>
 </div>
 <div class="cl-menu cl-end" id="a-menu" popover aria-label="Member"><button class="cl-item" type="button" data-do="role"></button><button class="cl-item" type="button" data-do="mail">Copy email address</button><hr class="cl-separator"><button class="cl-item cl-danger" type="button" data-do="out">Remove from team…</button></div>
 <dialog class="cl-dialog" id="a-invite" aria-labelledby="a-it" closedby="any"><form id="a-form" novalidate><div class="cl-plate"><h2 id="a-it">Invite to the team</h2>
@@ -102,6 +107,11 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 </div><div class="cl-actions"><button class="cl-button" type="button" commandfor="a-invite" command="close">Cancel</button><button class="cl-button cl-primary" type="submit"><i class="cl-spinner"></i>Send invite</button></div></form></dialog>
 </section>
 
+<nav aria-label="Parts"><div class="cl-tabs cl-vertical">
+<a class="cl-tab" href="#start" aria-current="page">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#layout">Desk and case</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
+</div></nav>
+
+<main>
 <section class="group" id="start"><h2>Get started</h2>
 <p>Copy <code>clear.css</code> and <code>clear.js</code> into your project. There is nothing to install or build.</p>
 <pre class="code"><code>&lt;link rel="stylesheet" href="clear.css">
@@ -121,7 +131,7 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 <ul class="roles">
 <li><i style="--c:var(--cl-primary)"></i><b>Primary</b><span>What is on, how much, what is unread, and the main key.</span></li>
 <li><i style="--c:var(--cl-key)"></i><b>Keys</b><span>The opaque plastic of buttons, selects and segmented controls.</span></li>
-<li><i style="--c:var(--cl-shell)"></i><b>Shell</b><span>The clear plastic of menus, popovers, dialogs and toasts.</span></li>
+<li><i style="--c:var(--cl-shell)"></i><b>Shell</b><span>The clear plastic of the case, menus, popovers, dialogs and toasts.</span></li>
 <li><i style="--c:var(--cl-surface)"></i><b>Surface</b><span>The ground of the page.</span></li>
 <li><i style="--c:var(--cl-danger)"></i><b>Danger</b><span>What cannot be undone, and what went wrong. Amber if Primary is red.</span></li>
 </ul>
@@ -134,12 +144,26 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 <h3 class="sub">Rules</h3>
 <ol class="rules">
 <li><b>One main key</b>At most one Primary button in view.</li>
-<li><b>Clear plastic lies on top</b>Use it only for menus, popovers, dialogs and toasts. In the page itself there is nothing behind it to see.</li>
+<li><b>Clear plastic needs something behind it</b>Use it for what lies on top, and for a case on a desk. On a plain page there is nothing to see through.</li>
 <li><b>Primary has a meaning</b>It says on, how much, unread or main. It is not decoration.</li>
 <li><b>Light shows where you are</b>The open tab, the chosen row and the active field glow. Nothing else does.</li>
 <li><b>Never colour alone</b>A sign or a word always says the same thing.</li>
 <li><b>Undo before asking</b>If it can be undone, do it and offer Undo. Ask only when it cannot.</li>
 </ol>
+</section>
+
+<section class="group" id="layout"><h2>Desk and case</h2>
+<section class="part" id="case"><header><div><h3>Case</h3><p>For a whole app that should look like the demo. The case is clear, so it needs the desk behind it. What people read and work with lies on a solid plate. An ordinary website needs neither.</p></div></header><div class="demo">
+  <div class="cl-desk" style="padding: 44px 8%; border-radius: 18px">
+    <div class="cl-case">
+      <header class="cl-bar"><h2>Notes</h2><button class="cl-button cl-primary" type="button">New note</button></header>
+      <div class="cl-plate">
+        <h3>Shell sample B</h3>
+        <p>The walls are 2.4 mm now, and the edge catches the light.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
 </section>
 
 <section class="group" id="actions"><h2>Actions</h2>
@@ -382,8 +406,9 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 </section>
 </main>
 
-<aside class="side" aria-label="Theme"><div class="cl-card">
-  <h2 class="wearing">Theme<output id="worn"></output></h2>
+<aside class="side" aria-label="Theme"><div class="cl-case">
+  <header class="cl-bar"><h2>Theme</h2><output id="worn"></output></header>
+  <div class="cl-plate">
   <div class="themes" id="themes" role="group" aria-label="Ready themes"></div>
   <div class="colours" id="colours">
     <label><span>Primary</span><output></output><input type="color" data-k="primary"></label>
@@ -394,7 +419,7 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
   <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
-</div></aside>
+</div></div></aside>
 </div>
 
 <script>
@@ -418,7 +443,7 @@ for (const [demo, code] of CODE) { const b = document.createElement('button'); b
 
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
 const THEMES = [['', 'Default'], ...'bondi atomic-purple clear strawberry jewel dot-matrix ice tangerine glyph model-kit hotline lime cartridge watermelon sixteen-bit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
-const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger', 'case', 'solid', 'case-2', 'solid-2', 'plate', 'board', 'desk', 'bar-tone', 'bay-tone', 'plate-tone'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 let worn = 'bondi', look = 'light', own = {};
 const value = k => getComputedStyle(root).getPropertyValue('--cl-' + k).trim();
 const hex = k => { const e = document.createElement('i'); e.style.color = `var(--cl-${k})`; document.body.append(e); paper.fillStyle = getComputedStyle(e).color; e.remove(); paper.fillRect(0, 0, 1, 1); return '#' + [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
@@ -427,16 +452,21 @@ const red = h => { const [r, g, b] = rgb(h), hi = Math.max(r, g, b), lo = Math.m
 function wear() {
   if (worn) root.dataset.clTheme = worn; else delete root.dataset.clTheme; root.style.colorScheme = look;
   for (const k of KEYS) root.style.removeProperty('--cl-' + k); for (const k in own) root.style.setProperty('--cl-' + k, own[k]);
+  if (own.case) {   // what is written on the plastic stays readable, whatever colour was picked
+    const a = rgb(hex('case')), b = rgb(hex('board')), on = '#' + a.map((v, i) => Math.round((v + b[i]) * 127.5).toString(16).padStart(2, '0')).join('');
+    for (const k of ['bar-tone', 'bay-tone']) root.style.setProperty('--cl-' + k, own[k] = dark(on) ? 'dark' : 'light');
+  }
   for (const i of $$('#colours input')) { i.value = hex(i.dataset.k); i.previousElementSibling.value = i.value; }
   $$('#themes button').forEach(b => b.ariaPressed = String(b.dataset.id === worn && !Object.keys(own).length)); $('#worn').value = Object.keys(own).length ? 'Your own' : THEMES.find(t => t[0] === worn)[1];
 }
 for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.dataset.clTip = ''; b.onclick = () => { worn = id; own = {}; wear(); }; $('#themes').append(b); }
 $('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value; if (k === 'surface') { const other = (root.style.colorScheme = look === 'light' ? 'dark' : 'light', hex('surface')); own.surface = look === 'light' ? `light-dark(${v}, ${other})` : `light-dark(${other}, ${v})`; } else own[k] = v;
-  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
+  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
 $$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
 $$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
 $('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after clear.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: light dark;\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
 wear();
+{ const first = $('.first'), fit = () => $('.wrap').style.setProperty('--first', first.offsetHeight + 'px'); new ResizeObserver(fit).observe(first); }
 const spy = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) $$('.wrap>nav a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -75% 0px' }); $$('.group').forEach(g => spy.observe(g));
 
 /* ── The sample screen ── PROTOTYPE: the people are made up, sending an invite is a timer, and everything is forgotten on reload. */

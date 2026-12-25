@@ -7,7 +7,7 @@
    field it adds nothing to the page until a part is opened, so it does not get in the way of a framework that renders the page. */
 (() => {
   if (typeof document === 'undefined' || window.Clear) return;
-  const doc = document, NS = 'http://www.w3.org/2000/svg', SHELL = '.cl-menu,.cl-popover,.cl-dialog,.cl-toast';
+  const doc = document, NS = 'http://www.w3.org/2000/svg', SHELL = '.cl-menu,.cl-popover,.cl-dialog,.cl-toast,.cl-case';
   const on = (type, fn, capture = false) => doc.addEventListener(type, fn, capture);
   const make = (tag, cls, html = '') => { const e = doc.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
   const num = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
@@ -61,11 +61,14 @@
   };
 
   let count = 0; const drawn = new WeakMap();
-  const seen = new ResizeObserver(all => { for (const { target: el } of all) {
-    const W = el.offsetWidth, H = el.offsetHeight, wall = num(el, '--cl-wall'), glass = el.querySelector(':scope>.cl-glass'); if (!W || !H || !wall || !glass) continue;
+  const later = new Map(), form = el => {
+    const W = el.offsetWidth, H = el.offsetHeight, wall = num(el, '--cl-wall'), glass = el.querySelector(':scope>.cl-glass'), bar = el.querySelector(':scope>.cl-bar'); if (!W || !H || !wall || !glass) return;
+    if (bar) glass.style.setProperty('--cl-top', bar.offsetTop + bar.offsetHeight + 'px');   // where the first plastic ends
     const R = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, W / 2, H / 2), now = [W, H, R, wall].join();
     if (drawn.get(glass) !== now) { drawn.set(glass, now); draw(el, glass, W, H, R, wall); }
-  } });
+  };
+  // a menu is drawn at once. The case of an app changes its size with the window, step by step, so it is drawn when that has settled; until then the last picture is stretched
+  const seen = new ResizeObserver(all => { for (const { target: el } of all) { const big = el.matches('.cl-case') && drawn.has(el.querySelector(':scope>.cl-glass')); clearTimeout(later.get(el)); big ? later.set(el, setTimeout(form, 120, el)) : form(el); } });
   const shell = el => {
     if (el.querySelector(':scope>.cl-glass')) return;
     const id = 'cl-lens-' + ++count, g = make('div', 'cl-glass', `<canvas></canvas><svg class="cl-mould"><filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage x="0" y="0" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G" result="b"/><feGaussianBlur in="SourceGraphic" result="h"/><feColorMatrix in="m" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0" result="f"/><feComposite in="h" in2="f" operator="in" result="hf"/><feMerge result="s"><feMergeNode in="b"/><feMergeNode in="hf"/></feMerge><feFlood style="flood-color:var(--cl-dye)" result="d"/><feBlend in="d" in2="s" mode="multiply"/></filter><path/></svg>`);
@@ -230,6 +233,7 @@
   });
 
   window.Clear = { toast, confirm, upload };
-  const start = () => { ask(); fills(); counters(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) { ask(); fills(); counters(); } }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
+  const cases = () => doc.querySelectorAll('.cl-case').forEach(shell);
+  const start = () => { ask(); fills(); counters(); cases(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) { ask(); fills(); counters(); cases(); } }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
   doc.readyState === 'loading' ? on('DOMContentLoaded', start) : start();
 })();

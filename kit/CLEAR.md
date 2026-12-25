@@ -1,6 +1,6 @@
 # Clear, a UI kit
 
-Opaque plastic for what you work with, see-through plastic for what lies on top.
+Opaque plastic for what you work with, see-through plastic for the case and for what lies on top.
 Plain HTML with classes: one stylesheet, one small script, no framework and no build step.
 This file is written for people and for AI agents. Read "Rules" before you build a screen.
 
@@ -41,18 +41,53 @@ For colours of your own, set these on `:root`, after clear.css. Everything else 
 `cl-small` and `cl-large` change the size of a part, or of everything inside the element they stand on.
 A piece of a page with colours of its own gets the class `cl-theme` and the variables in its `style`.
 
+## Desk and case
+
+For an app that should look like the demo: a case of clear plastic that lies on a printed desk. An ordinary website does not need it.
+
+```html
+<body class="cl-page cl-desk">
+  <main class="cl-case">
+    <header class="cl-bar"><h1>Notes</h1> … a field, the main key … </header>
+    <div class="cl-tabs" role="tablist"> … </div>
+    <div class="cl-plate"> … the content … </div>
+  </main>
+  <script src="clear.js"></script>
+</body>
+```
+
+- `cl-desk` is the ground. On `<body>` it stays in place while the page scrolls. It can also be a part of a page.
+- `cl-case` holds the app. You set its width and margin. Give it room on all sides, or the desk does not show.
+- `cl-bar` is the title bar. It comes first. A theme can give it a plastic of its own.
+- `cl-plate` is solid and holds what people read and work with. For several plates side by side, put them in one `div` with a grid. Only a title, tabs and a few keys may stand on the plastic itself.
+- Put `cl-table-scroll` around a wide table, inside the plate.
+
+The ready themes set all of this. For a theme of your own, these are the variables. None of them is needed:
+
+| Variable | What it colours |
+|---|---|
+| `--cl-case` | The plastic of the case. If you do not set it, it is `--cl-shell`. |
+| `--cl-solid` | How much colour the plastic has, from 0 (clear) to 1 (opaque). |
+| `--cl-case-2`, `--cl-solid-2` | A second plastic below the title bar. |
+| `--cl-plate` | The plates. |
+| `--cl-board` | The inside of the case, which shows through the plastic. |
+| `--cl-desk` | The desk. |
+| `--cl-bar-tone`, `--cl-bay-tone`, `--cl-plate-tone` | `dark` or `light`: the tone of the title bar, of the plastic below it, and of the plates. Set it if it is not the tone of the page, so that text stays readable. |
+
+## Colours to read
+
 For what you draw yourself, read these and do not set them: `--cl-ink` for text, `--cl-ink-2` for less important text, `--cl-line` for lines, `--cl-soft` for a quiet fill.
 
 ## Rules
 
 1. **One main key.** At most one `cl-primary` button in view. If two seem right, one of them is not the main thing.
-2. **See-through is only for what lies on top of the page.** Never put a clear shell in the page itself: with nothing behind it there is nothing to see through.
+2. **See-through needs something behind it.** Use it for what lies on top of the page, and for a case on a desk. On a plain page there is nothing to see through.
 3. **Primary means something.** On, how much, unread, main key. Never as decoration, a heading colour or a background.
 4. **Light shows where you are.** It glows by itself on the open tab, the chosen row and the field you type in. Do not add glows or shadows.
 5. **Never colour alone.** Danger always comes with its sign or with words.
 6. **Say what to do.** An error says how to put it right. An empty place says what will be there. A key says what it does: "Delete", not "OK".
 7. **Undo before asking.** If it can be undone, do it and offer Undo in a toast. Use `Clear.confirm` only for what cannot.
-8. **Few plates.** Space first, then a separator, then a card. No card inside a card.
+8. **Few plates.** Space first, then a separator, then a card. No card inside a card, and one case on a screen.
 9. **Use the real element.** `button`, `a`, `input`, `select`, `details`, `dialog`. They bring the keyboard, forms and screen readers with them. No `div` that acts as a button.
 10. **Do not restyle parts.** No own background, border, radius or shadow on a `cl-` element. Lay them out from outside.
 11. A key with only an icon needs `aria-label`, and `data-cl-tip` to show it.
@@ -77,6 +112,7 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 | Tell that something was done | Toast | Alert |
 | Tell about something that stays true | Alert | Toast |
 | A question that must be answered | Dialog | Popover |
+| A whole app that looks like a gadget | Case on a desk | Card |
 
 ## Script
 
@@ -98,10 +134,25 @@ if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brough
 
 ## Browsers
 
-Built and tested in Chrome on a Mac. The page behind clear plastic is bent only in Chromium; elsewhere the plastic is coloured and hazy.
-Safari and Firefox are not tested yet. There are fallbacks for what they may lack, such as anchor positions, `command` and the drawn select list.
+Tested in Chrome and in Safari 27 on a Mac. The page behind clear plastic is bent only in Chromium; in Safari the plastic is coloured and hazy, and everything else works. Firefox is not tested yet. There are fallbacks for what a browser may lack, such as anchor positions, `command` and the drawn select list.
 
 ## Parts
+
+### Case
+
+For a whole app that should look like the demo. The case is clear, so it needs the desk behind it. What people read and work with lies on a solid plate. An ordinary website needs neither.
+
+```html
+<div class="cl-desk" style="padding: 44px 8%; border-radius: 18px">
+  <div class="cl-case">
+    <header class="cl-bar"><h2>Notes</h2><button class="cl-button cl-primary" type="button">New note</button></header>
+    <div class="cl-plate">
+      <h3>Shell sample B</h3>
+      <p>The walls are 2.4 mm now, and the edge catches the light.</p>
+    </div>
+  </div>
+</div>
+```
 
 ### Button
 

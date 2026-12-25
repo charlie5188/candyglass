@@ -9,7 +9,7 @@ A UI made of see-through plastic, in the spirit of the clear gadgets of around 2
 This repository holds two things:
 
 - **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
-- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with one small script. No framework, no build step.
+- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with one small script. No framework, no build step. There is also a clear case and a printed desk, for an app that should look like the demo.
 
 ## Use the kit
 
@@ -34,7 +34,7 @@ Copy `clear.css`, `clear.js` and, if you want the ready themes, `themes.css` fro
 - [CLEAR.md](kit/CLEAR.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
 - [example.html](kit/example.html) is a small page to start from.
 
-![The kit page: a team table with tabs and a search field, beside the theme panel.](docs/kit.jpg)
+![The kit page: a team table with tabs and a search field in a clear teal case on a printed desk, beside the theme panel.](docs/kit.jpg)
 
 ## Themes
 
@@ -48,11 +48,11 @@ Pick a ready one with `data-cl-theme`, or set your own colours:
 }
 ```
 
-The kit works out the edges, shades, print and glow from these colours.
+The kit works out the edges, shades, print and glow from these colours. The case and the desk have a few colours of their own, all optional. See [CLEAR.md](kit/CLEAR.md).
 
 ## Browsers
 
-Built and tested in Chrome on a Mac. The bent edges of the plastic need a Chromium browser. Safari and Firefox are not tested yet.
+Built and tested in Chrome and Safari 27 on a Mac. The bent edges of the plastic need a Chromium browser; in Safari the plastic is hazy instead. Firefox is not tested yet.
 
 ## What is only a prototype
 

@@ -2881,7 +2881,8 @@ wins.forEach(w => {
     if (flow.matches || w === big || w.id === 'w-dock' || w.id === 'w-sync' || e.target.closest('button,input,label,.grip,.scroll,.fdr')) return;
     if (e.target.closest('.plate') && !e.target.closest('[data-drag]')) return;
     const ox = num('--x'), oy = num('--y'), under = $('.under', w);
-    track(e, 'lift', (dx, dy) => [w, under].forEach(p => { p.style.setProperty('--x', ox + dx + 'px'); p.style.setProperty('--y', oy + dy + 'px'); }), 3, () => ['--x', '--y'].forEach(p => under.style.removeProperty(p)));   // a click only brings the window to the front; it is picked up when it is really dragged
+    const whole = (o, d) => o + Math.round(d * K) / K + 'px';   // by whole pixels: at a part of a pixel Safari draws every blurred layer of the shell anew, and the drag ran at 12 frames a second
+    track(e, 'lift', (dx, dy) => [w, under].forEach(p => { p.style.setProperty('--x', whole(ox, dx)); p.style.setProperty('--y', whole(oy, dy)); }), 3, () => ['--x', '--y'].forEach(p => under.style.removeProperty(p)));   // a click only brings the window to the front; it is picked up when it is really dragged
   });
   const tag = $('.size', w), g0 = $('.grip', w);
   if (g0) { g0.dataset.c = 'se'; ['sw', 'ne', 'nw', 'n', 's', 'e', 'w'].forEach(c => g0.insertAdjacentHTML('afterend', `<i class="grip" data-c="${c}" aria-hidden="true"></i>`)); }
