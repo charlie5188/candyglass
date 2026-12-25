@@ -417,7 +417,7 @@ async function copy(text, said) {
 for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; b.dataset.clTip = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${b.dataset.clTip}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(b); }
 
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
-const THEMES = [['', 'Default'], ...[...document.styleSheets].find(x => x.href?.includes('themes.css')).cssRules].map(t => Array.isArray(t) ? t : (id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])(t.selectorText.match(/"(.+)"/)[1])), root = document.documentElement;
+const THEMES = [['', 'Default'], ...'bondi atomic-purple clear strawberry jewel dot-matrix ice tangerine glyph model-kit hotline lime cartridge watermelon sixteen-bit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
 const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 let worn = 'bondi', look = 'light', own = {};
 const value = k => getComputedStyle(root).getPropertyValue('--cl-' + k).trim();
