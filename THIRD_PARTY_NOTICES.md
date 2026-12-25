@@ -10,3 +10,9 @@ Copyright 2026 Paper. Licensed under the Apache License 2.0. See [the license](l
 ## Fonts
 
 [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) and [DM Mono](https://fonts.google.com/specimen/DM+Mono) are loaded from Google Fonts. They are licensed under the SIL Open Font License 1.1 and are not part of this repository.
+
+## Music
+
+The five songs in `music/` were composed and arranged for this project. They contain loops and instrument samples from Apple's GarageBand and Logic sound library, which Apple licenses for use in your own compositions.
+
+The songs are not covered by the MIT license. You may play them as part of this demo and of copies of it. Do not extract single loops or samples from them, and do not offer them as loops, samples or a sound library.

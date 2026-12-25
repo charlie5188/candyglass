@@ -3208,93 +3208,35 @@ $('#mlist').addEventListener('contextmenu', e => { const r = e.target.closest('.
 $('#mq').addEventListener('input', () => { drawMail(); openMail(false, false); });
 
 /* ── Music (see .covers) ──
-   Five pieces of our own in the styles of about 2000: French house, UK garage, trance, R&B, drum and bass. The hits of those years belong
-   to their owners, so none of them is here, and no tune is taken from one. There is no sound file: every note is made in the browser from
-   oscillators and noise as it is needed, which keeps the page one small file.
-   studio() is the desk: instruments, echo, room. A TUNE says what each sixteenth of a bar plays. deck is the player. */
-const hz = m => 440 * 2 ** ((m - 69) / 12);
-const studio = (c, out) => {
-  const gain = (v, to) => { const n = c.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, filt = (type, f, q, to) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; if (to) n.connect(to); return n; }, pan = (p, to) => { const n = c.createStereoPanner(); n.pan.value = p; n.connect(to); return n; };
-  const comp = c.createDynamicsCompressor(), high = filt('highshelf', 2600, 0, comp), low = filt('lowshelf', 120, 0, high), mix = gain(.5, low); high.gain.value = 6; low.gain.value = -5; comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .006; comp.release.value = .16; comp.connect(gain(.62, out));   // less bass and more air than a club would want: this comes out of a laptop
-  const hiss = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), h = hiss.getChannelData(0); for (let i = 0; i < h.length; i++) h[i] = Math.random() * 2 - 1;
-  const ir = c.createBuffer(2, c.sampleRate * 2, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; }
-  const room = c.createConvolver(), roomIn = filt('highpass', 260, 0, room); room.buffer = ir; room.connect(gain(.5, mix));
-  const echoL = c.createDelay(1), echoR = c.createDelay(1), echoIn = filt('highpass', 400, 0, echoL); echoL.connect(echoR); echoR.connect(filt('lowpass', 3800, 0, gain(.38, echoL))); echoL.connect(pan(-.6, gain(.5, mix))); echoR.connect(pan(.6, gain(.5, mix)));
-  /* One take: all that one run plays hangs on its own gate, so a skip can shut it at once, with the notes still to come. */
-  return beat => { const gate = gain(1, mix), duck = gain(1, gate), side = [pan(-.55, duck), pan(.55, duck)]; echoL.delayTime.value = echoR.delayTime.value = beat * .75;
-    const send = (n, r, e) => { if (r) n.connect(gain(r, roomIn)); if (e) n.connect(gain(e, echoIn)); };
-    const env = (t, a, d, v, to) => { const n = c.createGain(); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v, t + a); n.gain.setTargetAtTime(0, t + a, d); n.connect(to); return n; };
-    const hold = (t, a, len, r, v, to) => { const n = c.createGain(), e = t + Math.max(a, len); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v, t + a); n.gain.setValueAtTime(v, e); n.gain.setTargetAtTime(0, e, r); n.connect(to); return n; };
-    const osc = (type, f, t, end, to, det = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = det; o.connect(to); o.start(t); o.stop(end); return o; };
-    const noise = (t, len, to) => { const s = c.createBufferSource(); s.buffer = hiss; s.connect(to); s.start(t, Math.random(), len); };
-    return { shut() { gate.gain.setTargetAtTime(0, c.currentTime, .012); setTimeout(() => gate.disconnect(), 300); },
-      kick(t, v = 1, dip = .3, rel = .24) { const o = osc('sine', 175, t, t + .45, env(t, .001, .085, v * .95, gate)); o.frequency.exponentialRampToValueAtTime(49, t + .075); noise(t, .012, env(t, .0005, .003, v * .25, gate)); duck.gain.setValueAtTime(dip, t); duck.gain.linearRampToValueAtTime(1, t + rel); },   // everything else gives way to it for a moment: the pumping of the time
-      snare(t, v = 1, r = .2) { osc('triangle', 235, t, t + .2, env(t, .001, .04, v * .5, gate)).frequency.exponentialRampToValueAtTime(165, t + .06); const e = env(t, .001, .055, v * .5, gate); noise(t, .3, filt('highpass', 1700, .4, e)); send(e, r); },
-      clap(t, v = 1) { const b = filt('bandpass', 1650, .9); for (const [o, k] of [[0, .6], [.011, .7], [.023, 1]]) { const e = env(t + o, .001, k === 1 ? .06 : .006, v * k * .85, gate); b.connect(e); send(e, .22); } noise(t, .4, b); },
-      hat(t, v = 1, d = .018, f = 8200) { noise(t, d * 7, filt('highpass', f, .5, env(t, .001, d, v * .3, gate))); },
-      rim(t, v = 1) { const e = env(t, .0005, .012, v * .4, gate); osc('square', 1720, t, t + .08, filt('bandpass', 1900, 3, e)); send(e, .25, .15); },
-      rise(t, len, v) { const n = c.createGain(), f = filt('bandpass', 500, .8, n), s = c.createBufferSource(); f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(9000, t + len); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v, t + len); n.gain.linearRampToValueAtTime(0, t + len + .03); n.connect(gate); send(n, .3); s.buffer = hiss; s.loop = true; s.connect(f); s.start(t); s.stop(t + len + .05); },
-      sub(t, m, len, v = 1, to = m) { const n = hold(t, .012, len - .03, .012, v * .5, duck); for (const o of [osc('sine', hz(m), t, t + len + .06, n), osc('sawtooth', hz(m), t, t + len + .06, filt('lowpass', 320, 1, gain(.32, n)))]) if (to !== m) o.frequency.setTargetAtTime(hz(to), t + len * .55, .03); },
-      pick(t, m, v = 1, cut = 3200) { const e = env(t, .002, .075, v * .2, duck), f = filt('lowpass', cut, 5, e); f.frequency.setValueAtTime(cut, t); f.frequency.setTargetAtTime(cut * .18, t, .06); osc('sawtooth', hz(m), t, t + .5, f, -6); osc('square', hz(m), t, t + .5, gain(.5, f), 7); send(e, .15, .35); },
-      saws(t, ms, len, { v = 1, cut = 5200, a = .008, r = .09, room = .2, echo = .12, det = [-15, -8, -2, 4, 9, 16] } = {}) { const lr = side.map(s => { const n = hold(t, a, len, r, v * .085, s); send(n, room, echo); return filt('lowpass', cut, .7, n); }); for (const m of ms) det.forEach((d, i) => osc('sawtooth', hz(m), t, t + Math.max(a, len) + r * 6, lr[i % 2], d)); },
-      organ(t, ms, len, v = 1) { const e = hold(t, .004, len, .025, v * .075, duck); send(e, .28, .18); for (const m of ms) for (const [k, g] of [[1, 1], [2, .6], [3, .32], [4, .2]]) osc('sine', hz(m) * k, t, t + len + .2, gain(g, e)); },
-      keys(t, m, v = 1, d = .5) { const e = env(t, .003, d, v * .2, duck), o = osc('sine', hz(m), t, t + d * 6, e), dep = c.createGain(); dep.gain.setValueAtTime(hz(m) * 2.2, t); dep.gain.setTargetAtTime(hz(m) * .15, t, .11); dep.connect(o.frequency); osc('sine', hz(m) * 2.001, t, t + d * 6, dep); osc('sine', hz(m) * 1.004, t, t + d * 6, gain(.4, e)); send(e, .35, .4); },   // an electric piano by frequency modulation, as every keyboard of the time had
-      voice(t, m, len, v = 1) { const e = hold(t, .015, len, .03, v * .55, duck), src = gain(1); send(e, .35, .4); for (const [f, q, g] of [[780, 7, 1], [1180, 8, .6], [2700, 9, .22]]) src.connect(filt('bandpass', f, q, gain(g, e))); osc('sawtooth', hz(m) * .96, t, t + len + .25, src).frequency.setTargetAtTime(hz(m), t, .018); osc('sawtooth', hz(m), t, t + len + .25, gain(.5, src), 9); } }; };   // a cut-up "ah": a saw through the three resonances of the mouth
-};
-
-/* play(k, bar, step, t, d) is called for every sixteenth: k is the take, t the time, d the length of a sixteenth in seconds. */
-const PAD = [-9, -3, 3, 9], TUNES = [
-  { name: 'Soft Reboot', style: 'French house', bpm: 123, bars: 44, play(k, bar, s, t, d) {   // A minor
-    t += s % 2 ? d * .12 : 0; const c = bar % 4, chord = [[57, 60, 64, 65], [55, 59, 62, 64], [55, 57, 60, 64], [57, 60, 62, 65]][c], root = [41, 40, 33, 38][c], rest = bar >= 20 && bar < 24, beats = bar >= 4 && !rest && bar < 42;
-    const open = bar < 8 ? bar / 8 : rest ? (bar - 20 + s / 16) / 4 : bar < 40 ? .62 + .38 * Math.sin((bar % 8 + s / 16) / 8 * Math.PI) : (44 - bar) / 5;   // one loop, and a filter that opens and shuts over it: that is the whole style
-    const len = { 0: 2, 3: 2, 6: 2.6, 10: 1.4, 12: 2, 15: .8 }[s]; if (len) k.saws(t, chord.concat(chord[0] + 12), d * len, { v: 1.05, cut: 320 + 5200 * open ** 2, r: .035, room: .12, echo: .06, det: PAD });
-    if (beats) { if (s % 4 === 0) k.kick(t, 1, .16, .26); if (s % 8 === 4) k.clap(t, .8); if (s % 4 === 2) k.hat(t, .8, .055); else k.hat(t, s % 2 ? .22 : .32); }
-    const b = bar >= 8 && !rest && { 0: [0, 1.6], 2: [0, .8], 4: [12, .9], 7: [0, .9], 8: [0, 1.6], 10: [12, .9], 13: [7, .8], 14: [12, 1.2] }[s]; if (b) k.sub(t, root + b[0], d * b[1], .95);
-    const v = bar >= 12 && bar < 40 && [{ 0: 76, 4: 74, 8: 72, 12: 74 }, { 0: 71, 6: 67 }, { 0: 72, 4: 71, 8: 69, 12: 67 }, { 0: 69, 6: 72, 10: 74 }][c][s]; if (v) k.voice(t, v, d * 2.6, .7); if (bar === 22 && !s) k.rise(t, d * 32, .13); } },
-  { name: 'Dial-Up Love', style: 'UK garage', bpm: 131, bars: 40, play(k, bar, s, t, d) {   // UK garage, C minor
-    t += s % 2 ? d * .26 : 0;   // the skip in its step: every other sixteenth comes late
-    const c = bar % 4, chord = [[58, 62, 63, 67], [56, 60, 63, 67], [55, 60, 63, 67], [58, 62, 65, 67]][c], root = [36, 41, 32, 31][c], rest = bar >= 20 && bar < 24, beats = !rest && bar >= 2;
-    if ((c % 2 ? [0, 3, 6, 9, 14] : [0, 3, 6, 11]).includes(s)) k.organ(t, chord, d * (s ? 1 : 1.6), rest ? .8 : 1.05);
-    if (beats) { if (s === 0 || s === 10 || (c === 3 && s === 7)) k.kick(t, .95, .55, .16); if (s % 8 === 4) { k.snare(t, .75, .25); k.clap(t, .4); } if (s % 4 === 2) k.hat(t, .75, .045); if ([1, 3, 7, 9, 13, 15].includes(s)) k.hat(t, s % 4 === 3 ? .42 : .25); if (s === 7 || (c % 2 && s === 15)) k.rim(t, .55); }
-    const b = !rest && bar >= 4 && { 0: [0, 2.6], 5: [0, .8], 7: [12, 1.4], 10: [0, 2.2], 14: [c === 3 ? 5 : 7, 1.5] }[s]; if (b) k.sub(t, root + b[0], d * b[1], 1.05, s === 10 ? root - 2 : undefined);
-    const v = bar >= 8 && [{ 0: 75, 3: 74, 6: 70, 14: 72 }, { 2: 75, 6: 72, 11: 68 }, { 0: 75, 3: 77, 6: 79, 14: 77 }, { 2: 74, 6: 70, 9: 67 }][c][s]; if (v) k.voice(t, v, d * (s === 6 ? 2.4 : 1), rest ? .55 : .8);
-    if (bar >= 24 && bar < 36 && !s) k.saws(t, chord.map(m => m + 12), d * 15, { v: .4, cut: 2400, a: .2, r: .2, room: .4, det: PAD }); if (bar === 23 && s >= 8) k.snare(t, .3 + (s - 8) * .05, .15); } },
-  { name: 'Jelly Case', style: 'Trance', bpm: 136, bars: 48, play(k, bar, s, t, d) {   // trance, D minor
-    const c = bar % 4, up = [[70, 74, 77, 81], [72, 76, 79, 84], [74, 77, 81, 86], [72, 76, 81, 84]][c], pad = [[58, 62, 65, 69], [60, 64, 67, 72], [57, 62, 65, 69], [57, 60, 64, 67]][c], root = [34, 36, 38, 33][c], beats = bar >= 4 && (bar < 16 || bar >= 24), low = bar >= 8 && beats, rest = bar >= 16 && bar < 24, main = bar >= 24 && bar < 40;
-    const at = [0, 3, 6, 8, 11, 14].indexOf(s); if (at >= 0 && (bar < 16 || bar >= 20)) k.pick(t, up[[2, 1, 2, 3, 2, 1][at]], main ? .7 : 1, bar < 8 ? 900 + bar * 260 : rest ? 700 + (bar - 20) * 700 : 3400);
-    if (beats && s % 4 === 0) k.kick(t); if (beats && bar >= 6 && s % 4 === 2) k.hat(t, .85, .05); if (low && s % 2) k.hat(t, .28); if (low && s % 8 === 4) k.clap(t, .75);
-    if (low && s % 4 === 2) k.sub(t, root, d * 1.7, .95); if (low && s % 4 === 3) k.sub(t, root + 12, d * .7, .5);
-    if ((rest || main) && s === 0) k.saws(t, pad, d * 15.6, { v: rest ? .7 : .5, cut: rest ? 900 + (bar - 16) * 330 : 2600, a: .12, r: .2, room: .35, det: PAD });
-    const tune = [[0, 74, 6], [6, 77, 4], [10, 76, 2], [12, 74, 4], [16, 76, 6], [22, 79, 4], [26, 77, 2], [28, 76, 4], [32, 81, 6], [38, 79, 2], [40, 77, 4], [44, 76, 2], [46, 77, 2], ...(bar % 8 < 4 ? [[48, 76, 8], [56, 72, 4], [60, 69, 4]] : [[48, 76, 4], [52, 81, 8], [60, 79, 4]])].find(x => x[0] === c * 16 + s);
-    if (tune && rest) k.keys(t, tune[1], .8, .35); if (tune && main) { k.saws(t, [tune[1]], d * tune[2] * .92, { v: 1.55, cut: 6200, echo: .3 }); k.saws(t, [tune[1] - 12], d * tune[2] * .92, { v: .8, cut: 3000, det: PAD }); }
-    if (bar === 20 && !s) k.rise(t, d * 64, .16); if (bar === 22 && s % 2 === 0) k.snare(t, .22 + s * .015, .1); if (bar === 23) k.snare(t, .36 + s * .025, .1); if (bar >= 46 && !s) k.saws(t, pad, d * 15, { v: .6, cut: 1800, a: .1, det: PAD }); } },
-  { name: 'Two-Way', style: 'R&B', bpm: 98, bars: 36, play(k, bar, s, t, d) {   // F sharp minor
-    const c = bar % 4, chord = [[57, 61, 64, 68], [57, 61, 62, 66], [57, 59, 62, 66], [56, 59, 61, 65]][c], arp = [[66, 69, 73, 78], [66, 69, 74, 78], [66, 71, 74, 78], [65, 68, 71, 77]][c], root = [42, 38, 35, 37][c], rest = bar >= 20 && bar < 24, beats = bar >= 2 && !rest && bar < 35;
-    const a = [0, 2, 3, 6, 8, 10, 11, 14].indexOf(s); if (a >= 0) { k.pick(t, arp[[0, 2, 1, 3, 2, 1, 2, 0][a]], 1, 4400); if (a % 4 === 0) k.pick(t, arp[0] - 24, .9, 1500); }   // the plucked harpsichord figure every ballad had
-    if (beats) { if ((c % 2 ? [0, 6, 7, 10] : [0, 3, 6, 10]).includes(s)) k.kick(t, s ? .8 : 1, .6, .14); if (s % 8 === 4) { k.snare(t, .7, .3); k.clap(t, .7); } if (c === 3 && s >= 12) for (const o of [0, 1, 2]) k.hat(t + o * d / 3, .4 - o * .08); else if (s % 2 === 0) k.hat(t, s % 4 ? .5 : .3); if (s === 7 || s === 13) k.rim(t, .5); }
-    const b = bar >= 4 && !rest && { 0: [0, 2.5], 3: [0, .8], 6: [0, 1.6], 11: [12, .8], 14: [c === 3 ? 5 : -2, 1.6] }[s]; if (b) k.sub(t, root + b[0], d * b[1], 1.1);
-    if (s === 0 || (s === 10 && c % 2)) for (const m of chord) k.keys(t, m, .42, .5);
-    const v = bar >= 8 && [{ 0: 73, 3: 71, 4: 69, 8: 66 }, { 2: 69, 6: 71, 8: 73 }, { 0: 74, 3: 73, 6: 71, 11: 69 }, { 0: 68, 4: 71, 8: 73 }][c][s]; if (v) k.voice(t, v, d * (s === 8 ? 5 : 2.2), .75);
-    if (bar >= 24 && bar < 35 && !s) k.saws(t, chord.map(m => m + 12), d * 15, { v: .42, cut: 2600, a: .25, r: .2, room: .4, det: PAD }); if (bar === 23 && s >= 12) k.snare(t, .4 + (s - 12) * .1, .15); } },
-  { name: 'Memory Card', style: 'Drum and bass', bpm: 170, bars: 64, play(k, bar, s, t, d) {   // drum and bass, A major
-    const c = (bar >> 1) % 4, half = bar % 2, chord = [[57, 61, 64, 66], [56, 59, 63, 64], [57, 61, 62, 66], [57, 59, 62, 66]][c], root = [38, 37, 35, 40][c], beats = bar >= 8 && bar < 60 && (bar < 32 || bar >= 40), end = bar % 8 === 7;
-    if (!half && !s) k.saws(t, chord.concat(chord[3] + 12), d * 31, { v: .6, cut: bar < 8 ? 700 + bar * 120 : 1500, a: .5, r: .5, room: .5, echo: 0, det: PAD });
-    if (beats) { if ((half ? [0, 3, 10] : [0, 2, 10, 11]).includes(s)) k.kick(t, s % 10 ? .6 : .9, .7, .1); if (s === 4 || s === (end ? 13 : 12)) k.snare(t, .95, .22); if ((half ? [6, 9, 15] : [7, 9, 14]).includes(s)) k.snare(t, .2, .08); if (end && s > 13) k.snare(t, .45, .1); if (s % 2) k.hat(t, .2); else k.hat(t, s % 4 ? .5 : .75, .03, 7000); }
-    else if (bar >= 4 && bar < 60 && s % 4 === 2) k.hat(t, .3, .05);
-    const b = beats && (half ? { 0: [0, 3], 6: [7, 2], 10: [12, 5] } : { 0: [0, 7], 10: [0, 4], 14: [-5, 2] })[s]; if (b) k.sub(t, root + b[0], d * b[1] * .95, 1.1);
-    const m = { 0: 73, 6: 76, 12: 78, 22: 81, 28: 78, 38: 80, 44: 76, 54: 75, 64: 73, 70: 74, 76: 78, 86: 81, 92: 85, 102: 83, 108: 78, 118: 76 }[(bar % 8) * 16 + s]; if (m && bar >= 2 && bar < 62) k.keys(t, m, bar < 40 ? .8 : 1, .42); if (m && bar >= 48 && bar < 60) k.keys(t + d * 3, m - 12, .45, .3);
-    if (bar === 38 && !s) k.rise(t, d * 32, .12); } }
+   Five pieces of our own in the styles of about 2000: disco-pop, 2-step, dream trance, R&B, drum and bass. The hits of those years belong to
+   their owners, so none of them is here, and no tune is taken from one. They are finished recordings (piano, guitar, strings, brass, drums) in music/,
+   about 3.5 MB each. Nothing is fetched until a tune is played, and then only that tune. */
+const TUNES = [
+  { name: 'Soft Reboot', style: 'Disco-pop', src: 'soft-reboot' },
+  { name: 'Dial-Up Love', style: '2-step garage', src: 'dial-up-love' },
+  { name: 'Jelly Case', style: 'Dream trance', src: 'jelly-case' },
+  { name: 'Two-Way', style: 'R&B', src: 'two-way' },
+  { name: 'Memory Card', style: 'Drum and bass', src: 'memory-card' },
 ];
 
-/* The player. Notes are handed over a little more than a second ahead, because a page in the background is only woken once a second.
-   Pause stops the clock of the sound itself, so it goes on from the very same note. After the last bar comes the next tune. */
-const deck = { on: false, tune: 2,
-  play() { if (!this.c) { this.c = new (window.AudioContext || window.webkitAudioContext)(); this.take = studio(this.c, this.c.destination); } this.on = true; this.c.resume(); if (!this.run) this.cue(); clearInterval(this.timer); this.timer = setInterval(() => this.feed(), 200); this.feed(); },
-  pause() { this.on = false; clearInterval(this.timer); if (this.c) this.c.suspend(); },
-  go(i) { this.tune = i; if (this.run) { this.run.shut(); this.run = null; } if (this.on) { this.cue(); this.feed(); } },
-  cue() { const u = TUNES[this.tune]; this.step = 60 / u.bpm / 4; this.run = this.take(60 / u.bpm); this.n = 0; this.t0 = this.c.currentTime + .06; },
-  feed() { const u = TUNES[this.tune], end = u.bars * 16; while (this.n < end && this.t0 + this.n * this.step < this.c.currentTime + 1.3) { u.play(this.run, this.n >> 4, this.n % 16, this.t0 + this.n * this.step, this.step); this.n++; }
-    if (this.n >= end && this.c.currentTime > this.t0 + end * this.step + 1) { this.go((this.tune + 1) % TUNES.length); this.turned(); } } };
+/* The player. It goes on where it was paused; another tune starts from its beginning; after the last bar comes the next tune.
+   note: what the line under the name says instead of the style. A tune that is slow to come says so after half a second, not at once: most
+   come sooner, and a word that only flashes is worse than none. One that cannot be loaded gives the key back, so that it can be pressed again. */
+const deck = { on: false, tune: 2, note: '',
+  play() { if (!this.a) this.wire(); if (this.set !== this.tune) this.cue(); this.on = true; this.say(''); this.wait(); this.a.play().catch(e => { if (e.name !== 'AbortError') this.fail(e.name === 'NotAllowedError' ? '' : 'Could not load. Try again'); }); },
+  pause() { this.on = false; clearTimeout(this.t); this.note = ''; if (this.a) this.a.pause(); },
+  go(i) { this.tune = i; if (this.on) this.play(); else if (this.a) this.a.pause(); },
+  cue() { this.set = this.tune; this.a.src = `music/${TUNES[this.tune].src}.mp3`; if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: TUNES[this.tune].name }); },
+  say(s) { if (s !== this.note) { this.note = s; this.turned(); } },
+  wait() { clearTimeout(this.t); this.t = setTimeout(() => { if (this.on && this.a.readyState < 3) this.say('Loading…'); }, 500); },
+  fail(s) { this.on = false; clearTimeout(this.t); this.set = -1; this.note = s; this.turned(); },
+  wire() { const a = this.a = new Audio(); a.preload = 'auto';
+    a.addEventListener('playing', () => { clearTimeout(this.t); this.say(''); }); a.addEventListener('waiting', () => this.wait());
+    a.addEventListener('error', () => { if (this.on) this.fail('Could not load. Try again'); });
+    a.addEventListener('ended', () => { this.go((this.tune + 1) % TUNES.length); this.turned(); });
+    /* The computer has a play key of its own (on the keyboard, on a headset). It works the same sound, so the key here follows it. */
+    a.addEventListener('pause', () => { if (this.on && !a.ended && this.set === this.tune) { this.on = false; this.turned(); } });
+    a.addEventListener('play', () => { if (!this.on) { this.on = true; this.turned(); } }); } };
 
 /* The covers, drawn here like everything else, one to a tune. They are pictures, so they keep their own colours whatever the skin is. */
 const rings = (x, y, a, b, step, c, w) => { let o = ''; for (let r = a; r <= b; r += step) o += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`; return o; };
@@ -3314,11 +3256,11 @@ const ART = [
   row.innerHTML = TUNES.map((u, i) => `<i class="cv" id="cv-${i}" role="option" aria-label="${u.name}, ${u.style.replace('&', '&amp;')}"><svg viewBox="0 0 200 200" aria-hidden="true">${ART[i]}</svg></i>`).join('');
   const cvs = [...row.children], place = p => cvs.forEach((c, i) => { const d = i - p, a = Math.max(-1, Math.min(1, d));   // a: how far it has turned away; d: how far along the row it stands
     c.style.transform = `translateX(${(a * .9 + (d - a) * .46) * 100}%) translateZ(${-Math.abs(a) * 46}px) rotateY(${-a * 56}deg)`; c.style.zIndex = 90 - Math.round(Math.abs(d) * 10); c.style.setProperty('--dim', Math.min(.62, Math.abs(a) * .2 + Math.max(0, Math.abs(d) - 1) * .2)); });
-  const draw = () => { place(at); cvs.forEach((c, i) => c.setAttribute('aria-selected', i === at)); face.setAttribute('aria-activedescendant', 'cv-' + at); $('#mt').textContent = TUNES[at].name; $('#ms').textContent = TUNES[at].style;
+  const draw = () => { place(at); cvs.forEach((c, i) => c.setAttribute('aria-selected', i === at)); face.setAttribute('aria-activedescendant', 'cv-' + at); $('#mt').textContent = TUNES[at].name; $('#ms').textContent = deck.note || TUNES[at].style;
     const l = deck.on ? 'Pause' : 'Play'; go.setAttribute('aria-label', l); go.innerHTML = `<svg class="i"><use href="#i-${l.toLowerCase()}"/></svg>`; };
   const to = (i, quiet) => { i = Math.max(0, Math.min(last, i)); if (i === at) return draw(); at = i; if (!quiet) ratchet(); draw(); clearTimeout(goT); goT = setTimeout(() => deck.go(at), deck.on ? 320 : 0); };
   const press = () => { try { if (deck.on) deck.pause(); else { if (deck.tune !== at) { clearTimeout(goT); deck.go(at); } deck.play(); } } catch (_) { deck.on = false; } draw(); };   // a browser without sound keeps a key that says Play
-  deck.turned = () => { at = deck.tune; draw(); };   // the tune ran out and the next one came by itself
+  deck.turned = () => { at = deck.tune; draw(); };   // it changed by itself: the tune ran out, is slow to come, or was stopped with a key of the computer
   go.addEventListener('click', press);
   face.addEventListener('keydown', e => { const k = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: last }[e.key]; if (k !== undefined) { e.preventDefault(); to(k); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
   /* By hand the row follows the pointer and settles on the nearest cover. A press that did not move is a click: on a cover at the side it brings that

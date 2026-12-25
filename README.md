@@ -56,7 +56,7 @@ Built and tested in Chrome and Safari 27 on a Mac. The bent edges of the plastic
 
 ## What is only a prototype
 
-The demo is a design study. Its mail, chats and people are made up, syncing and uploads are simulated, and nothing leaves your browser. The music is written for this page and played by the browser.
+The demo is a design study. Its mail, chats and people are made up, syncing and uploads are simulated, and nothing leaves your browser. The five songs were arranged for this page; it loads one only when you play it.
 
 The kit is version 0.1. Names of classes and variables may still change.
 
@@ -66,4 +66,4 @@ The desk of the demo is drawn with [Paper Shaders](https://shaders.paper.design)
 
 This is a personal project. It is not affiliated with the makers of the products that inspired it, and it contains none of their logos or artwork.
 
-[MIT](LICENSE)
+[MIT](LICENSE), except for the music in `music/`. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
