@@ -13,6 +13,6 @@ Copyright 2026 Paper. Licensed under the Apache License 2.0. See [the license](l
 
 ## Music
 
-The five songs in `music/` were composed and arranged for this project. They contain loops and instrument samples from Apple's GarageBand and Logic sound library, which Apple licenses for use in your own compositions.
+The five songs in `music/` and the music of the film, `docs/film.mp4`, were composed and arranged for this project. They contain loops and instrument samples from Apple's GarageBand and Logic sound library, which Apple licenses for use in your own compositions.
 
-The songs are not covered by the MIT license. You may play them as part of this demo and of copies of it. Do not extract single loops or samples from them, and do not offer them as loops, samples or a sound library.
+The songs and the film are not covered by the MIT license. You may play the songs as part of this demo and of copies of it, and you may share the film unchanged. Do not extract single loops or samples from any of them, and do not offer them as loops, samples or a sound library.
