@@ -287,17 +287,17 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
   --dye-edge-b:oklch(calc(var(--tq) - .2) calc(var(--tc)*1.7 + var(--tk)*.012) var(--th)/.24);
   --body:oklch(.68 calc(var(--tc)*1.5) var(--th)/calc(var(--tc)*(.65 + var(--fog)*.8)));   /* the plastic's own colour, scattered back at you: what keeps a tint visible over a dark desk. Stronger the more pigment there is. */
   --over:color-mix(in oklab,oklch(max(var(--tl),var(--tmm)) var(--tc) var(--th)) 38%,#fff);   /* how much of the shell's colour lies over a module sealed under it */
-  --shade:oklch(.5 calc(var(--tc)*.5 + var(--tk)*.01) var(--th)/calc(.42*var(--sa)));   /* the shadow of the parts inside: they stop the light, whatever the plastic is */
+  --shade:oklch(calc(.5*var(--dl,1)) calc((var(--tc)*.5 + var(--tk)*.01)*var(--dl,1)) var(--th)/calc(.42*var(--sa)));   /* the shadow of the parts inside: they stop the light, whatever the plastic is */
   --rim:oklch(.74 calc(var(--tc)*1.7 + var(--tk)*.004) var(--th)/calc(.1 + var(--fog)*.45));   /* the thick edge scatters the plastic's own colour: what makes it glow on a dark desk */
-  --glow:oklch(max(.52,calc(var(--tq) - .15)) calc(var(--tc)*(.8 - .45*var(--fog))) var(--th)/calc((.3 + var(--fog)*.5)*var(--sa)));   /* the shadow of the plastic itself: light that came through it, so it carries its colour. Darker plastic keeps more of the light, clearer plastic less.
+  --glow:oklch(calc(max(.52,var(--tq) - .15)*var(--dl,1)) calc(var(--tc)*(.8 - .45*var(--fog))*var(--dl,1)) var(--th)/calc((.3 + var(--fog)*.5)*var(--sa)));   /* the shadow of the plastic itself: light that came through it, so it carries its colour. Darker plastic keeps more of the light, clearer plastic less.
      Less colour than the plastic has (.8 of it here, .5 in the dark core, about half of the shell's on the desk): the shell is the thing and the shadow only its trace. With more, as true coloured glass would have it, the shadow was more vivid than the shell, and where it fell on another shell the two colours multiplied into a glare. Solid plastic (--fog 1) lets hardly any light through, so its shadow is nearly grey, and a dark plastic's is never darker than .52. */
   /* The same, for the second plastic. */
   --tq2:max(var(--tl2),var(--tm));--dye2:oklch(var(--tq2) var(--tc2) var(--th2));
   --dye2-edge-a:oklch(calc(var(--tq2) - .2) calc(var(--tc2)*1.7 + var(--tk2)*.012) var(--th2)/.42);--dye2-edge-b:oklch(calc(var(--tq2) - .2) calc(var(--tc2)*1.7 + var(--tk2)*.012) var(--th2)/.24);
   --body2:oklch(.68 calc(var(--tc2)*1.5) var(--th2)/calc(var(--tc2)*(.65 + var(--fog2)*.8)));--over2:color-mix(in oklab,oklch(max(var(--tl2),var(--tmm)) var(--tc2) var(--th2)) 38%,#fff);
-  --shade2:oklch(.5 calc(var(--tc2)*.5 + var(--tk2)*.01) var(--th2)/calc(.42*var(--sa)));--rim2:oklch(.74 calc(var(--tc2)*1.7 + var(--tk2)*.004) var(--th2)/calc(.1 + var(--fog2)*.45));
-  --glow2:oklch(max(.52,calc(var(--tq2) - .15)) calc(var(--tc2)*(.8 - .45*var(--fog2))) var(--th2)/calc((.3 + var(--fog2)*.5)*var(--sa)));
-  --sky:oklch(.5 calc(var(--tc)*.4 + var(--tk)*.01) var(--th)/.2);
+  --shade2:oklch(calc(.5*var(--dl,1)) calc((var(--tc2)*.5 + var(--tk2)*.01)*var(--dl,1)) var(--th2)/calc(.42*var(--sa)));--rim2:oklch(.74 calc(var(--tc2)*1.7 + var(--tk2)*.004) var(--th2)/calc(.1 + var(--fog2)*.45));
+  --glow2:oklch(calc(max(.52,var(--tq2) - .15)*var(--dl,1)) calc(var(--tc2)*(.8 - .45*var(--fog2))*var(--dl,1)) var(--th2)/calc((.3 + var(--fog2)*.5)*var(--sa)));
+  --sky:oklch(calc(.5*var(--dl,1)) calc((var(--tc)*.4 + var(--tk)*.01)*var(--dl,1)) var(--th)/.2);
   --hw:color-mix(in oklab,light-dark(rgba(50,50,56,.5),rgba(230,230,235,.45)),var(--dye-edge) 35%)}
 .win.pill{--r:999px;--sqk:1;--wall:clamp(8px,calc(var(--thick)*.56),14px)}   /* small parts have thinner walls, and stop growing before their keys run out of room */
 .win>*{z-index:var(--z);border-radius:var(--r)}
@@ -382,6 +382,16 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .win.lift{--lift:1.14}
 .win>*{transition:scale .25s cubic-bezier(.2,.7,.3,1)}
 .win.lift>*{scale:1.005;will-change:scale}
+/* A phone, in a browser without the glass (.flat, see thin() in the script). The page is three times as fine there and every window is as wide as the screen, and three things made scrolling and the sliders stutter:
+   – the scatter of #g-frost is noise worked out by the processor, dot by dot, for each strip of window that comes into sight. The grain that is printed on the plastic anyway (.guts::before, .frost) does for it at this size
+   – the mouldings' outline (#m-one) is worked out the same way. A plain shadow does
+   – a shell was seven sheets as large as the window, four of them mixed anew with what lies below in every frame. The grain now lies on the parts, inside .guts, where it is mixed once; and the shadow falls only on the desk here, so it need not be multiplied
+   What makes the plastic see-through stays: the desk is still blurred by it (.lens) and still takes its colour (.dye). */
+.flat .guts i svg{filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.2))}
+.flat .mould .mold{filter:drop-shadow(0 .8px .7px rgb(0 0 0/.35))}
+.flat .guts>.frost{inset:var(--lip) var(--lip) calc(var(--lip) + var(--d));border-radius:calc(var(--r) - var(--lip));z-index:1}
+.flat .win:not(.afx,.pop){--dl:var(--sheet,1)}   /* not multiplied, the shadow has to know by itself how dark the desk is, or on a dark one it shines */
+.flat .win:not(.afx,.pop)>.cast{mix-blend-mode:normal;z-index:0}   /* the windows lie side by side here, none over another: every shadow is on the desk, below all shells. On a coloured shell the plain shadow was a grey stain. The toast and an alert do float, their shadow stays as it is */
 .lens{-webkit-backdrop-filter:blur(var(--haze));backdrop-filter:blur(var(--haze))}   /* no saturate here: one shell over another would raise the colour of the lower one again */
 .frost{mix-blend-mode:overlay;background:var(--frost) 0 0/calc(200px*var(--gs)) auto;opacity:calc((.03 + var(--frg)*.9)*var(--gc)*var(--gp))}   /* one cell of the noise is one unit of the tile, so the tile's size is the grain's size */
 /* Body is how a window's case is made, so it is for windows only. What is on the desk for a moment (.brief: menu, dialog,
@@ -841,7 +851,7 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .knb b{position:absolute;z-index:1;inset:1.05em;border-radius:50%;rotate:calc(-135deg + var(--v)*270deg)}
 .knb b::before{content:"";position:absolute;left:50%;top:.34em;width:.2em;height:1.05em;translate:-50% 0;border-radius:99px;background:var(--cap-ln)}
 .knb:focus-visible{outline:0}.knb:focus-visible i{outline:2px solid var(--accent);outline-offset:3px;border-radius:50%}
-.dial{position:relative;flex:1;min-width:3em;height:calc(2.572em*var(--sh,1));border-radius:calc(.76em*var(--sh,1));overflow:hidden;cursor:grab;touch-action:none;user-select:none;
+.dial{position:relative;flex:1;min-width:3em;height:calc(2.572em*var(--sh,1));border-radius:calc(.76em*var(--sh,1));overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;
   --dk:light-dark(oklab(from var(--u) calc(l - .16) calc(a*1.3) calc(b*1.3)),oklab(from var(--u) calc(l*.36) calc(a*.4) calc(b*.4)));background:radial-gradient(58% 170% at 50% 50%,var(--key-a) 0%,var(--key-b) 34%,light-dark(oklab(from var(--u) calc(l - .12) calc(a*1.2) calc(b*1.2)),oklab(from var(--u) calc(l*.75) calc(a*.8) calc(b*.8))) 78%,var(--dk) 100%);box-shadow:0 0 0 1px var(--well-rim),0 1px 0 1px var(--key-lip)}   /* the drum: lit on its crown */
 .dial input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}   /* still there for the keyboard and for what it means; the pointer turns the drum itself */
 .dial.turn{cursor:grabbing}
@@ -966,6 +976,7 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .still,.still *,.still ::before,.still ::after{transition:none!important}   /* what the squares let through must be the new theme already, not on its way to it */
 ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root),::view-transition-group(tide),::view-transition-new(tide){animation:none;mix-blend-mode:normal}
 .tide{position:fixed;inset:0;z-index:10002;pointer-events:none;view-transition-name:tide}
+:root.soft::view-transition-new(root){display:none}   /* see cover() */
 .pst .x{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgb(20 20 22/.72);color:#fff;cursor:pointer;opacity:0;transition:opacity .12s}.pst .x .i{width:12px;height:12px;stroke-width:2.4}
 .pst:is(:hover,:focus-within) .x{opacity:1}@media (hover:none){.pst .x{opacity:1}}.pst .ps:is([aria-checked="true"],.from)~.x{display:none}   /* not from an empty bay: the one in use is deleted by its name */
 /* Labels are whole phrases, so they are set as the rows of the other windows are, not as captions in capitals. Narrow: above their control. */
@@ -1436,6 +1447,10 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .rows{--lk:0;list-style:none;margin:0;padding:0}.rows .row{font-size:1em;border-radius:9px}.rows .row .tm{font-size:.857em}
 .kit .grp[data-page]{display:none}
 .kit[data-page="actions"] .grp[data-page="actions"],.kit[data-page="inputs"] .grp[data-page="inputs"],.kit[data-page="selection"] .grp[data-page="selection"],.kit[data-page="navigation"] .grp[data-page="navigation"],.kit[data-page="display"] .grp[data-page="display"],.kit[data-page="feedback"] .grp[data-page="feedback"],.kit[data-page="all"] .grp:not(.pw){display:grid}   /* .pw: the switch of the amplifier belongs to the page of inputs, among all components it is only a second switch */
+/* Under a finger. A held finger must not start to select the lettering (Safari only knows the prefixed name). A colour is as big as a fingertip needs,
+   and a slider answers a little above and below its line. */
+.knb,.dial,.cnt,.hd,.word,.days,.rg,.chip{-webkit-user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){ #w-skin .chip{width:28px;height:28px}#w-skin .chip.eq{font-size:17px;line-height:28px}#w-skin .chips{gap:13px;padding-block:4px} .rg{touch-action:pan-y}.kit .rg{height:3.2em;margin-block:-.6em} }
 /* Dragging by the shell only exists while the shells float; when they stack, a touch on clear shell has to scroll the page. */
 @media (min-width:861px){ .open,.face,.grip{touch-action:none} }
 /* Narrow screens: the shells stop floating and stack; each still lays itself out from its own width. */
@@ -1444,7 +1459,8 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
   .desk{display:flex;flex-direction:column;align-items:center;gap:16px;padding-block:20px 24px}
   .head{position:relative;left:auto;top:auto;align-self:flex-start}.word{font-size:clamp(40px,13.5vw,84px)}
   .under{display:none}
-  .paper{position:fixed;height:100lvh}   /* the stack is many screens long: the sheet stays where it is and the windows pass over it. A picture that covered it all would be a blown-up sliver of itself, and the dots would have to grow with the page */
+  .paper{position:fixed;height:calc(100lvh + 110px)}   /* 110px: Safari shows the page behind its own bar at the bottom too, and the sheet used to end above it with a hard edge */
+   /* the stack is many screens long: the sheet stays where it is and the windows pass over it. A picture that covered it all would be a blown-up sliver of itself, and the dots would have to grow with the page */
   .win{position:relative;left:auto;top:auto;width:min(var(--w,100%),100%);height:auto;zoom:1}
   .win.bar{right:auto;bottom:auto;max-width:100%;--r:calc(var(--corner)*var(--sqs));--sqk:var(--sqk0)}
   .grip,.kh{display:none}   /* nothing to put away in a stack */
@@ -2862,7 +2878,7 @@ ${dot(40, 90, 6.6, 'k')}${dot(64, 91, 7.6, 'p')}${dot(88, 90, 6.6, 'k')}`, '', d
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 136 136" width="544" height="544"><defs>${defs}</defs><g transform="translate(0 ${f2(13 - lip)})">${ART[id]()}</g></svg>`; };
 /* Drawn with the theme's colours, the user's own too, and kept as pictures: while the dock swells under the pointer nothing is drawn again. A theme change waits for them (dockArt.done), or the old icons would be seen in the new theme for a moment */
 const dockArt = (() => { const IDS = ['mail', 'chat', 'music', 'timer', 'parts', 'skin']; const read = {}; let done = '', busy = false, again = false;
-  const paint = () => { if (busy) { again = true; return; } const chip = v => v[0] === '#' ? v : getComputedStyle($(`#sk-tc [data-v="${v}"]`)).backgroundColor, set = [cur.tint, cur.tint2, cur.accent === 'default' ? '#ff7a2b' : cur.accent].map(c => read[c] = read[c] || `rgb(${chan(chip(c)).map(v => Math.round(v * 255))})`);   // each colour is read once: reading one back waits for the graphics card, and with every step of a slider that halved the frame rate
+  const paint = () => { if (flow.matches) return; if (busy) { again = true; return; } const chip = v => v[0] === '#' ? v : getComputedStyle($(`#sk-tc [data-v="${v}"]`)).backgroundColor, set = [cur.tint, cur.tint2, cur.accent === 'default' ? '#ff7a2b' : cur.accent].map(c => read[c] = read[c] || `rgb(${chan(chip(c)).map(v => Math.round(v * 255))})`);   // each colour is read once: reading one back waits for the graphics card, and with every step of a slider that halved the frame rate
     /* The theme's light and shell, in the terms of the drawing. Everything is kept inside what a picture of 44 px can take: the brightness never goes to nothing, the thickness runs from 8 to 18 of the drawing's 128,
        and the clearest plastic still keeps .38 of its colour, or the icon would lose its body. In steps, so that a slider moved by a hair draws nothing. */
     const st = (v, n) => Math.round(v * n) / n, thin = c => st(1 - .62 * cl(0, (c - 20) / 80, 1), 40), z = (68 - kv('height') / 85 * 40) * RAD;
@@ -2972,6 +2988,7 @@ const TAGS = ['01', '02', 'A1', 'B4', 'CM-02', 'N.07', 'R', 'L', '3.8V', 'T-12']
    the shell keeps its highlight, and falls back to painted grain and no refraction. */
 const FX = navigator.userAgentData ? navigator.userAgentData.brands.some(b => b.brand === 'Chromium') : /Chrome\//.test(navigator.userAgent);
 desk.classList.toggle('fx', FX);
+const thin = () => { const on = !FX && flow.matches; if (desk.classList.contains('flat') === on) return; desk.classList.toggle('flat', on); $$('.win:not(.afx) .frost').forEach(f => { const w = f.closest('.win'), g = $('.guts', w); on ? g.append(f) : g.after(f); }); wins.forEach(guts); };   // see .flat in the stylesheet
 if (FX) $$('#g-frost :is(feTurbulence,feDisplacementMap)').forEach(e => e.remove());   // Chrome has the grain from .guts b. Left in at strength 0, the noise was still made for the whole window in every frame
 const ROLL = (() => { const N = 256, sin = new Float32Array(N + 1), cos = new Float32Array(N + 1), ben = new Float32Array(N + 1); let max = 0;
   for (let i = 0; i <= N; i++) { const sn = 1 - i / N, cs = Math.sqrt(1 - sn * sn); sin[i] = sn; cos[i] = cs;   // the surface's tilt, from upright at the outline to flat
@@ -3032,7 +3049,7 @@ function shape(w, W, H, R, b, n, only) {   // R: corner radius, b: width of the 
   /* The highlight is drawn at the screen's own resolution, so Frost can roughen it with a grain one device pixel fine:
      a glossy surface's reflection only just loses its polish. (What is seen through the shell is scattered far more,
      by lens.sc: it has come through thick plastic. That is a different effect and stays coarse.) */
-  const k = Math.min(3, window.devicePixelRatio || 1), sc = $('.spec', w), cx2 = sc.getContext('2d'); sc.width = Math.round(IW * k); sc.height = Math.round(IH * k);
+  const k = Math.min(flow.matches ? 2 : 3, window.devicePixelRatio || 1), sc = $('.spec', w), cx2 = sc.getContext('2d'); sc.width = Math.round(IW * k); sc.height = Math.round(IH * k);
   hl.width = Math.round(iw * k); hl.height = Math.round(ih * k); hl.getContext('2d').drawImage(w._spec, 0, 0, hl.width, hl.height); const ck = Math.round(rim * k), w2 = sc.width, h2 = sc.height; nine(cx2, hl, w2, h2, ck);
   const amp = Math.min(.3, (light.fr || 0) * .45); if (amp > .01) { cx2.globalCompositeOperation = 'destination-out'; cx2.globalAlpha = amp; const grit = fine(w2, h2), wide = w2 > 2 * ck && h2 > 2 * ck; (wide ? [[0, 0, w2, ck], [0, h2 - ck, w2, ck], [0, ck, ck, h2 - 2 * ck], [w2 - ck, ck, ck, h2 - 2 * ck]] : [[0, 0, w2, h2]]).forEach(q => cx2.drawImage(grit, ...q, ...q)); cx2.globalAlpha = 1; cx2.globalCompositeOperation = 'source-over'; }   // the grain takes away up to amp of the light, at random
   const ims = ['rz', 'pz'].map(k => $(`#${k}-${w.id} feImage`)); if (same) tune(w); if (only || !ims[0]) return;
@@ -3167,6 +3184,7 @@ wins.forEach(w => { $('.lens', w).insertAdjacentHTML('beforebegin', '<div class=
     $('#fx defs').insertAdjacentHTML('beforeend', `<filter id="rz-${w.id}" ${box}>${prism}</filter><filter id="pz-${w.id}" ${box}>${bend.replace('result="m"/>', 'result="a"/><feFlood flood-color="#808080"/><feComposite in="a" result="m"/>')}</filter><filter id="lz-${w.id}" ${box}><feTurbulence type="fractalNoise" baseFrequency="1" numOctaves="1" seed="5" result="n"/><feDisplacementMap class="sc" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>`);
     ['rz', 'pz', 'lz'].forEach(k => w.style.setProperty('--' + k, `url(#${k}-${w.id})`)); }   // the shell's own filters: rz bends the desk at the roll, pz the parts (feImage is the map from shape), lz scatters. Under the map of pz lies its middle grey, which means "do not move": Chrome runs that filter a few px past the shell, and with no map there the light inside came out under the foot as a pale sliver
  sized(w, shells); $$('.open,.plate', w).forEach(e => sized(e, shells)); });
+thin(); flow.addEventListener('change', thin);
 
 /* ── Controls that need no app logic ── */
 document.addEventListener('click', e => {
@@ -3352,21 +3370,38 @@ $$('.dial').forEach(d => { const inp = $('input', d), svg = $('svg', d), lo = +i
     svg.innerHTML = `${g}<g class="tk">${o}</g>`; };
   const settle = to => { cancelAnimationFrame(raf); const step = () => { pos += (to - pos) * .4; if (Math.abs(to - pos) < .03) pos = to; else raf = requestAnimationFrame(step); draw(); }; step(); };
   d.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); d.setPointerCapture(e.pointerId); cancelAnimationFrame(raf); held = true; d.classList.add('turn');
-    const x0 = e.clientX, p0 = pos, Rv = d.getBoundingClientRect().width / 2 / Math.sin(AMAX * RAD);   // on screen, where the pointer's distance is measured
+    const x0 = e.clientX, p0 = pos, was = inp.value, Rv = d.getBoundingClientRect().width / 2 / Math.sin(AMAX * RAD);   // on screen, where the pointer's distance is measured
     const move = ev => { pos = Math.max(lo, Math.min(hi, p0 - (ev.clientX - x0) / Rv / RAD / DA)); const v = Math.round(pos); draw(); if (v !== +inp.value) { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); } };
-    const up = () => { held = false; d.classList.remove('turn'); settle(+inp.value); d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); };
+    const up = ev => { held = false; d.classList.remove('turn'); if (ev.type === 'pointercancel' && inp.value !== was) { inp.value = was; inp.dispatchEvent(new Event('input', { bubbles: true })); } settle(+inp.value); d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); };
     d.addEventListener('pointermove', move); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); });
   let tk = 0; inp.addEventListener('input', () => { const now = performance.now(); if (now - tk > 26) { tk = now; clack(3800, 4, .03); }   // a unit passes the needle: one tick, and no more than the ear can tell apart
     if (!held) settle(+inp.value); }); sized(d, gauge); gauge()(); });
 /* setOff(): a dial, knob or fader at rest (see .off). The figure beside a dial then says Off, because its number would be untrue. */
 const setOff = (el, off) => { const at = $('input', el) || el, out = $('.val', el.parentNode), raw = at.value ?? at.getAttribute('aria-valuenow'), unit = at.dataset.unit, v = 'ten' in at.dataset ? (raw / 10).toFixed(1) : raw; el.classList.toggle('off', off);
   if (off || unit) at.setAttribute('aria-valuetext', (off ? 'Off, set to ' : '') + v + (unit ? ' ' + unit : '')); else at.removeAttribute('aria-valuetext'); if (out) { out.classList.toggle('off', off); if (off) { cancelAnimationFrame(out.roll?.raf); out.roll = null; out.innerHTML = 'Off'; } else roll(out, +raw, n => ('ten' in at.dataset ? (n / 10).toFixed(1) : String(n)) + (unit ? `<small>${unit}</small>` : '')); } };
-/* A knob turns by dragging up or to the right, or with the arrow keys. */
+/* What a finger covers is shown above it, on a strip of tape. */
+const over = (el, text, y) => { hideTip(); if (text === null) return; tip.textContent = text; tip.style.setProperty('--tape', getComputedStyle($('#desk')).getPropertyValue('--tape')); const b = el.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, b.left + b.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(6, Math.min(b.top, y - 30) - tip.offsetHeight - 10) + 'px'; tip.classList.add('on'); };
+/* A knob turns by dragging up or to the right, or with the arrow keys. A finger can also do what it would do with a real one: take it by the rim and turn it, and the mark goes round with the finger (further out it turns more
+   finely, as with a longer lever). Put down on the middle, the finger pushes instead, up or to the right for more, whichever way it sets out. It used to add the two directions together, so that going round to the right turned it down. */
 $$('.knb').forEach(k => { const get = () => +k.style.getPropertyValue('--v') || 0, set = v => { v = Math.max(0, Math.min(1, v)); k.style.setProperty('--v', v.toFixed(3)); k.setAttribute('aria-valuenow', Math.round(v * 100)); if (k.classList.contains('off')) setOff(k, true); k.dispatchEvent(new Event('input', { bubbles: true })); };
-  k.addEventListener('pointerdown', e => { k.setPointerCapture(e.pointerId); e.preventDefault(); k.focus(); const x = e.clientX, y = e.clientY, v0 = get(), mv = ev => set(v0 + (y - ev.clientY + ev.clientX - x) / 150);
+  k.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; k.setPointerCapture(e.pointerId); e.preventDefault(); const b = $('i', k).getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, x = e.clientX, y = e.clientY, ang = ev => Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+    const rim = Math.hypot(x - cx, y - cy) > b.width * .22; let way = '', a = ang(e), v = get(), x1 = x, y1 = y;
+    const mv = ev => { const X = ev.clientX, Y = ev.clientY; if (!way) { if (Math.hypot(X - x, Y - y) < 5) return; way = rim ? 'turn' : Math.abs(X - x) > Math.abs(Y - y) ? 'x' : 'y'; a = ang(ev); x1 = X; y1 = Y; }
+      const n = ang(ev); v = Math.max(0, Math.min(1, v + (way === 'turn' ? ((n - a + 540) % 360 - 180) / 270 : way === 'x' ? (X - x1) / 190 : (y1 - Y) / 190))); a = n; x1 = X; y1 = Y; set(v); over(k, Math.round(v * 100), Y); };
+    const up = () => { over(k, null); k.removeEventListener('pointermove', mv); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); };
+    k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); });
+  k.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; k.setPointerCapture(e.pointerId); e.preventDefault(); k.focus(); const x = e.clientX, y = e.clientY, v0 = get(), mv = ev => set(v0 + (y - ev.clientY + ev.clientX - x) / 150);
     const up = () => { k.removeEventListener('pointermove', mv); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); };
     k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); });
   k.addEventListener('keydown', e => { const d = { ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05 }[e.key]; if (d) { e.preventDefault(); set(get() + d); } }); });
+
+/* A slider under a finger. Safari on a phone only moves one that is taken by its cap, 16 px wide, and then the cap jumps under the finger. Here the finger may come down anywhere on the line, or on the name of a setting, and the cap goes as
+   far as the finger does. Going up or down it scrolls the page, as anywhere else. */
+let grab = null; const sliderAt = el => { if (!el || !el.closest) return null; const s = el.closest('.rg'); if (s) return s; const c = el.closest('.skin .cap'), n = c && c.nextElementSibling; return n && n.matches('.rg') ? n : null; };
+document.addEventListener('touchstart', e => { const el = e.touches.length === 1 && sliderAt(e.target); grab = el && !el.disabled ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY, v: +el.value, on: false } : null; }, { passive: true });
+document.addEventListener('touchmove', e => { if (!grab) return; const f = e.touches[0], dx = f.clientX - grab.x, dy = f.clientY - grab.y; if (!grab.on) { if (Math.hypot(dx, dy) < 5) return; if (Math.abs(dy) > Math.abs(dx)) { grab = null; return; } grab.on = true; grab.x = f.clientX; }
+  if (e.cancelable) e.preventDefault(); const { el } = grab, lo = +el.min || 0, hi = +el.max || 100, was = el.value; el.value = grab.v + (f.clientX - grab.x) / (el.offsetWidth - 16) * (hi - lo); if (el.value !== was) el.dispatchEvent(new Event('input', { bubbles: true })); }, { passive: false });
+['touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { if (grab && grab.on) grab.el.dispatchEvent(new Event('change', { bubbles: true })); grab = null; }));
 
 /* ── Scroll bars ──
    Every scroller gets a fader on its module (.fdr), in place of its own bar. They are measured again when something scrolls, changes its size, or is
@@ -3722,7 +3757,7 @@ combo($('#k-city'), CITY, 'Tokyo');
     b.addEventListener('pointerdown', e => { if (e.button) return; b._ran = false; let gap = 130; const go = () => { b._ran = true; set(v + d); gap = Math.max(34, gap * .92); t = setTimeout(go, gap); }; t = setTimeout(go, 420); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop)); });
   el.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (d) { e.preventDefault(); return set(v + d); } if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); return set(e.key === 'Home' ? MIN : MAX); }
     if (/^\d$/.test(e.key) && !e.metaKey && !e.ctrlKey) { typed = performance.now() - typedT < 1200 && typed.length < 3 ? typed + e.key : e.key; typedT = performance.now(); set(+typed); } });
-  el.addEventListener('pointerdown', e => { if (e.button) return; el.setPointerCapture(e.pointerId); const y = e.clientY, from = v, move = f => set(from + Math.round((y - f.clientY) / 9 / K)); el.addEventListener('pointermove', move); el.addEventListener('lostpointercapture', () => el.removeEventListener('pointermove', move), { once: true }); });
+  el.addEventListener('pointerdown', e => { if (e.button) return; el.setPointerCapture(e.pointerId); const y = e.clientY, from = v, hand = e.pointerType !== 'mouse', move = f => { set(from + Math.round((y - f.clientY) / 9 / K)); if (hand) over(el, v, f.clientY); }; el.addEventListener('pointermove', move); el.addEventListener('lostpointercapture', () => { if (hand) over(el, null); el.removeEventListener('pointermove', move); }, { once: true }); });
   paint(); }
 
 /* ── File upload. PROTOTYPE: the file is not sent anywhere and not read either; what is shown is the name and size the browser gives, and the time of reading is acted. */
@@ -4003,7 +4038,7 @@ const loadPic = async file => { const turn = PIC.turn = (PIC.turn || 0) + 1, src
    title, the dots, how milky plastic looks (--vc, --va). Not black: a shadow has to have something to fall on. */
 const setDesk = v => { if (v === 'picture' && !PIC.mean) v = 'match'; if (v) choose('#sk-dk', 'desk', v); const root = document.documentElement.style, pic = cur.desk === 'picture', hex = pic ? PIC.mean : cur.desk, own = hex !== 'match', m = own ? lch(hex) : lch(cur.modules[0] === '#' ? cur.modules : cur.modules === 'none' && cur.board[0] === '#' ? cur.board : cur.secondary);
   const night = own ? rgb(m).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0) < .179 : m[0] < .7;
-  deskC = own ? [m[0] - .04, m[1], m[2]] : [night ? .22 : .9, Math.min(m[1], night ? .022 : .012), m[2]]; root.colorScheme = night ? 'dark' : 'light'; document.documentElement.toggleAttribute('data-pic', pic); headInk(); root.setProperty('--desk', own ? hex : `oklch(${night ? .245 : .942} ${Math.min(m[1], night ? .022 : .012).toFixed(3)} ${m[2].toFixed(1)})`); setTones(); reprint(); };
+  deskC = own ? [m[0] - .04, m[1], m[2]] : [night ? .22 : .9, Math.min(m[1], night ? .022 : .012), m[2]]; root.colorScheme = night ? 'dark' : 'light'; document.documentElement.toggleAttribute('data-pic', pic); headInk(); root.setProperty('--desk', own ? hex : `oklch(${night ? .245 : .942} ${Math.min(m[1], night ? .022 : .012).toFixed(3)} ${m[2].toFixed(1)})`); root.setProperty('--sheet', (own ? m[0] : night ? .245 : .942).toFixed(3)); setTones(); reprint(); };
 const setTint = setPlastic('#sk-tc', 'tint', ''), setTint2 = setPlastic('#sk-t2', 'tint2', '2');
 const setSecond = v => { choose('#sk-sc', 'secondary', v); setMats(); }, setMod = v => { choose('#sk-mc', 'modules', v); setMats(); }, setBoardCol = v => { choose('#sk-bc2', 'board', v); setMats(); };   // each may move the desk with it (setMats)
 /* The primary key's colour: the device's one colour (--accent), so the dial's needle, record and unread follow it too.
@@ -4075,13 +4110,24 @@ const setLight = () => { const a = kv('angle'), hv = kv('height'), gl = kv('stre
   put('--la', a); put('--gl', (gl * rough * face).toFixed(3)); put('--sx', (-lx).toFixed(3)); put('--sy', (-ly).toFixed(3));
   put('--wt', (-ly / 3 * gl * rough * side).toFixed(3)); put('--wl', (Math.max(0, -lx) / 3 * gl * rough * side).toFixed(3)); put('--wr', (Math.max(0, lx) / 3 * gl * rough * side).toFixed(3));
   put('--sl', (38 * far).toFixed(1) + 'px'); put('--sk', far.toFixed(3)); put('--sq', (big * (.6 + .4 * far)).toFixed(3)); put('--sa', Math.pow(gl, .7).toFixed(3));
-  if (!lit) lit = requestAnimationFrame(() => { lit = 0; wins.forEach(w => w._sh && shape(w, ...w._sh, true)); dockArt(); }); };   // one redraw per frame, of the highlight only
+  if (!lit) lit = requestAnimationFrame(() => { lit = 0; wins.forEach(w => w._sh && !w._away && shape(w, ...w._sh, true)); dockArt(); }); };   // one redraw per frame, of the highlight only
 const setEdge = v => { desk.style.setProperty('--thick', `min(${v}px,8vw)`); fitToast(); };
 const setBoard = () => { const st = document.documentElement.style; desk.style.setProperty('--tx', kv('texture') / 100); st.setProperty('--bd', kv('detail') / 100); st.setProperty('--bc', kv('contrast') / 100); st.setProperty('--rbo', kv('ribOpacity') / 100); st.setProperty('--rw', kv('ribWidth') / 10 + 'px'); st.setProperty('--rr', kv('ribReach') / 100); };   // see --bc and --bd in the stylesheet
+/* A slider on a phone. Safari paints everything anew that could know a value which has changed, and as the values of the theme stand at the top of the page, that was every key, light and letter of every window, at each step, though hardly one of
+   them looks any different: two or three pictures a second. So while a slider moves, what is in the windows keeps the values it had (ICE) and only the plastic follows the finger; a window that is out of sight keeps all of them. As soon as the
+   finger rests or lifts, the rest catches up. Not for what changes the plates or the layout (Edge, Texture, Detail). A name missing from the list does no harm but costs the speed; .claude/tools/icecheck.mjs finds it. */
+const ICE = ('--clr --clr2 --sol --sol2 --tp --frs --frg --gs --gc --gp --haze --fog --fog2 --veil --veil2 --veil-lip --veil-lip2 --veil-side --veil-side2 --body --body2 --rim --rim2 --glow --glow2 --shade --shade2 --sa --over --over1 --over2 --dye2 --dye2-edge-a --dye2-edge-b --tl2 --tq2 --fgo --pgo --hl --hc '
+  + '--mid --lum --mid-1 --mid-2 --mid-3 --mid-4 --mid-5 --lum-1 --lum-2 --lum-3 --lum-4 --lum-5 --tone-1 --tone-2 --tone-3 --tone-4 --tone-5 --tone-b --gl --wt --wl --wr --la --sx --sy --sl --sk --sq --rbo --rw --kx --bc --g-a --g-b --g-c --g-ft --g-gv --g-ln --g-mk --g-hi --g-lo --hw --tc --tk --tl --tq --dye --dye-1 --dyo --dye-edge --dye-edge-a --dye-edge-b --sky --tape --rr').split(' ');
+let iced = null, rested = 0, restAt = 0; const FREE = ['edge', 'texture', 'detail'].map(k => knob(k));
+const thaw = () => { if (!iced) return; const was = iced; iced = null; for (const [e, , old] of was) ICE.forEach((n, i) => old[i] ? e.style.setProperty(n, old[i]) : e.style.removeProperty(n)); wins.forEach(w => { if (w._away) { w._away = false; guts(w); if (w._sh) shape(w, ...w._sh, true); } }); };
+const freeze = () => { iced = wins.map(w => { const b = w.getBoundingClientRect(); w._away = b.bottom < -40 || b.top > innerHeight + 40; const e = w._away ? w : $('.case', w), s = getComputedStyle(e); return [e, ICE.map(n => s.getPropertyValue(n)), ICE.map(n => e.style.getPropertyValue(n))]; });
+  for (const [e, now] of iced) ICE.forEach((n, i) => now[i] && e.style.setProperty(n, now[i]));
+  const rest = () => { if (!iced) return; if (++rested > 4 && performance.now() - restAt > 180) thaw(); else requestAnimationFrame(rest); }; requestAnimationFrame(rest); };   // at rest: no new value for a few pictures. By the clock alone it let go between two slow ones
+$('#skin').addEventListener('input', e => { if (!desk.classList.contains('flat') || !e.target.matches('.rg') || FREE.includes(e.target)) return; rested = 0; restAt = performance.now(); if (!iced) freeze(); }, true); $('#skin').addEventListener('change', thaw);
 ['clarity', 'clarity2', 'frost', 'refract', 'fringe', 'fringeFrom'].forEach(k => knob(k).addEventListener('input', setShell));
 knob('frost').addEventListener('input', setLight);   // Frost also softens the highlights
 ['texture', 'detail', 'contrast', 'ribOpacity'].forEach(k => knob(k).addEventListener('input', setBoard));
-['ribWidth', 'ribReach'].forEach(k => knob(k).addEventListener('input', () => { setBoard(); requestAnimationFrame(() => wins.forEach(guts)); }));   // the ribs are drawn by guts(): their spacing follows their width, their length the reach
+['ribWidth', 'ribReach'].forEach(k => knob(k).addEventListener('input', () => { setBoard(); requestAnimationFrame(() => wins.forEach(w => w._away || guts(w))); }));   // the ribs are drawn by guts(): their spacing follows their width, their length the reach
 ['angle', 'height', 'spread', 'strength'].forEach(k => knob(k).addEventListener('input', setLight));
 
 addEventListener('resize', setShell);   // browser zoom changes the size of a screen pixel
@@ -4092,7 +4138,7 @@ $('#sk-cp').addEventListener('click', e => { const b = e.currentTarget; b.style.
   const old = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); say(ok); };   // where the clipboard API is refused
   navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(() => say(true), old) : old(); });
 /* A picture on the desk is the user's own and no part of a theme: it stays while themes are tried on over it, and is not saved with one. */
-const apply = s => { for (const k in KNOB) { knob(k).value = s[k]; setRg(knob(k)); }
+const apply = s => { thaw(); for (const k in KNOB) { knob(k).value = s[k]; setRg(knob(k)); }
   setTint(s.tint); setTint2(s.tint2); setAccent(s.accent); cur.modules = cur.board = 'match'; setSecond(s.secondary); setMod(s.modules); setBoardCol(s.board); if (cur.desk === 'picture') { plain = s.desk; setDesk('picture'); } else setDesk(s.desk); setBody(s.body); desk.dataset.vents = s.vents; press($('#sk-vt'), $(`#sk-vt [data-v="${s.vents}"]`)); voice = s.click; press($('#sk-sn'), $(`#sk-sn [data-v="${voice}"]`)); setEdge(s.edge);
   setShell(); setLight(); setBoard(); };
 /* keep(): remembers what was changed, a moment after the last change. load() takes back only what this page still knows: a number for a
@@ -4204,6 +4250,23 @@ const coarse = (cols, rows, c) => {
     x.globalAlpha = .2; $$('.ttl,p,li,.cap,.seg,.fld,.ps,.btn:not(.pri,.ghost)', w).forEach(e => { if (!e.checkVisibility || !e.checkVisibility({ visibilityProperty: true })) return; const q = box(e), top = Math.max(q.top, r.top), low = Math.min(q.bottom, r.bottom - c); if (low > top) put({ left: q.left, top, width: q.width, height: low - top }, getComputedStyle(e).color); }); x.globalAlpha = 1;
     $$('.btn.pri', w).forEach(k => k.offsetWidth && put(box(k), v('--q'))); });
   return x.getImageData(0, 0, cols, rows).data; };
+/* The wave on a phone. Safari paints the page under a transition anew for every picture of it, which left 14 to 22 a second. So there the squares do not make way for the new desk behind the front, they stay until they cover the old one; the
+   new one is painted out of sight, and then they go, in the order they came. The page itself only has to be painted once. It is painted when
+   nine squares of ten are there: that takes a moment, and in the gaps left over the new desk shows at once. */
+let mist = null;
+const cover = (t, V, first, { cv, g, W, H, c, cols, n, when, pull, tone, rgb, hot, end }) => { let clock = 0, last = 0, open = 0, full = 0; if (mist) mist.remove(); mist = cv; const out = new Float32Array(n), hush = first ? null : flaps(when, cols, end); let d0 = 1e9;
+  full = Float32Array.from(when).sort()[Math.floor(n * .9)] + V.rise + V.settle * .5; for (let i = 0; i < n; i++) d0 = Math.min(d0, when[i]); for (let i = 0; i < n; i++) out[i] = (when[i] - d0) * .5 + Math.random() * V.spread * .6;
+  const hold = document.documentElement.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 9000, pseudoElement: '::view-transition-old(root)' });   // a transition in which nothing moves is over at once
+  const gone = t.finished.catch(() => {}).then(() => { hold.cancel(); document.documentElement.classList.remove('soft'); if (tide === t) tide = null; return new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { open = clock; ok(); }))); });
+  return new Promise(done => { let asked = false; (function draw(ms) { if (mist !== cv) { if (hush) hush(); return done(); }
+    if (ms && last) clock += Math.min(34, ms - last); last = ms || 0; if (clock >= full && !asked) { asked = true; t.skipTransition(); }
+    g.clearRect(0, 0, W, H); let left = !open;
+    for (let i = 0; i < n; i++) { const u = (open || clock) - when[i];
+      if (u <= 0) { const w = open ? 0 : 1 - Math.abs(clock - pull[i]) / 55; if (w > 0) { g.globalAlpha = .62 * w; g.fillStyle = tone[i] < 6 ? `rgb(${hot[0]} ${hot[1]} ${hot[2]})` : '#fff'; g.fillRect(i % cols * c, (i / cols | 0) * c, c, c); } continue; }
+      const off = open ? 1 - Math.min(1, Math.max(0, (clock - open - out[i]) / V.fade)) : 1; if (off <= 0) continue; left = true;
+      const j = i * 4, sp = tone[i], up = Math.min(1, u / V.rise), on = Math.min(1, Math.max(0, (u - V.rise) / V.settle)), mix = sp < 3 ? 1 : .28, sh = (sp - 6) * 2.4, z = c * (1 - up) * .32, ch = k => { const l = 255 + (hot[k] - 255) * mix; return Math.round(l + (rgb[j + k] + sh - l) * on); };
+      g.globalAlpha = up * off; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`; g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }
+    if (left) requestAnimationFrame(draw); else { mist = null; cv.remove(); if (hush) hush(); done(); } })(); }).then(() => gone); };
 const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, hold: 70, spread: 90, fade: 90 } : WAVE;
   if (calm.matches || !document.startViewTransition) return fn();
   if (tide) tide.skipTransition();
@@ -4220,9 +4283,10 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
     when[i] = e < SWELL ? draw0 * (Math.max(0, e) / SWELL) ** .6 : draw0 + V.run * (1 - (1 - Math.min(1, (e - SWELL) / (1 - SWELL))) ** .44);
     pull[i] = !first && d < REACH && r < .55 ? V.draw * (1 - d / REACH) ** .55 : -1e4;
     stay[i] = V.rise + V.hold + q * V.spread * (1 + .6 * torn); end = Math.max(end, when[i] + stay[i] + V.fade); }
-  const t = tide = document.startViewTransition(() => { root.classList.add('still'); fn(); ground(); wins.forEach(guts); rgb = coarse(cols, rows, c);
+  const soft = desk.classList.contains('flat'); let covered = null;
+  const t = tide = document.startViewTransition(() => { root.classList.add('still'); root.classList.toggle('soft', soft); fn(); ground(); wins.forEach(guts); rgb = coarse(cols, rows, c);
     g.fillStyle = SLOT.style.getPropertyValue('--q') || '#fff'; g.fillRect(0, 0, 1, 1); hot = g.getImageData(0, 0, 1, 1).data; g.clearRect(0, 0, 1, 1); document.body.append(cv); deepen(); return Promise.race([dockArt.done, new Promise(ok => setTimeout(ok, 150))]); });
-  t.ready.then(() => { requestAnimationFrame(() => root.classList.remove('still'));
+  t.ready.then(() => { requestAnimationFrame(() => root.classList.remove('still')); if (soft) { covered = cover(t, V, first, { cv, g, W, H, c, cols, n, when, pull, tone, rgb, hot, end }); return; }
     /* one outline a frame: in each row the squares that are through, neighbours joined */
     const N = Math.ceil(end / 1000 * 60), clip = [];
     for (let k = 0; k <= N; k++) { const now = k / N * end - V.rise; let p = '';
@@ -4241,7 +4305,7 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
         g.globalAlpha = u > stay[i] ? 1 - (u - stay[i]) / V.fade : up; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`;
         g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }
       requestAnimationFrame(draw); })(); }).catch(() => root.classList.remove('still'));
-  return t.finished.catch(() => {}).then(() => { cv.remove(); if (run) run.cancel(); if (hush) hush(); if (tide === t) tide = null; }); };
+  return t.finished.catch(() => {}).then(() => covered).then(() => { root.classList.remove('soft'); cv.remove(); if (run) run.cancel(); if (hush) hush(); if (tide === t) tide = null; }); };
 /* While the front is on its way the page under it cannot be pressed. So a press ends it, and lands on what lies there. */
 let through = false; addEventListener('focusin', e => { if (tide && e.target.matches && e.target.matches(WRITE)) tide.skipTransition(); });
 addEventListener('pointerdown', () => { through = !!tide; if (tide) tide.skipTransition(); }, true);
@@ -4479,7 +4543,7 @@ const layChat = () => { const d = desk.getBoundingClientRect(), s = bench.getBou
   else return false;
   return true; };
 { let was = null; const stack = () => { if (flow.matches) { leave(); was = APPS.map(w => w.hidden); APPS.forEach(w => { w.hidden = false; }); } else if (was) { APPS.forEach((w, i) => { w.hidden = was[i]; }); was = null; } lamps(); };
-  if (flow.matches) $('.tab[data-p="actions"]', parts).click(); chat.hidden = !layChat(); parts.hidden = true; stack(); flow.addEventListener('change', stack); }
+  if (flow.matches) $('.tab[data-p="actions"]', parts).click(); chat.hidden = !layChat(); parts.hidden = true; stack(); flow.addEventListener('change', () => { stack(); dockArt(); }); }
 /* Coming on. Three things come from elsewhere or take a moment: the typefaces, the print on the desk, and the first drawing of the insides (guts, a frame after the layout). When all are there the desk is shown, whole. The typefaces are not
    waited for longer than a second and a half; without them the page is in the system's until they come. The toast comes after it: it is news, not part of the furniture. */
 { const cap = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]), ft = $('#ft'), faces = ['400 16px "Space Grotesk"', '700 16px "Space Grotesk"', '500 16px "DM Mono"'];
