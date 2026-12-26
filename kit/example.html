@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clear: a page to start from</title>
+<title>Candyglass UI: a page to start from</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="clear.css">
+<link rel="stylesheet" href="candyglass.css">
 <style>
   /* Your colours: paste what "Copy theme" gives you here. */
   main { max-width: 460px; margin: 0 auto; padding: 64px 24px; display: grid; gap: 24px; }
@@ -25,9 +25,9 @@
     <div><button class="cl-button cl-primary" type="submit">Save</button></div>
   </form>
 </main>
-<script src="clear.js"></script>
+<script src="candyglass.js"></script>
 <script>
-  form.onsubmit = event => { event.preventDefault(); if (form.checkValidity()) Clear.toast('Profile saved'); else form.querySelector(':invalid').focus(); };
+  form.onsubmit = event => { event.preventDefault(); if (form.checkValidity()) Candyglass.toast('Profile saved'); else form.querySelector(':invalid').focus(); };
 </script>
 </body>
 </html>

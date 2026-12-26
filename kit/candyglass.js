@@ -1,12 +1,12 @@
-/* Clear, the script of the kit. The look needs none of it: this adds what a stylesheet cannot do.
+/* Candyglass UI, the script of the kit. The look needs none of it: this adds what a stylesheet cannot do.
    - draws the bent wall and the light of the see-through parts (menu, popover, dialog, toast), once per size
    - keys and roles of tabs and menus, tooltips, toggles, the list of a combobox, the drums of a number field, and the error state of a field for screen readers
-   - Clear.toast(), Clear.confirm(), Clear.upload()
+   - Candyglass.toast(), Candyglass.confirm(), Candyglass.upload()
    - stands in where a browser does not know command/commandfor, closedby, anchor positions or view timelines yet
    Everything is found by class when it is used, so parts that an app adds later work too. Apart from the drums of a number
    field it adds nothing to the page until a part is opened, so it does not get in the way of a framework that renders the page. */
 (() => {
-  if (typeof document === 'undefined' || window.Clear) return;
+  if (typeof document === 'undefined' || window.Candyglass) return;
   const doc = document, NS = 'http://www.w3.org/2000/svg', SHELL = '.cl-menu,.cl-popover,.cl-dialog,.cl-toast,.cl-case';
   const on = (type, fn, capture = false) => doc.addEventListener(type, fn, capture);
   const make = (tag, cls, html = '') => { const e = doc.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -185,7 +185,7 @@
   for (const t of ['pointerup', 'pointercancel', 'dragstart']) on(t, halt, true);
   const counters = () => doc.querySelectorAll('.cl-counter input').forEach(i => { if (!reels.has(i)) { reel(i); ends(i); } });
 
-  /* ── File upload ── Clear.upload('#files', async (file, { progress, signal }) => { … progress(.4) … }, { onRemove })
+  /* ── File upload ── Candyglass.upload('#files', async (file, { progress, signal }) => { … progress(.4) … }, { onRemove })
      The app sends the file and says how far it is, from 0 to 1. When the promise is kept the disc is in; when it fails the disc comes back and the drive says so.
      signal is aborted by the eject key. */
   const upload = (where, send, { onRemove, text = {} } = {}) => { const el = typeof where === 'string' ? doc.querySelector(where) : where, inp = el.querySelector('input[type="file"]');
@@ -211,7 +211,7 @@
   const fills = () => { if (byHand) doc.querySelectorAll('.cl-slider').forEach(fill); };
   if (byHand) on('input', e => { if (e.target.matches?.('.cl-slider')) fill(e.target); });
 
-  /* ── Toast ── Clear.toast('Draft saved') · Clear.toast('Message deleted', { action: 'Undo', onAction }) */
+  /* ── Toast ── Candyglass.toast('Draft saved') · Candyglass.toast('Message deleted', { action: 'Undo', onAction }) */
   let bar, say, barTimer, left = 0, since = 0;
   const run = () => { since = performance.now(); barTimer = setTimeout(hideBar, left); }, hold = () => { clearTimeout(barTimer); left -= performance.now() - since; left = Math.max(left, 1500); };
   const hideBar = () => { clearTimeout(barTimer); if (bar?.matches(':popover-open')) bar.hidePopover(); };
@@ -224,7 +224,7 @@
     bar.showPopover(); say.textContent = ''; setTimeout(() => { say.textContent = text; }, 60); left = ms; run(); return hideBar;
   };
 
-  /* ── Confirm ── if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) … */
+  /* ── Confirm ── if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) … */
   const confirm = ({ title, text = '', ok = 'OK', cancel = 'Cancel', danger = false }) => new Promise(done => {
     const id = 'cl-ask-' + ++count, d = make('dialog', 'cl-dialog', `<div class="cl-plate"><h2 id="${id}"></h2><p id="${id}p"></p></div><form method="dialog" class="cl-actions"><button class="cl-button" value=""></button><button class="cl-button cl-primary${danger ? ' cl-danger' : ''}" value="ok"></button></form>`);
     const [h, p] = d.firstChild.children, [no, yes] = d.lastChild.children; h.textContent = title; p.textContent = text; no.textContent = cancel; yes.textContent = ok; if (!text) p.remove(); else d.setAttribute('aria-describedby', id + 'p');
@@ -232,7 +232,7 @@
     d.addEventListener('close', () => { done(d.returnValue === 'ok'); setTimeout(() => d.remove(), 400); }, { once: true }); doc.body.append(d); d.showModal();
   });
 
-  window.Clear = { toast, confirm, upload };
+  window.Candyglass = { toast, confirm, upload };
   const cases = () => doc.querySelectorAll('.cl-case').forEach(shell);
   const start = () => { ask(); fills(); counters(); cases(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) { ask(); fills(); counters(); cases(); } }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
   doc.readyState === 'loading' ? on('DOMContentLoaded', start) : start();

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clear Kit</title>
+<title>Candyglass UI</title>
 <meta name="description" content="Clear is a UI kit in the style of see-through electronics from around 2000. Plain HTML and CSS, no framework.">
 <link rel="icon" href="../docs/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="clear.css">
+<link rel="stylesheet" href="candyglass.css">
 <link rel="stylesheet" href="themes.css">
 <style>
 /* This page's own part: where things stand. Nothing here says how a part of the kit looks. */
@@ -74,7 +74,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <div class="wrap">
 <div class="cl-desk ground" aria-hidden="true"></div>
-<section class="first" id="use"><h1>Clear Kit</h1><p>See-through plastic for the case, opaque plastic for what you press. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/clear-ui/blob/main/kit/CLEAR.md">Guide</a></p>
+<section class="first" id="use"><h1>Candyglass UI</h1><p>See-through plastic for the case, opaque plastic for what you press. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/candyglass">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/candyglass/blob/main/kit/CANDYGLASS.md">Guide</a></p>
 <div class="cl-case app">
   <header class="cl-bar"><h2>Team</h2>
       <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
@@ -113,16 +113,16 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <main>
 <section class="group" id="start"><h2>Get started</h2>
-<p>Copy <code>clear.css</code> and <code>clear.js</code> into your project. There is nothing to install or build.</p>
-<pre class="code"><code>&lt;link rel="stylesheet" href="clear.css">
+<p>Copy <code>candyglass.css</code> and <code>candyglass.js</code> into your project. There is nothing to install or build.</p>
+<pre class="code"><code>&lt;link rel="stylesheet" href="candyglass.css">
 &lt;link rel="stylesheet" href="themes.css">   &lt;!-- only for the ready themes -->
 
 &lt;html data-cl-theme="bondi" style="color-scheme: light dark">
 &lt;body class="cl-page">
   &lt;button class="cl-button cl-primary" type="button">Save&lt;/button>
-  &lt;script src="clear.js">&lt;/script>
+  &lt;script src="candyglass.js">&lt;/script>
 &lt;/body></code></pre>
-<p>Every part below has a key that copies its HTML. <code>CLEAR.md</code> holds the same parts and rules as text, so an AI agent can read it and build screens with the kit.</p>
+<p>Every part below has a key that copies its HTML. <code>CANDYGLASS.md</code> holds the same parts and rules as text, so an AI agent can read it and build screens with the kit.</p>
 </section>
 
 <section class="group" id="foundations"><h2>Foundations</h2>
@@ -273,7 +273,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 <section class="part" id="slider"><header><div><h3>Slider</h3><p>A rough amount between two ends. For an exact number, use a text field.</p></div></header><div class="demo narrow">
   <input class="cl-slider" type="range" min="0" max="100" value="64" aria-label="Volume">
 </div></section>
-<section class="part" id="upload"><header><div><h3>File upload</h3><p>The file is a disc, and how far it is in is the progress. You send the file; the kit shows how it goes. The eject key stops it, or takes the file out again.</p></div></header><div class="demo narrow" data-code="&lt;div class=&quot;cl-upload&quot; id=&quot;up&quot;>&lt;input type=&quot;file&quot; aria-label=&quot;Attach a file&quot;>&lt;/div>&#10;&lt;script>&#10;  Clear.upload('#up', async (file, { progress, signal }) => {&#10;    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1&#10;  });&#10;&lt;/script>">
+<section class="part" id="upload"><header><div><h3>File upload</h3><p>The file is a disc, and how far it is in is the progress. You send the file; the kit shows how it goes. The eject key stops it, or takes the file out again.</p></div></header><div class="demo narrow" data-code="&lt;div class=&quot;cl-upload&quot; id=&quot;up&quot;>&lt;input type=&quot;file&quot; aria-label=&quot;Attach a file&quot;>&lt;/div>&#10;&lt;script>&#10;  Candyglass.upload('#up', async (file, { progress, signal }) => {&#10;    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1&#10;  });&#10;&lt;/script>">
   <div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
 </div></section>
 </section>
@@ -372,10 +372,10 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
     </form>
   </dialog>
 </div></section>
-<section class="part" id="confirm"><header><div><h3>Confirm</h3><p>A dialog with two answers, from one line of script. For what cannot be undone, and only for that: otherwise do it, and offer Undo in a toast.</p></div></header><div class="demo bar" data-code="const yes = await Clear.confirm({&#10;  title: 'Delete the draft?',&#10;  text: 'It cannot be brought back.',&#10;  ok: 'Delete', danger: true&#10;});">
+<section class="part" id="confirm"><header><div><h3>Confirm</h3><p>A dialog with two answers, from one line of script. For what cannot be undone, and only for that: otherwise do it, and offer Undo in a toast.</p></div></header><div class="demo bar" data-code="const yes = await Candyglass.confirm({&#10;  title: 'Delete the draft?',&#10;  text: 'It cannot be brought back.',&#10;  ok: 'Delete', danger: true&#10;});">
   <button class="cl-button" type="button" id="x-confirm">Delete draft…</button>
 </div></section>
-<section class="part" id="toast"><header><div><h3>Toast</h3><p>News that passes by itself: something was done, and maybe a way back. Never an error that needs an answer.</p></div></header><div class="demo bar" data-code="Clear.toast('Draft saved');&#10;Clear.toast('Message deleted', { action: 'Undo', onAction: () => {} });">
+<section class="part" id="toast"><header><div><h3>Toast</h3><p>News that passes by itself: something was done, and maybe a way back. Never an error that needs an answer.</p></div></header><div class="demo bar" data-code="Candyglass.toast('Draft saved');&#10;Candyglass.toast('Message deleted', { action: 'Undo', onAction: () => {} });">
   <button class="cl-button" type="button" id="x-t1">Save draft</button>
   <button class="cl-button" type="button" id="x-t2">Delete message</button>
 </div></section>
@@ -430,13 +430,13 @@ const CODE = new Map([...document.querySelectorAll('.demo')].map(d => {
   const cut = Math.min(...s.split('\n').filter(l => l.trim()).map(l => l.match(/^ */)[0].length)); return [d, s.split('\n').map(l => l.slice(cut)).join('\n').trim()];
 }));
 </script>
-<script src="clear.js"></script>
+<script src="candyglass.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* A page in a frame may not be allowed to use the clipboard: then the old way, and if that fails too, the text is shown to be copied by hand. */
 async function copy(text, said) {
   let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
-  if (ok) return Clear.toast(said);
+  if (ok) return Candyglass.toast(said);
   const d = document.createElement('dialog'); d.className = 'cl-dialog'; d.setAttribute('closedby', 'any'); d.innerHTML = '<div class="cl-plate"><h2>Copy this</h2><div class="cl-field"><textarea readonly rows="8"></textarea></div></div><form method="dialog" class="cl-actions"><button class="cl-button">Close</button></form>'; $('textarea', d).value = text; document.body.append(d); d.showModal(); $('textarea', d).select(); d.onclose = () => d.remove();
 }
 for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; b.dataset.clTip = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${b.dataset.clTip}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(b); }
@@ -464,7 +464,7 @@ $('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value;
   if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
 $$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
 $$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
-$('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after clear.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: light dark;\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
+$('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after candyglass.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: light dark;\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
 wear();
 { const first = $('.first'), fit = () => $('.wrap').style.setProperty('--first', first.offsetHeight + 'px'); new ResizeObserver(fit).observe(first); }
 const spy = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) $$('.wrap>nav a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -75% 0px' }); $$('.group').forEach(g => spy.observe(g));
@@ -478,14 +478,14 @@ rows(); $('#a-find').oninput = rows; $$('[name="a-show"]').forEach(r => r.onchan
 $('#a-rows').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; who = team.find(m => m.name === b.dataset.who); $('#a-menu [data-do="role"]').textContent = who.role === 'Admin' ? 'Make member' : 'Make admin'; }, true);
 $('#a-menu').addEventListener('click', async e => { const what = e.target.closest('[data-do]')?.dataset.do, m = who; if (!what) return;
   if (what === 'mail') copy(m.name.toLowerCase().replace(' ', '.') + '@example.com', 'Email address copied');
-  if (what === 'role') { const was = m.role; m.role = was === 'Admin' ? 'Member' : 'Admin'; rows(); back(m); Clear.toast(`${m.name} is now ${m.role === 'Admin' ? 'an admin' : 'a member'}`, { action: 'Undo', onAction: () => { m.role = was; rows(); back(m); } }); }
-  if (what === 'out' && await Clear.confirm({ title: `Remove ${m.name}?`, text: 'They lose access at once. Their files stay with the team.', ok: 'Remove', danger: true })) { const at = team.indexOf(m); team.splice(at, 1); rows(); Clear.toast(`${m.name} removed`, { action: 'Undo', onAction: () => { team.splice(at, 0, m); rows(); back(m); } }); } });
+  if (what === 'role') { const was = m.role; m.role = was === 'Admin' ? 'Member' : 'Admin'; rows(); back(m); Candyglass.toast(`${m.name} is now ${m.role === 'Admin' ? 'an admin' : 'a member'}`, { action: 'Undo', onAction: () => { m.role = was; rows(); back(m); } }); }
+  if (what === 'out' && await Candyglass.confirm({ title: `Remove ${m.name}?`, text: 'They lose access at once. Their files stay with the team.', ok: 'Remove', danger: true })) { const at = team.indexOf(m); team.splice(at, 1); rows(); Candyglass.toast(`${m.name} removed`, { action: 'Undo', onAction: () => { team.splice(at, 0, m); rows(); back(m); } }); } });
 $('#a-form').onsubmit = e => { e.preventDefault(); const f = e.target, b = $('[type="submit"]', f); if (!f.checkValidity()) { f.elements.mail.focus(); return; } if (b.ariaBusy === 'true') return;
-  b.ariaBusy = 'true'; setTimeout(() => { b.ariaBusy = 'false'; const mail = f.elements.mail.value, li = document.createElement('li'); li.innerHTML = '<div class="cl-row"><b></b><span></span></div>'; $('b', li).textContent = mail; $('span', li).textContent = `Invited as ${f.elements.role.value.toLowerCase()}`; $('#a-inv').prepend(li); $('#a-noinv').hidden = true; $('#a-invite').close(); f.reset(); Clear.toast(`Invite sent to ${mail}`); }, 900); };
-$('#x-confirm').onclick = async () => { if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) Clear.toast('Draft deleted'); };
+  b.ariaBusy = 'true'; setTimeout(() => { b.ariaBusy = 'false'; const mail = f.elements.mail.value, li = document.createElement('li'); li.innerHTML = '<div class="cl-row"><b></b><span></span></div>'; $('b', li).textContent = mail; $('span', li).textContent = `Invited as ${f.elements.role.value.toLowerCase()}`; $('#a-inv').prepend(li); $('#a-noinv').hidden = true; $('#a-invite').close(); f.reset(); Candyglass.toast(`Invite sent to ${mail}`); }, 900); };
+$('#x-confirm').onclick = async () => { if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) Candyglass.toast('Draft deleted'); };
 /* PROTOTYPE: nothing is sent. The upload is a timer, and a file with "fail" in its name fails, to show what that looks like. */
-Clear.upload('#up', async (file, { progress, signal }) => { for (let p = 0; p < 1; p += .05) { if (signal.aborted) return; progress(p); await new Promise(f => setTimeout(f, 60)); if (/fail/i.test(file.name) && p > .5) throw new Error('Not sent'); } });
-$('#x-t1').onclick = () => Clear.toast('Draft saved'); $('#x-t2').onclick = () => Clear.toast('Message deleted', { action: 'Undo', onAction: () => Clear.toast('Message is back') });
+Candyglass.upload('#up', async (file, { progress, signal }) => { for (let p = 0; p < 1; p += .05) { if (signal.aborted) return; progress(p); await new Promise(f => setTimeout(f, 60)); if (/fail/i.test(file.name) && p > .5) throw new Error('Not sent'); } });
+$('#x-t1').onclick = () => Candyglass.toast('Draft saved'); $('#x-t2').onclick = () => Candyglass.toast('Message deleted', { action: 'Undo', onAction: () => Candyglass.toast('Message is back') });
 </script>
 </body>
 </html>

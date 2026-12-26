@@ -1,8 +1,8 @@
-# Clear
+# Candyglass UI
 
 A UI made of see-through plastic, in the spirit of the clear gadgets of around 2000.
 
-**[Try the demo](https://charlie5188.github.io/clear-ui/)** · **[See the UI kit](https://charlie5188.github.io/clear-ui/kit/)**
+**[Try the demo](https://charlie5188.github.io/candyglass/)** · **[See the UI kit](https://charlie5188.github.io/candyglass/kit/)**
 
 ![The demo in four themes: mail, messenger, music player, timer and theme editor as windows of coloured clear plastic on a printed desk.](docs/demo.jpg)
 
@@ -13,25 +13,25 @@ This repository holds two things:
 
 ## Use the kit
 
-Copy `clear.css`, `clear.js` and, if you want the ready themes, `themes.css` from [`kit/`](kit) into your project.
+Copy `candyglass.css`, `candyglass.js` and, if you want the ready themes, `themes.css` from [`kit/`](kit) into your project.
 
 ```html
 <!DOCTYPE html>
 <html lang="en" data-cl-theme="bondi" style="color-scheme: light dark">
 <head>
-  <link rel="stylesheet" href="clear.css">
+  <link rel="stylesheet" href="candyglass.css">
   <link rel="stylesheet" href="themes.css">
 </head>
 <body class="cl-page">
   <button class="cl-button cl-primary" type="button">Save</button>
   <button class="cl-button" type="button">Cancel</button>
-  <script src="clear.js"></script>
+  <script src="candyglass.js"></script>
 </body>
 </html>
 ```
 
-- [The kit page](https://charlie5188.github.io/clear-ui/kit/) shows every part. Each one has a key that copies its HTML.
-- [CLEAR.md](kit/CLEAR.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
+- [The kit page](https://charlie5188.github.io/candyglass/kit/) shows every part. Each one has a key that copies its HTML.
+- [CANDYGLASS.md](kit/CANDYGLASS.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
 - [example.html](kit/example.html) is a small page to start from.
 
 ![The kit page: a team table with tabs and a search field in a clear teal case on a printed desk, beside the theme panel.](docs/kit.jpg)
@@ -48,7 +48,7 @@ Pick a ready one with `data-cl-theme`, or set your own colours:
 }
 ```
 
-The kit works out the edges, shades, print and glow from these colours. The case and the desk have a few colours of their own, all optional. See [CLEAR.md](kit/CLEAR.md).
+The kit works out the edges, shades, print and glow from these colours. The case and the desk have a few colours of their own, all optional. See [CANDYGLASS.md](kit/CANDYGLASS.md).
 
 ## Browsers
 

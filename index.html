@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clear Module</title>
+<title>Candyglass UI</title>
 <meta name="description" content="A desktop made of see-through plastic, in the spirit of the clear gadgets of around 2000. Move the windows, change the plastic, swap the theme.">
-<meta property="og:title" content="Clear Module">
+<meta property="og:title" content="Candyglass UI">
 <meta property="og:description" content="A desktop made of see-through plastic, in the spirit of the clear gadgets of around 2000. Move the windows, change the plastic, swap the theme.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://charlie5188.github.io/clear-ui/">
-<meta property="og:image" content="https://charlie5188.github.io/clear-ui/docs/demo.jpg">
+<meta property="og:url" content="https://charlie5188.github.io/candyglass/">
+<meta property="og:image" content="https://charlie5188.github.io/candyglass/docs/demo.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="docs/icon.svg" type="image/svg+xml">
 <style>
@@ -246,8 +246,8 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .under>div{position:absolute;left:0;top:0;width:100vw;height:max(100vh,800px);zoom:calc(1/var(--k));translate:calc(-50vw - (var(--ox))) calc(-1*(var(--oy)))}.under svg{position:absolute;left:50%;top:0;width:1px;height:1px;overflow:visible}   /* the desk once more, laid where the real one is */
 .head{position:absolute;left:calc(50% - 560px*var(--k));top:calc(24px*var(--k));margin:0}
 /* The title is on the same sheet (letter in the script). The words stay in the page, for a screen reader, and show as they are where there is no print or a picture is the desk; only their fill is taken away */
-.head .ink{position:absolute;inset:-8px -12px;pointer-events:none}.head.set :is(.cap,.word){-webkit-text-fill-color:transparent}:root[data-pic] .head.set :is(.cap,.word){-webkit-text-fill-color:currentcolor}:root[data-pic] .head .ink{visibility:hidden}
-.word{margin:6px 0 0;white-space:nowrap;font:700 calc(88px*var(--k))/.9 var(--f-ui);letter-spacing:-.03em;user-select:none}   /* set as the title of a window is (.ttl), only larger: tighter and in small letters it looked like another typeface */
+.head .ink{position:absolute;inset:-8px -12px -20px;pointer-events:none}.head.set :is(.cap,.word){-webkit-text-fill-color:transparent}:root[data-pic] .head.set :is(.cap,.word){-webkit-text-fill-color:currentcolor}:root[data-pic] .head .ink{visibility:hidden}
+.word{margin:6px 0 0;white-space:nowrap;font:700 calc(82px*var(--k))/.9 var(--f-ui);letter-spacing:-.03em;user-select:none}   /* set as the title of a window is (.ttl), only larger: tighter and in small letters it looked like another typeface */
 .cap{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .head .cap{margin:0 0 0 4px;font:500 14px/1 var(--f-ui);letter-spacing:0;text-transform:none;color:var(--desk-soft)}
 
@@ -1502,10 +1502,10 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 <main class="desk" id="desk" data-plates="on">
   <div class="paper"><svg aria-hidden="true"><pattern id="plus3" width="84" height="84" patternUnits="userSpaceOnUse"><path d="M25 42h34M42 25v13m0 8v13"/></pattern><pattern id="plus2" width="84" height="84" patternUnits="userSpaceOnUse"><path d="M25 42h34M42 25v13m0 8v13"/></pattern></svg></div>
 
-  <header class="head"><p class="cap">Translucent shell, parts under cover</p><h1 class="word">Clear Module</h1><nav class="outs" aria-label="About"><a href="kit/">UI kit</a><a href="https://github.com/charlie5188/clear-ui">GitHub</a></nav><div class="ink" aria-hidden="true"></div></header>
+  <header class="head"><p class="cap">Translucent shell, parts under cover</p><h1 class="word">Candyglass UI</h1><nav class="outs" aria-label="About"><a href="kit/">UI kit</a><a href="https://github.com/charlie5188/candyglass">GitHub</a></nav><div class="ink" aria-hidden="true"></div></header>
 
   <!-- App: three columns that fold away as the shell narrows -->
-  <section class="win active" id="w-mail" data-keys data-min="230,240" style="--x:-566px;--y:118px;--w:752px;--h:456px;--z:1" aria-label="Mail">
+  <section class="win active" id="w-mail" data-keys data-min="230,240" style="--x:-566px;--y:136px;--w:752px;--h:438px;--z:1" aria-label="Mail">
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods mail">
       <div class="hdr plate sc4" data-drag>
@@ -1534,7 +1534,7 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
   </section>
 
   <!-- Kit: every control, scaled by one font-size -->
-  <section class="win" id="w-music" data-keys data-fixed data-min="214,366" style="--x:-590px;--y:404px;--w:230px;--h:396px;--z:3" aria-label="Music">
+  <section class="win" id="w-music" data-keys data-fixed data-min="214,366" style="--x:-590px;--y:420px;--w:230px;--h:396px;--z:3" aria-label="Music">
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods pod">
       <div class="plate inv face covers" id="mcov" role="listbox" aria-label="Albums" aria-orientation="horizontal" tabindex="0"><div class="cf" role="presentation"></div><p class="np" aria-live="polite"><b id="mt"></b><span id="ms"></span></p></div>
@@ -1543,7 +1543,7 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
     <span class="size"></span>
   </section>
 
-  <section class="win" id="w-timer" data-keys data-fixed data-min="212,0" style="--x:-372px;--y:554px;--z:3" aria-label="Timer">
+  <section class="win" id="w-timer" data-keys data-fixed data-min="212,0" style="--x:-372px;--y:570px;--z:3" aria-label="Timer">
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods egg">
       <div class="plate inv face eggs" id="egs" data-drag data-split><svg id="egp" viewBox="0 0 32 21" aria-hidden="true"><path/><path class="o"/></svg><div class="tnum" id="tnum" role="timer"></div><span class="sr" id="egsay" aria-live="polite"></span></div>

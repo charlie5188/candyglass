@@ -1,4 +1,4 @@
-# Clear, a UI kit
+# Candyglass UI
 
 Opaque plastic for what you work with, see-through plastic for the case and for what lies on top.
 Plain HTML with classes: one stylesheet, one small script, no framework and no build step.
@@ -7,13 +7,13 @@ This file is written for people and for AI agents. Read "Rules" before you build
 ## Set up
 
 ```html
-<link rel="stylesheet" href="clear.css">
+<link rel="stylesheet" href="candyglass.css">
 <link rel="stylesheet" href="themes.css">   <!-- only for the ready themes -->
 
 <html data-cl-theme="bondi" style="color-scheme: light dark">
 <body class="cl-page">
   …
-  <script src="clear.js"></script>
+  <script src="candyglass.js"></script>
 </body>
 ```
 
@@ -27,7 +27,7 @@ This file is written for people and for AI agents. Read "Rules" before you build
 Fifteen themes are ready in themes.css. Name one with `data-cl-theme` on `<html>`, or on any part of a page:
 `bondi`, `atomic-purple`, `clear`, `strawberry`, `jewel`, `dot-matrix`, `ice`, `tangerine`, `glyph`, `model-kit`, `hotline`, `lime`, `cartridge`, `watermelon`, `sixteen-bit`.
 
-For colours of your own, set these on `:root`, after clear.css. Everything else is worked out from them. Do not edit clear.css.
+For colours of your own, set these on `:root`, after candyglass.css. Everything else is worked out from them. Do not edit candyglass.css.
 
 | Variable | What it colours |
 |---|---|
@@ -52,7 +52,7 @@ For an app that should look like the demo: a case of clear plastic that lies on 
     <div class="cl-tabs" role="tablist"> … </div>
     <div class="cl-plate"> … the content … </div>
   </main>
-  <script src="clear.js"></script>
+  <script src="candyglass.js"></script>
 </body>
 ```
 
@@ -86,7 +86,7 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 4. **Light shows where you are.** It glows by itself on the open tab, the chosen row and the field you type in. Do not add glows or shadows.
 5. **Never colour alone.** Danger always comes with its sign or with words.
 6. **Say what to do.** An error says how to put it right. An empty place says what will be there. A key says what it does: "Delete", not "OK".
-7. **Undo before asking.** If it can be undone, do it and offer Undo in a toast. Use `Clear.confirm` only for what cannot.
+7. **Undo before asking.** If it can be undone, do it and offer Undo in a toast. Use `Candyglass.confirm` only for what cannot.
 8. **Few plates.** Space first, then a separator, then a card. No card inside a card, and one case on a screen.
 9. **Use the real element.** `button`, `a`, `input`, `select`, `details`, `dialog`. They bring the keyboard, forms and screen readers with them. No `div` that acts as a button.
 10. **Do not restyle parts.** No own background, border, radius or shadow on a `cl-` element. Lay them out from outside.
@@ -117,9 +117,9 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 ## Script
 
 ```js
-Clear.toast('Draft saved');
-Clear.toast('Message deleted', { action: 'Undo', onAction: restore });   // ms: how long, 4000, or 8000 with an action
-if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', cancel: 'Cancel', danger: true })) remove();
+Candyglass.toast('Draft saved');
+Candyglass.toast('Message deleted', { action: 'Undo', onAction: restore });   // ms: how long, 4000, or 8000 with an action
+if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', cancel: 'Cancel', danger: true })) remove();
 ```
 
 - Opening needs no script of yours: `popovertarget="id"` for a menu or popover, `commandfor="id" command="show-modal"` for a dialog, `command="close"` to close it. `dialog.showModal()` works too.
@@ -127,7 +127,7 @@ if (await Clear.confirm({ title: 'Delete the draft?', text: 'It cannot be brough
 - Toggle: a press flips `aria-pressed` and sends `cl-change`. Call `preventDefault()` on the click to do it yourself.
 - Combobox: a text field with a `<datalist>`. A choice sends `input` and `change`. `data-cl-free` on the input lets any text stay; `data-cl-none` is what an empty list says.
 - Number field: `min`, `max` and `step` are those of the input, which sends `input` and `change`. If you set its value from a script, send an `input` event after it, so that the drums follow. It rolls whole numbers from nought up, so it needs a `min`.
-- File upload: `Clear.upload(element, async (file, { progress, signal }) => { … }, { onRemove, text })`. You send the file and call `progress` with 0 to 1. If your function throws, the field says that it failed. `signal` is aborted when the file is taken out. `text` changes the words: `drop`, `choose`, `cancel`, `eject`, `failed`.
+- File upload: `Candyglass.upload(element, async (file, { progress, signal }) => { … }, { onRemove, text })`. You send the file and call `progress` with 0 to 1. If your function throws, the field says that it failed. `signal` is aborted when the file is taken out. `text` changes the words: `drop`, `choose`, `cancel`, `eject`, `failed`.
 - Tabs: a change sends `cl-change` from the tab. To run them yourself, set `aria-selected` and `hidden`, and call `preventDefault()` on the click before it reaches the document.
 - A field turns red after a failed try by `required`, `type` or `pattern`, or whenever you set `aria-invalid="true"`. The `cl-error` line after it shows itself. Put `novalidate` on the form and ask `form.checkValidity()` when it is sent, or the browser says it a second time in a bubble of its own.
 - `aria-busy="true"` on a button that holds a `cl-spinner` shows the disc and keeps the width of the key.
@@ -329,7 +329,7 @@ The file is a disc, and how far it is in is the progress. You send the file; the
 ```html
 <div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
 <script>
-  Clear.upload('#up', async (file, { progress, signal }) => {
+  Candyglass.upload('#up', async (file, { progress, signal }) => {
     await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1
   });
 </script>
@@ -494,7 +494,7 @@ For a question that has to be answered first. The page stays in view through the
 A dialog with two answers, from one line of script. For what cannot be undone, and only for that: otherwise do it, and offer Undo in a toast.
 
 ```js
-const yes = await Clear.confirm({
+const yes = await Candyglass.confirm({
   title: 'Delete the draft?',
   text: 'It cannot be brought back.',
   ok: 'Delete', danger: true
@@ -506,8 +506,8 @@ const yes = await Clear.confirm({
 News that passes by itself: something was done, and maybe a way back. Never an error that needs an answer.
 
 ```js
-Clear.toast('Draft saved');
-Clear.toast('Message deleted', { action: 'Undo', onAction: () => {} });
+Candyglass.toast('Draft saved');
+Candyglass.toast('Message deleted', { action: 'Undo', onAction: () => {} });
 ```
 
 ### Popover

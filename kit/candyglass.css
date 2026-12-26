@@ -1,4 +1,4 @@
-/* Clear, a UI kit. One stylesheet, one small script (clear.js), no framework. How to use it: CLEAR.md.
+/* Candyglass UI. One stylesheet, one small script (candyglass.js), no framework. How to use it: CANDYGLASS.md.
    The look of the parts is taken from the demo, rule by rule. To change it, set the variables below, do not edit the rules.
    An app says who it is with five colours. Everything else follows from them.
      --cl-primary   what is on, how much, unread, and the one key that matters most on a screen
@@ -324,12 +324,12 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-slider{font-size:var(--cl-text);padding:0;border:0;outline:0}
 .cl-slider:focus-visible::-webkit-slider-thumb{outline:2px solid var(--cl-accent);outline-offset:3px}.cl-slider:focus-visible::-moz-range-thumb{outline:2px solid var(--cl-accent);outline-offset:3px}
 .cl-slider:disabled{opacity:.45;cursor:default}
-/* How far the line is filled follows the cap itself, not a script, so it is right also when an app sets the value. clear.js does it where a browser cannot. */
+/* How far the line is filled follows the cap itself, not a script, so it is right also when an app sets the value. candyglass.js does it where a browser cannot. */
 @supports (animation-timeline:--cl-a){.cl-slider{overflow:hidden;timeline-scope:--cl-cap-at;animation:cl-fill linear both reverse;animation-timeline:--cl-cap-at;animation-range:contain}.cl-slider::-webkit-slider-thumb{view-timeline:--cl-cap-at inline}}
 @property --cl-v{syntax:'<percentage>';inherits:true;initial-value:50%}
 @keyframes cl-fill{from{--cl-v:0%}to{--cl-v:100%}}
 
-/* ── Combobox ── A text field with a <datalist>. clear.js puts a list of the kit in the place of the browser's; without it the browser's own opens. */
+/* ── Combobox ── A text field with a <datalist>. candyglass.js puts a list of the kit in the place of the browser's; without it the browser's own opens. */
 .cl-field.cl-combobox input{padding-right:1.7em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858589' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") 100% 50%/1.2em no-repeat}
 .cl-field.cl-combobox input::-webkit-calendar-picker-indicator{display:none!important}
 .cl-menu.cl-options{display:none;padding:0;overflow:hidden}.cl-menu.cl-options:popover-open{display:block}
@@ -350,7 +350,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-number-field:has(input:disabled){opacity:.45}
 
 /* ── File upload ── A drive with a slot. A file is a disc, and the disc is the progress: it is in as far as the upload has got. The eject key
-   brings it out again at any moment; before it is all in, that is Cancel. Everything inside is made by Clear.upload(). */
+   brings it out again at any moment; before it is all in, that is Cancel. Everything inside is made by Candyglass.upload(). */
 .cl-upload{position:relative;display:grid;border-radius:.86em;overflow:hidden;isolation:isolate;font:500 var(--cl-text)/1.35 var(--cl-font);color:var(--cl-ink-2);background:color-mix(in oklab,var(--cl-ink) 6%,transparent)}
 .cl-upload:not(:has(.cl-bay)){padding:1em}
 .cl-upload .cl-bay{position:relative;overflow:hidden;display:flex;align-items:center;gap:.86em;height:4.6em;padding:0 1em}
@@ -464,7 +464,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
    so a clear plate there would be a clear plate on white. What lies on top always has the page behind it: your work is still there.
    What has to be read stands on an opaque plate, or on plastic hazy enough to read on.
    Order: the shadow (box-shadow of the part), the page bent, blurred and dyed (.glass, backdrop), the milk of the plastic and its
-   edge (.glass), the light on the roll (canvas, clear.js), then the content. */
+   edge (.glass), the light on the roll (canvas, candyglass.js), then the content. */
 :is(.cl-menu,.cl-popover,.cl-dialog,.cl-toast){--cl-wall:10px;--cl-haze:.7px;--cl-fog:.12;color:var(--cl-ink);border:0;margin:0;isolation:isolate;background:none;box-shadow:var(--cl-cast);font:400 var(--cl-text)/1.5 var(--cl-font)}
 .cl-glass{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;--cl-e:var(--cl-wall);
   -webkit-backdrop-filter:blur(var(--cl-haze));backdrop-filter:blur(var(--cl-haze));
@@ -479,7 +479,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-plate{border-radius:calc(var(--cl-R) - var(--cl-wall));background:light-dark(var(--cl-surface),color-mix(in oklab,var(--cl-surface),#fff 5%));box-shadow:0 0 0 .5px var(--cl-plate-edge),inset 0 1px 0 var(--cl-plate-hi),1px 2px 3px rgb(8 10 18/.2)}
 /* ── Desk and case ── For an app that lives in a case of clear plastic, as in the demo. A page of text needs neither.
    From below: the desk with its print, the shadow, the board inside (solid), the clear plastic that bends and tints both
-   (.glass, clear.js), the light on its roll, and on top the plates that hold the content. Clear plastic only shows when there is
+   (.glass, candyglass.js), the light on its roll, and on top the plates that hold the content. Clear plastic only shows when there is
    something behind it: that is what the desk and the board are for. */
 .cl-desk{position:relative;isolation:isolate;background:var(--cl-desk);color:var(--cl-ink);font:400 var(--cl-text)/1.5 var(--cl-font)}
 .cl-desk:not(body){container-type:inline-size}   /* the print is as large as the desk allows */
@@ -505,7 +505,7 @@ body.cl-desk{min-height:100vh}body.cl-desk::before,body.cl-desk::after{position:
    wide that no patch of it can be taken for a row under the pointer. */
 .cl-menu{--cl-wall:7px;--cl-haze:30px;--cl-fog:.75;position:fixed;inset:auto;display:none;gap:1px;min-width:12em;max-width:calc(100vw - 16px);padding:8px;border-radius:18px}
 .cl-menu:popover-open{display:grid}
-/* A popover knows the key that opened it (popovertarget); it hangs under it, or above where there is no room. clear.js places it where a browser cannot. */
+/* A popover knows the key that opened it (popovertarget); it hangs under it, or above where there is no room. candyglass.js places it where a browser cannot. */
 @supports (position-area:bottom){:is(.cl-menu,.cl-popover){position-area:bottom span-right;margin:6px 0;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;position-try-order:normal}:is(.cl-menu,.cl-popover).cl-end{position-area:bottom span-left}}
 .cl-item{width:100%;margin:0;font-size:var(--cl-text);text-decoration:none}.cl-item.cl-danger{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}.cl-item.cl-danger .cl-icon{color:inherit}
 .cl-menu:not(:has(:focus-visible)) .cl-item:hover,.cl-item:focus-visible{background-color:var(--cl-soft)}   /* one row is lit: the one under the mouse, or, once the keys are used, the one they are at */
