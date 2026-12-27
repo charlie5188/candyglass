@@ -38,7 +38,7 @@ img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 @property --s-ink2{syntax:'<color>';inherits:true;initial-value:#000}
 @property --s-ink3{syntax:'<color>';inherits:true;initial-value:#000}
 @property --fxb{syntax:'<length>';inherits:true;initial-value:0px}
-@property --x{syntax:'*';inherits:false}   /* where a window is. Not handed down: every part of a window was styled and painted again for each step of a drag, and the window came a good frame later than the mouse. Only .under needs it, see there */
+@property --x{syntax:'*';inherits:false}   /* where a window is. Not handed down: every part of a window was styled and painted again for each step of a drag, and the window came a good frame later than the mouse. */
 @property --y{syntax:'*';inherits:false}
 @property --w{syntax:'*';inherits:false}   /* its size, for the same reason: all of Parts was styled again for each step of a drag */
 @property --h{syntax:'*';inherits:false}
@@ -141,9 +141,8 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
             they share a knob: it blurs and scatters what lies under it (--frs, the square of the knob, so the fine end has room), and
             it shows its own grain (--frg, the knob as it is). A heavier frost is also a coarser one:
      --gs is the size in px of one grain, --gc how much of that grain the screen can show.
-     --gp is how much of the grain is painted on. Where the browser can scatter the backdrop itself (.desk.fx, set in the script), that
-     does part of the frosting, and less grain is painted. */
-  --tx:.25;--shn:.045;--clr:.96;--frs:.0729;--frg:.27;--gs:1.043;--gc:1;--gp:1;--la:-39;--gl:.37;--wt:.183;--wl:.148;--wr:0;--sx:.629;--sy:.777;--sl:72.4px;--sk:1.906;--sq:1.932;--sa:.666;--clr2:.96;--sol:0;--sol2:0;--tp:.12;--va:.66;--vc:light-dark(#fff,rgb(210 212 224));   /* each plastic has its own Clarity. --vc and --va: what colour milky plastic is, and how much of it there is at Clarity 0 (it scatters the light of the room, so less on a dark desk; --va is set by setTones) */
+     --gp is how much of the grain is painted on. Full, it covered the parts like sand. */
+  --tx:.25;--shn:.045;--clr:.96;--frs:.0729;--frg:.27;--gs:1.043;--gc:1;--gp:.2;--la:-39;--gl:.37;--wt:.183;--wl:.148;--wr:0;--sx:.629;--sy:.777;--sl:72.4px;--sk:1.906;--sq:1.932;--sa:.666;--clr2:.96;--sol:0;--sol2:0;--tp:.12;--va:.66;--vc:light-dark(#fff,rgb(210 212 224));   /* each plastic has its own Clarity. --vc and --va: what colour milky plastic is, and how much of it there is at Clarity 0 (it scatters the light of the room, so less on a dark desk; --va is set by setTones) */
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* What follows from the values of a theme. Also worked out on a window or the layers of its shell that have values of their own for the time a slider of the Theme Editor moves (.own, see don() in the script). The same goes for the rules further down that name .own */
 .desk,.own{--fog:calc(1 - var(--clr));--fog2:calc(1 - var(--clr2));--haze:calc(var(--frs)*12px);
@@ -194,7 +193,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
    Only while the windows lie over each other; stacked in a narrow page they are all in front. */
 @media (min-width:861px){ .win[data-min]{transition:--pw .3s ease-out} .win[data-min]:not(.active){--pw:.22;--hk:50%;--lamp0:light-dark(color-mix(in oklab,oklab(from var(--accent) min(l,.7) a b) 46%,#b9b9bd),rgba(255,255,255,.42));--lampg0:transparent} }
 .win,.pop{--lamp:var(--lamp0);--lamp-glow:var(--lampg0)}
-.desk.fx{--gp:.2}
 @supports (corner-shape:squircle){.desk{--sqk0:2;--sqs:1.6}}
 .win>*,.spec,.cast::before,.cast::after,.guts s,.dye::before,.dye::after,.guts::before,.guts::after,.guts i::before,.guts i::after,.case::before,.case::after,.grip,.plate,.plate::before,.row{corner-shape:superellipse(var(--sqk))}
 /* What only cuts something off keeps a plain arc: the lists, and the layers that bend and scatter (.guts b). The browser cuts to an arc for free, but for a superellipse it keeps a picture as large as the window for each of them, 70 MB in Parts alone. 9/16 of the radius is
@@ -239,13 +237,12 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 [data-t="tangerine"]{--th:58;--tc:.16;--tl:.84}
 [data-t="clear"]{--th:228;--tc:0;--tk:0;--tl:.962}   /* clear is neutral: no hue at all, not even the touch of colour the edges and shadows of the others get (--tk) */
 .paper{position:absolute;inset:0;overflow:clip;color:var(--mk,var(--accent));background:radial-gradient(130% 100% at 50% 0%,var(--desk) 30%,var(--desk-far))}
-:root[data-pic] .paper{background:var(--pic) center/cover}:root[data-pic] .under{display:none}:root[data-pic] .paper>canvas{visibility:hidden}   /* a picture replaces the whole ground: the pattern was only there to give the clear plastic something to show */
+:root[data-pic] .paper{background:var(--pic) center/cover}:root[data-pic] .paper>canvas{visibility:hidden}   /* a picture replaces the whole ground: the pattern was only there to give the clear plastic something to show */
 :root[data-pic] .head{color:var(--head-ink);text-shadow:0 0 .4em var(--head-sh)}:root[data-pic] .head .cap{visibility:hidden}   /* read off the part of the picture under the title (headInk in the script). The small line above it goes: no ink reads at that size on a busy photo */
 /* What makes clear plastic look clear is seeing something bent in it, and for that there has to be something to bend. The desk is a printed sheet: one large disc in Primary that comes in from the lower left corner, a breath of the shell's colour
    in the upper right, a field of crosses, and all of it, the bare paper too, in the dots of a colour print (see "The print" in the script). .paper itself is only the sheet. --mk: the shell's colour, where Primary is black or white (setMark).
    Only the wall of a shell lets the desk through, a strip no wider than a finger, and its haze and colour take most of the contrast away: a cross faint enough for the desk was gone in there. So the crosses under a shell are drawn again,
-   much stronger (.under, one in each window, below everything the plastic does). They come out about as faint as on the bare desk, only bent. The dots need no such help. The pattern starts from the middle of the top edge, as the windows do, so that it stays where it is
-   while a window is moved over it. */
+   much stronger, in the picture of the desk that the shells look up in (see lay in "The glass"). They come out about as faint as on the bare desk, only bent. The dots need no such help. The pattern starts from the middle of the top edge, as the windows do. */
 .paper svg{position:absolute;width:0;height:0}#plus3 path{stroke:light-dark(rgb(20 20 25/.095),rgb(255 255 255/.15))}#plus2 path{stroke:light-dark(rgb(20 20 25/calc(.32 + min(.3,var(--frs)*2.2))),rgb(255 255 255/calc(.28 + min(.3,var(--frs)*2.2))))}   /* the more haze, the stronger */
 .paper path{stroke-width:8}
 /* Opening. The page is a lot to draw, and it used to show all of it: first the bare parts in a heap, then shells with nothing in them, then the boards, then the print. Now there is an empty desk until the last of it is there (see "Coming on" at
@@ -253,10 +250,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .desk.boot>:not(.paper,.wait),.desk.boot>:not(.paper,.wait) *,.desk.boot .paper>canvas{visibility:hidden!important}
 .desk .paper .crs{width:100%;height:100%;left:50%;overflow:visible;display:none}.desk.boot .paper .crs{display:block}
 .wait{display:none}.desk.boot .wait{position:fixed;z-index:1;left:50%;top:50%;display:block;margin:calc(var(--d)/-2);translate:none;animation-delay:.7s}.desk.boot .wait :is(.rb,.hb::after){animation-delay:.7s,1.3s}
-.under{overflow:hidden;--ox:var(--x,0px)*var(--k);--oy:var(--y,0px)*var(--k)}.afx .under{--ox:(var(--x,0px) + var(--dx,0px) - var(--w)/2)*var(--k);--oy:100vh - (var(--fxb) + var(--h))*var(--k)}
-.win:not(.lift)>.under{--x:inherit;--y:inherit}   /* while a window is dragged the script writes them here itself (see track): one part that inherits them is enough for the browser to go through all the others too */
-.win>.under{z-index:0}   /* on the desk, under every window: where one shell lies over another, the other one is what shows through it */
-.under>div{position:absolute;left:0;top:0;width:100vw;height:max(100vh,800px);zoom:calc(1/var(--k));translate:calc(-50vw - (var(--ox))) calc(-1*(var(--oy)))}.under svg{position:absolute;left:50%;top:0;width:1px;height:1px;overflow:visible}   /* the desk once more, laid where the real one is */
 .head{position:absolute;left:calc(50% - 560px*var(--k));top:calc(24px*var(--k));margin:0}
 /* The title is on the same sheet (letter in the script). The words stay in the page, for a screen reader, and show as they are where there is no print or a picture is the desk; only their fill is taken away */
 .head .ink{position:absolute;inset:-8px -12px -20px;pointer-events:none}.head.set :is(.cap,.word){-webkit-text-fill-color:transparent}:root[data-pic] .head.set :is(.cap,.word){-webkit-text-fill-color:currentcolor}:root[data-pic] .head .ink{visibility:hidden}
@@ -313,29 +306,26 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
    of its layers, all at one place: --fxl from the left, --fxb from the lower edge. The shell itself only keeps the place and the size, for the script. */
 .win.afx{position:absolute;z-index:auto;left:var(--fxl);top:auto;bottom:var(--fxb);width:var(--fxw,var(--w));pointer-events:none}
 .win.afx>*{--w:inherit;--h:inherit;position:fixed;inset:auto;left:var(--fxl);bottom:var(--fxb);width:var(--fxw,var(--w));height:var(--h)}.win.afx>.case{pointer-events:auto}.win.afx .spec{opacity:.68}   /* on a thin wall the same reflection is squeezed into a line, and all round it read as a white outline */
-.cast,.under,.kh,.guts,.lens,.frost,.dye{position:absolute;inset:0;pointer-events:none}
+.cast,.kh,.guts,.lens,.frost,.dye,.bent{position:absolute;inset:0;pointer-events:none}
 /* The parts sit inside the cavity, just under the surface. Hazy plastic blurs what is far behind it much more than what
    is pressed against it, so the desk gets the full haze (.lens) and the parts only a little; that difference is what
    puts them inside the shell instead of on the desk. Both are then washed by the same veil (.guts::after) and coloured
    by the same dye.
    What is drawn is deliberately not a machine: flat cover plates in three close tones, a few textures, a few marks.
-   Order inside .guts: the desk refracted (b.rz), parts (i), scatter (b), posts and ribs (.mould), grain (::before), veil and milky edge (::after). */
-.guts b.rz{overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}.guts .rz u{position:absolute;inset:calc(-1*var(--room,0px));-webkit-backdrop-filter:var(--rz,none);backdrop-filter:var(--rz,none)}   /* before the parts: the desk under the shell, bent at the roll. --rz is this shell's own filter (see shape) */
-.guts i{position:absolute;inset:0;z-index:0;filter:var(--pz,none)}   /* --pz bends the parts at the roll too, much less than the desk: they lie right under the plastic. Solid parts: clarity changes the plastic over and around them, never the parts themselves. They end at a real edge, short of the wall (clipped in guts) */
+   Order inside .guts: parts (i), posts and ribs (.mould), grain (::before), veil and milky edge (::after). */
+.guts i{position:absolute;inset:0;z-index:0}   /* Solid parts: clarity changes the plastic over and around them, never the parts themselves. They end at a real edge, short of the wall (clipped in guts) */
 /* .ring: a large shell bends the desk in four strips along its edge (--rc high above and below, --rt wide at the sides) and not over its whole face. Behind the board nothing of the desk is seen, but the browser bent it all the same, again for every line that was scrolled
    in the window: nine tenths of the work in Parts. Each strip reaches --ro further in than it is seen, so that the blur has something to take from at the joints */
 .rz em{display:none;position:absolute;overflow:hidden}.ring .rz em{display:block}.ring .rz>u{display:none}.rz em:nth-of-type(-n+2){inset:0 0 auto;height:var(--rc)}.rz em:nth-of-type(2){inset:auto 0 0}.rz em:nth-of-type(n+3){inset:var(--rc) auto var(--rc) 0;width:var(--rt)}.rz em:nth-of-type(4){inset:var(--rc) 0 var(--rc) auto}
-.rz em{--ri:calc(-1*var(--room,0px));--rj:calc(-1*var(--ro,0px))}.guts .rz em:nth-of-type(1) u{inset:var(--ri) var(--ri) var(--rj);--rz:var(--rz1)}.guts .rz em:nth-of-type(2) u{inset:var(--rj) var(--ri) var(--ri);--rz:var(--rz2)}.guts .rz em:nth-of-type(3) u{inset:var(--rj) var(--rj) var(--rj) var(--ri);--rz:var(--rz3)}.guts .rz em:nth-of-type(4) u{inset:var(--rj) var(--ri) var(--rj) var(--rj);--rz:var(--rz4)}
-.win.deep .guts .rz u{-webkit-backdrop-filter:none;backdrop-filter:none}.win.gone>:not(.cast){opacity:0}
-.guts b{position:absolute;inset:0;z-index:0;border-radius:calc(var(--r)*(1.4375 - .4375*var(--sqk)));-webkit-backdrop-filter:var(--lz,none);backdrop-filter:var(--lz,none)}   /* after the parts: everything drawn so far (desk, haze, parts), scattered by the grain. --lz is this shell's own filter; without it this layer does nothing */
-.guts i::after{content:"";position:absolute;inset:var(--lip) var(--lip) calc(var(--lip) + var(--d));border-radius:calc(var(--r) - var(--lip));filter:blur(calc(var(--edge)*.18));   /* the cavity is darker where it meets its own wall, and most under the wall that stands between it and the light */
+.win.gone>:not(.cast){opacity:0}
+.guts i::after{content:"";position:absolute;inset:var(--lq,var(--lip)) var(--lq,var(--lip)) var(--lb,calc(var(--lip) + var(--d)));border-radius:calc(var(--r) - var(--lq,var(--lip)));filter:blur(calc(var(--edge)*.18));   /* the cavity is darker where it meets its own wall, and most under the wall that stands between it and the light */
   box-shadow:inset 0 0 calc(var(--edge)*1.1) calc(var(--edge)*.3) var(--ao),inset calc(var(--sx)*var(--edge)*.8) calc(var(--sy)*var(--edge)*.8) calc(var(--edge)*1.5) calc(var(--edge)*-.6) var(--ao)}
 .guts::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--grain) 0 0/calc(178px*var(--gs)) auto;opacity:calc(var(--gc)*var(--gp)*(.15 + var(--frg)*1.2))}   /* grain in the body of the plastic: what keeps it visible on a white shell. The tile is scaled so one grain is --gs px */
 .guts::after,.guts s{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;--rm:var(--rim);--vl:var(--veil-lip);--vs:var(--veil-side);--pg:color-mix(in oklab,var(--dye) calc(var(--sol)*100%),transparent);background:linear-gradient(var(--pg),var(--pg)),linear-gradient(var(--body),var(--body)),var(--veil);
   box-shadow:inset 0 0 calc(var(--edge)*.75) calc(var(--edge)*.5) var(--vl),inset 0 0 calc(var(--edge)*.75) calc(var(--edge)*.5) var(--rm),   /* the roll: milky at the outline, gone by about --edge */
     inset 0 calc((var(--d) + var(--edge)*.9)*-1) calc(var(--edge)*.85) calc(var(--edge)*-.45) var(--vs)}   /* the lower roll shows more of itself */
 .guts s{display:none;--rm:var(--rim2);--vl:var(--veil-lip2);--vs:var(--veil-side2);--pg:color-mix(in oklab,var(--dye2) calc(var(--sol2)*100%),transparent);background:linear-gradient(var(--pg),var(--pg)),linear-gradient(var(--body2),var(--body2)),var(--veil2)}   /* the same layer again in the second plastic, for a shell of two (Rim, Top) */
-.guts i svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.2)) url(#g-frost)}   /* seen through frosted plastic: softened here by how milky it is; the scatter is .guts b, or this filter where that cannot run (both set in the script) */
+.guts i svg{display:block;width:100%;height:100%;overflow:visible;filter:var(--pf,none)}.guts .bs{fill:#000;opacity:.09}   /* seen through frosted plastic: softened here by how milky it is. The grain is printed on the plastic (.guts::before, .frost): worked out as a filter it made a phone stutter */
 .guts .pa{fill:var(--g-a)}.guts .pb{fill:var(--g-b)}.guts .pc{fill:var(--g-c)}
 .guts .pa,.guts .pb,.guts .pc{stroke:url(#g-rim);stroke-width:.9}
 .guts .hatch{fill:url(#g-hatch)}.guts .dots{fill:url(#g-dots)}.guts .ribs{fill:url(#g-ribs)}
@@ -348,27 +338,26 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
    From below and not from above, because the top is taken: the title is printed there, on plastic whose colour the light would wash out, and the lamps of
    the chosen tab, folder and mail throw their own light there. Kept low: it is the last of several signs of the front window (lamps, light slots,
    the colour of its keys), and stronger it pulled the eye to the emptiest part of the window. */
-.guts i::before{content:"";position:absolute;inset:4px;border-radius:calc(var(--r) - 4px);z-index:1;color-scheme:var(--tone-b);opacity:0;transition:opacity .4s ease-out;   /* white on every tone, like the light slots of the board: tinted, it made a pale board look stained. 4px in: the parts are bent outwards at the roll (--pz), and light that filled the box came out past the corners of the shell */
+.guts i::before{content:"";position:absolute;inset:4px;border-radius:calc(var(--r) - 4px);z-index:1;color-scheme:var(--tone-b);opacity:0;transition:opacity .4s ease-out;   /* white on every tone, like the light slots of the board: tinted, it made a pale board look stained */
   background:radial-gradient(75% 66% at 50% 104%,light-dark(rgb(255 255 255/.45),rgb(255 255 255/calc(.19 - .135*var(--mid)))),light-dark(rgb(255 255 255/.23),rgb(255 255 255/calc(.063 - .056*var(--mid)))) 52%,transparent)}   /* --mid: over a middle grey, where white print only just reads, there is much less of it */
 .win.active .guts i::before{opacity:1}
 .win:not(.active) .guts .glyph{opacity:.14}   /* the light slots are on only in the window in front, like its status light */
 #fx .pk{fill:var(--g-ln)}
 #fx .rim-a{stop-color:var(--g-hi)}#fx .rim-b{stop-color:var(--g-ln)}#fx .rim-c{stop-color:var(--g-lo)}
 .mould{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;--m-body:light-dark(oklch(min(.975,calc(var(--tq) + .1)) calc(var(--tc)*.9) var(--th)),oklch(calc(.5 + var(--tq)*.22) calc(var(--tc)*.9) var(--th)));--m-body2:light-dark(oklch(min(.975,calc(var(--tq2) + .1)) calc(var(--tc2)*.9) var(--th2)),oklch(calc(.5 + var(--tq2)*.22) calc(var(--tc2)*.9) var(--th2)))}   /* a rib is more of the same plastic, so it carries the shell's colour on either board: near-white in a clear shell, a pale tint of a coloured one; over a dark board the same colour, lower. Pure white, or one grey for all, would stand out as a line drawn on the colour */   /* the posts, ribs and bosses: the shell's own structure, moulded to its underside. They touch the frosted surface,
-   and a frosted surface blurs a thing by how far behind it the thing is, so they stay nearly sharp at any Frost while the board, further in, goes soft: they come after the scatter layer and get only a trace of blur. Clarity still clouds them (the veil is over them): they are made of that cloudy plastic. Not bent at the roll: on a small round part the bend reads as a fault in the drawing, not as plastic. */
+   and a frosted surface blurs a thing by how far behind it the thing is, so they stay nearly sharp at any Frost while the board, further in, goes soft: they come after the board and are not blurred. Clarity still clouds them (the veil is over them): they are made of that cloudy plastic. Not bent at the roll: on a small round part the bend reads as a fault in the drawing, not as plastic. */
 /* The posts, ribs and bosses are one moulding, so they are drawn as one: every shape in one colour in one group (.mold),
-   and the group gets its edge line and its shadow once, from its outline as a whole (#m-one). Where a rib meets a post
+   and the group gets its edge line and its shadow once, from its outline as a whole. Where a rib meets a post
    they simply join; nothing is outlined twice, nothing casts on its neighbour, and the shadow never strays past the
    plastic it belongs to. The group's opacity (Ribs) sets how much of the whole moulding shows.
    Posts stand at the corners. Short ribs run in from the outer wall, closest together near the corners (where a shell
    takes the most load), in pairs where a seam between modules meets the wall, and singly in a long empty stretch.
    Bays of the board have a screw boss, braced by four gussets. --rw (Width in the skin bar) is the width of every rib. */
 :root{--rw:3px;--rbo:.25}   /* 3px: about the wall of a corner post */
-.mould .mold{opacity:var(--rbo);filter:url(#m-one) blur(calc(var(--frs)*.35px))}   /* --rbo: Ribs in the skin bar. How strongly the whole moulding shows, the same in both plastics and at any Clarity: it is set by eye, so nothing else moves it. Where the body is solid (Clarity 0) its paint covers the ribs anyway */
+.mould .mold{opacity:var(--rbo);filter:drop-shadow(0 .8px .7px rgb(0 0 0/.35))}   /* --rbo: Ribs in the skin bar. How strongly the whole moulding shows, the same in both plastics and at any Clarity: it is set by eye, so nothing else moves it. Where the body is solid (Clarity 0) its paint covers the ribs anyway */
 .mould .mr{fill:var(--m-body)}   /* each rib a slab --rw wide with corners rounded by under 1px, as a moulded edge is: never a round end */
 .mould .ms{fill:var(--m-body)}
 .mould .mh{fill:var(--m-hole)}
-#fx .m-edge{flood-color:var(--m-ln)}#fx .m-shd{flood-color:rgba(0,0,0,.16)}
 
 /* The shadow. One light makes all of it (setLight in the script). It falls away from the light (--sx, --sy), further
    the lower the light is (--sl), softer the bigger the light is and the further it falls (--sq), darker the stronger
@@ -393,18 +382,15 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 .win.lift{--lift:1.14}
 .win>*{transition:scale .25s cubic-bezier(.2,.7,.3,1)}
 .win.lift>*{scale:1.005;will-change:scale}
-/* A browser without the glass (.flat, see thin() in the script), first of all a phone: the page is three times as fine there and every window is as wide as the screen. Three things made it stutter:
-   – the scatter of #g-frost is noise worked out by the processor, dot by dot, for each strip of window that comes into sight. The grain that is printed on the plastic anyway (.guts::before, .frost) does for it at this size
-   – the mouldings' outline (#m-one) is worked out the same way. A plain shadow does
-   – a shell was seven sheets as large as the window, four of them mixed anew with what lies below in every frame. The grain now lies on the parts, inside .guts, where it is mixed once; and the shadow falls only on the desk here, so it need not be multiplied
-   What makes the plastic see-through stays: the desk is still blurred by it (.lens) and still takes its colour (.dye). */
-.flat .guts i svg{filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.2))}
-.flat .mould .mold{filter:drop-shadow(0 .8px .7px rgb(0 0 0/.35))}
-.flat .guts>.frost{inset:var(--lip) var(--lip) calc(var(--lip) + var(--d));border-radius:calc(var(--r) - var(--lip));z-index:1}
-@media (max-width:860px){ .flat .win:not(.afx,.pop){--dl:var(--sheet,1)}   /* not multiplied, the shadow has to know by itself how dark the desk is, or on a dark one it shines */
-.flat .win:not(.afx,.pop)>.cast{mix-blend-mode:normal;z-index:0}   /* the windows lie side by side here, none over another: every shadow is on the desk, below all shells. On a coloured shell the plain shadow was a grey stain. The toast and an alert do float, their shadow stays as it is */ }
+/* On a phone the page is three times as fine and every window is as wide as the screen. A shell was seven sheets as large as the window there, four of them mixed anew with what lies below in every frame, and it stuttered. So the grain lies on the parts, inside .guts, where it is mixed once
+   (see thin in the script); and the shadow falls only on the desk, so it need not be multiplied. */
+.guts>.frost{inset:var(--lq,var(--lip)) var(--lq,var(--lip)) var(--lb,calc(var(--lip) + var(--d)));border-radius:calc(var(--r) - var(--lq,var(--lip)));z-index:1}
+@media (max-width:860px){ .win:not(.afx,.pop){--dl:var(--sheet,1)}   /* not multiplied, the shadow has to know by itself how dark the desk is, or on a dark one it shines */
+.win:not(.afx,.pop)>.cast{mix-blend-mode:normal;z-index:0}   /* the windows lie side by side here, none over another: every shadow is on the desk, below all shells. On a coloured shell the plain shadow was a grey stain. The toast and an alert do float, their shadow stays as it is */ }
 .lens{-webkit-backdrop-filter:blur(var(--haze));backdrop-filter:blur(var(--haze))}   /* no saturate here: one shell over another would raise the colour of the lower one again */
-.desk.fx .win:not(.afx,.deep)>.lens{-webkit-backdrop-filter:none;backdrop-filter:none}   /* done by the first step of --rz, see tune() */
+.bent{width:100%;height:100%;display:none}.desk.webgl .bent{display:block}   /* what is seen through the edge of the shell, bent (see "The glass" in the script) */
+.desk.webgl .win:not(.afx)>.lens{-webkit-backdrop-filter:none;backdrop-filter:none}   /* the haze is in that picture. The dock and the toast are clear all through and keep it: only their edge is drawn */
+@media (max-width:860px){ .desk.webgl .afx>.bent{display:none} }
 .frost{mix-blend-mode:overlay;background:var(--frost) 0 0/calc(200px*var(--gs)) auto;opacity:calc((.03 + var(--frg)*.9)*var(--gc)*var(--gp))}   /* one cell of the noise is one unit of the tile, so the tile's size is the grain's size */
 /* Body is how a window's case is made, so it is for windows only. What is on the desk for a moment (.brief: menu, dialog,
    toast) is always one piece of the one coloured plastic: a second plastic would only add a line to something small that
@@ -1189,7 +1175,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
    Without a board the ink has to be chosen against the desk, seen through the plastic (--tone-4, the second plastic's --tone-5; see setTones). */
 .afx .guts i{transition:opacity .2s,visibility 0s}
 .afx.thru .guts i{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
-.afx.thru .under rect{fill:url(#plus3)}
 .afx.thru,.afx.thru>.own{--ub:var(--desk);--tone-b:var(--tone-4);--mid:var(--mid-4);--lum:var(--lum-4);--hit-b:var(--hit-4)}
 :root:is([data-body="rim"],[data-body="top"]) #w-dock.thru,:root:is([data-body="rim"],[data-body="top"]) #w-dock.thru>.own{--tone-b:var(--tone-5);--mid:var(--mid-5);--lum:var(--lum-5);--hit-b:var(--hit-5)}
 
@@ -1500,7 +1485,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
   .open,.face,.hdr{cursor:auto}
   .desk{display:flex;flex-direction:column;align-items:center;gap:16px;padding-block:20px 24px}
   .head{position:relative;left:auto;top:auto;align-self:flex-start}.word{font-size:clamp(40px,13.5vw,84px)}
-  .under{display:none}
   .paper{position:fixed;height:calc(100lvh + 110px)}   /* 110px: Safari shows the page behind its own bar at the bottom too, and the sheet used to end above it with a hard edge */
    /* the stack is many screens long: the sheet stays where it is and the windows pass over it. A picture that covered it all would be a blown-up sliver of itself, and the dots would have to grow with the page */
   .win{position:relative;left:auto;top:auto;width:min(var(--w,100%),100%);height:auto;zoom:1}
@@ -1531,7 +1515,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
 <svg id="fx" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="groove" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="-20" intercept="1"/></feComponentTransfer><feOffset dy="1"/><feGaussianBlur stdDeviation="1" result="b"/><feComposite in="SourceGraphic" in2="b" operator="in"/></filter>
   <filter id="lip" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="20"/></feComponentTransfer><feOffset in="SourceGraphic" dy="1" result="o"/><feComposite in="o" in2="a" operator="out"/></filter>
-  <filter id="m-one" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius=".65" result="d"/><feFlood class="m-edge"/><feComposite in2="d" operator="in" result="e"/><feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="b"/><feOffset in="b" dy=".8" result="o"/><feFlood class="m-shd"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="e"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5l1 2h5l1-2H20"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4l-9.5 9.5M20 4l-6 16-3.5-6.5L4 10z"/></symbol>
@@ -1562,7 +1545,6 @@ svg.i{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-wi
   <pattern id="g-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="pk" cx="2.5" cy="2.5" r=".9"/></pattern>
   <pattern id="g-ribs" width="4" height="4" patternUnits="userSpaceOnUse"><rect class="pk" width="4" height="1.2"/></pattern>
   <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop class="rim-a" offset="0"/><stop class="rim-b" offset=".45"/><stop class="rim-c" offset="1"/></linearGradient>
-  <filter id="g-frost" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".6"/></filter>
 </defs></svg>
 
 <main class="desk boot" id="desk" data-plates="on" aria-busy="true">
@@ -2957,8 +2939,8 @@ let toyPaint = () => {};   // the handheld's screen takes the theme's colours (s
 const ground = () => { const p = $('.paper'), W = p.clientWidth, H = p.clientHeight; letter(); dockArt(); toyPaint(); if (!inker || !W || !H || heldT) return; const night = isNight(), sheet = chan(getComputedStyle(document.documentElement).getPropertyValue('--desk')), [ink, shell] = hues(), key = [W, H, K, night, sheet, ink, shell] + '';
   if (key === pressed) return; pressed = key; sheetAt = [W, H]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(W / 2); c.height = Math.round(H / 2); g.scale(c.width / W, c.height / H); const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgb(0 0 0/.33)'); q.addColorStop(1, 'rgb(0 0 0/.42)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
   scene(g, W, H, proof(ink, sheet, night), shell && proof(shell, sheet, night));
-  g.globalCompositeOperation = 'multiply'; g.strokeStyle = `rgb(0 0 0/${night ? .36 : .34})`; g.lineWidth = 8; g.beginPath(); for (let y = 42; y < H + 42; y += 84) for (let x = W / 2 % 84 - 42; x < W + 42; x += 84) { g.moveTo(x - 17, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y + 17); } g.stroke();   // multiplied: the inks under a cross stay what they are, only grey is added. The lattice starts from the middle, as in .under
-  stamp(inker, c, { u_size: sizeOf(H), u_colorK: night ? [...fourth(sheet, night), 1] : [...chan(INKS[3]), GREY] }); };
+  g.globalCompositeOperation = 'multiply'; g.strokeStyle = `rgb(0 0 0/${night ? .36 : .34})`; g.lineWidth = 8; g.beginPath(); for (let y = 42; y < H + 42; y += 84) for (let x = W / 2 % 84 - 42; x < W + 42; x += 84) { g.moveTo(x - 17, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y + 17); } g.stroke();   // multiplied: the inks under a cross stay what they are, only grey is added. The lattice starts from the middle
+  stamp(inker, c, { u_size: sizeOf(H), u_colorK: night ? [...fourth(sheet, night), 1] : [...chan(INKS[3]), GREY] }); window.GLASS?.fresh(); };
 /* While the browser window is dragged the sheet lies still, its middle under the windows' middle and its top at the top, so nothing on it shifts; where the window has grown there is bare paper. It is printed anew once the size has been the same
    for a moment, or after half a second. Printed for every step it took most of the frame: the graphics chip has to lay out a new sheet each time, and the page waits for it. */
 let sheetAt = null, heldT = 0, heldAt = 0;
@@ -2973,34 +2955,24 @@ let inked; const printed = new Promise(ok => { inked = ok; });
     u_fit: 2, u_scale: 1, u_rotation: 0, u_offsetX: 0, u_offsetY: 0, u_originX: .5, u_originY: .5, u_worldWidth: 0, u_worldHeight: 0 });
   const quick = m => { m.gl.getError = () => 0; return m; };   // Paper Shaders asks after every picture whether it arrived, and the page then stands still until the graphics chip has caught up: half of each frame while the browser window is dragged
   inker = quick(put($('.paper'))); title = quick(put($('.ink'), { u_type: Paper.HalftoneCmykTypes.sharp, u_floodC: -.16, u_floodM: -.16, u_floodY: -.16, u_gainK: .4 })); ground(); const see = new ResizeObserver(ground); see.observe(inker.canvasElement); see.observe($('.ink')); document.fonts.ready.then(() => { titled = ''; letter(); }); } catch (e) { console.warn(e); } inked(); }; }
-/* a piece of the print as a picture, for the copy of a window that is minimised */
-const plate = (x, y, w, h) => { if (!inker || document.documentElement.hasAttribute('data-pic')) return 'none'; const cv = inker.canvasElement, s = cv.width / $('.paper').clientWidth, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), P = $('.paper'), W = P.clientWidth, H = P.clientHeight, sheet = g.createRadialGradient(0, 0, 0, 0, 0, 1), [near, far] = getComputedStyle(P).backgroundImage.match(/(?:rgb|okl\w+|color)a?\([^)]*\)/g);
-  g.setTransform(1.3 * W, 0, 0, H, W / 2 - x, -y); sheet.addColorStop(.3, near); sheet.addColorStop(1, far); g.fillStyle = sheet; g.fillRect(-9, -9, 18, 18); g.resetTransform();   // the sheet itself, as .paper has it: the ink is on clear film, and a JPEG would make the bare places black
-  inker.render(performance.now()); g.drawImage(cv, x * s, y * s, w * s, h * s, 0, 0, w, h); return `url(${c.toDataURL('image/jpeg', .9)})`; };   // jpeg: it is there for half a second, and is made five times as fast as webp
 
 /* ── Move and resize. Position and size are left/top/width/height, never transform (see .desk). ── */
 let zTop = 10;
-/* While a window is on the move no shell takes the desk's colours apart. The dispersion is half of what the graphics chip has to do for a frame, a frame that takes too long is shown one later, and the window trails
-   behind the mouse. (Only the dragged window without it is not enough: those around it are drawn again in every frame as well.) The bend itself stays, so nothing jumps. The colours go and come softly:
-   when a window was put down and they were there at once, it looked like a flash. They come up while the window settles, slower than they went. */
-const steady = (on, now) => { const from = steady.v ?? 1, to = on ? 0 : 1, ms = now ? 0 : on ? 140 : 500, t0 = performance.now(), es = $$('#fx .hue'); cancelAnimationFrame(steady.t);
-  const put = v => { steady.v = v; es.forEach(e => { e.setAttribute('in2', v ? 'k' : 'd0'); e.setAttribute('k3', (2 * v).toFixed(3)); e.setAttribute('k4', (-v).toFixed(3)); }); };   // at 0 the steps before it are not even worked out
-  const step = now => { const p = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1; put(from + (to - from) * p * p * (3 - 2 * p)); if (p < 1) steady.t = requestAnimationFrame(step); }; step(t0); };
 wins.forEach(w => {
   w.addEventListener('pointerdown', e => { if (w.id === 'w-pop' || w.id === 'w-sync' || w.id === 'w-dlg' || w.id === 'w-dock') return; if (w === bench) return raise(w); if (!w.classList.contains('active') && !e.target.closest('button,input,label,.fdr')) lampOn(true);   // its power comes on; if a key was pressed, the key is what you hear
     front(w); }, true);
-  const track = (e, cls, move, slop = 0, end = () => {}) => { const t = e.currentTarget; let on = false; const hold = () => { on = true; t.setPointerCapture(e.pointerId); w.classList.add(cls); steady(true); }; if (!slop) hold(); e.preventDefault();
+  const track = (e, cls, move, slop = 0, end = () => {}) => { const t = e.currentTarget; let on = false; const hold = () => { on = true; t.setPointerCapture(e.pointerId); w.classList.add(cls); }; if (!slop) hold(); e.preventDefault();
     const sx = e.clientX, sy = e.clientY, eat = ev => ev.stopPropagation(), mv = ev => { if (ev.pointerId !== e.pointerId) return; if (!on) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < slop) return; hold(); } move((ev.clientX - sx) / K, (ev.clientY - sy) / K); };   // slop: how far the pointer goes before it counts as a drag; the move is still measured from the press, so the spot that was grabbed stays under the pointer even in a quick flick
-    const up = ev => { if (ev.pointerId !== e.pointerId) return; w.classList.remove(cls); if (on) { end(); steady(false); } ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => removeEventListener(n, i ? up : mv));
+    const up = ev => { if (ev.pointerId !== e.pointerId) return; w.classList.remove(cls); if (on) end(); ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => removeEventListener(n, i ? up : mv));
       if (on && slop) { addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true)); } };   // what was dragged was not clicked: the pet is carried, not petted
     ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => addEventListener(n, i ? up : mv)); };   // the pointer is only held once it is a drag: held from the start, a plain click would go to the shell and never reach the pet
   const num = p => parseFloat(w.style.getPropertyValue(p));
   $('.case', w).addEventListener('pointerdown', e => {   // grab the clear plastic (walls, seams, bays) or a module marked data-drag
     if (flow.matches || w === big || w.id === 'w-dock' || w.id === 'w-sync' || e.target.closest('button,input,label,.grip,.scroll,.fdr')) return;
     if (e.target.closest('.plate') && !e.target.closest('[data-drag]')) return;
-    const ox = num('--x'), oy = num('--y'), under = $('.under', w);
+    const ox = num('--x'), oy = num('--y');
     const whole = (o, d) => o + Math.round(d * K) / K + 'px';   // by whole pixels: at a part of a pixel Safari draws every blurred layer of the shell anew, and the drag ran at 12 frames a second
-    track(e, 'lift', (dx, dy) => [w, under].forEach(p => { p.style.setProperty('--x', whole(ox, dx)); p.style.setProperty('--y', whole(oy, dy)); }), 3, () => ['--x', '--y'].forEach(p => under.style.removeProperty(p)));   // a click only brings the window to the front; it is picked up when it is really dragged
+    track(e, 'lift', (dx, dy) => { w.style.setProperty('--x', whole(ox, dx)); w.style.setProperty('--y', whole(oy, dy)); }, 3);   // a click only brings the window to the front; it is picked up when it is really dragged
   });
   const tag = $('.size', w), g0 = $('.grip', w);
   if (g0) { g0.dataset.c = 'se'; ['sw', 'ne', 'nw', 'n', 's', 'e', 'w'].forEach(c => g0.insertAdjacentHTML('afterend', `<i class="grip" data-c="${c}" aria-hidden="true"></i>`)); }
@@ -3035,33 +3007,16 @@ const outline = (x, y, w, h, r, k) => { const q = Math.min(r, w / 2, h / 2), c =
     + (k === 2 ? `L${n(X)} ${n(Y - c)}L${n(X - c)} ${n(Y)}` : `L${n(X)} ${n(Y - q)}Q${n(X)} ${n(Y)} ${n(X - q)} ${n(Y)}`)
     + (k === 3 ? `L${n(x + c)} ${n(Y)}L${n(x)} ${n(Y - c)}` : `L${n(x + q)} ${n(Y)}Q${n(x)} ${n(Y)} ${n(x)} ${n(Y - q)}`) + 'Z'; };
 const TAGS = ['01', '02', 'A1', 'B4', 'CM-02', 'N.07', 'R', 'L', '3.8V', 'T-12'];
-/* ── The shell's form, as two images ──────────────────────────────────────
-   Both come from one model of the edge: over the last --edge px before the outline the top face rolls over in a
-   quarter circle. That gives, for every pixel of the roll, how steep the surface is and which way it faces.
+/* ── The shell's form ──────────────────────────────────────
+   Over the last --edge px before the outline the top face rolls over in a quarter circle. That gives, for every pixel of the roll, how steep the surface is and which way it faces.
    spec  the highlight. Light comes from a strip above and to the upper left. The surface is bright where it faces
          halfway between the light and the eye, which happens at one steepness only: so the highlight is a band a
          fixed way in from the outline, and it fades by itself where the roll turns away from the light.
-   bend  refraction, as a displacement map (red x, green y; 128 is no move). A ray that enters a steeper part of the
-         roll is turned further toward the inside (Snell's law, n = 1.5), so the roll shows, squeezed, what lies
-         further in. How far a thing seems to move depends on how deep it lies under the surface. The desk is far
-         below, so it takes the whole bend (filter rz, under the parts). The parts are pressed against the plastic,
-         so they take a small share (PART, filter pz): the board's edge shifts, but never as far as the outline.
-         A third filter (lz, over the parts) then scatters all of it with fine noise: that is the frost.
-   One value per CSS px is enough: both images are smooth, so the browser can scale them.
-   Refraction is about the eye, not the light: it depends on the shell's form and on where you look from, so the
-   light knobs do not change it.
-   Prototype shortcut: the filters run as backdrop-filters, which only Chromium does with an SVG filter. Elsewhere
-   the shell keeps its highlight, and falls back to painted grain and no refraction. */
-const FX = navigator.userAgentData ? navigator.userAgentData.brands.some(b => b.brand === 'Chromium') : /Chrome\//.test(navigator.userAgent);
-desk.classList.toggle('fx', FX);
-const thin = () => { const on = !FX, low = on && flow.matches; if (desk.classList.contains('flat') !== on) { desk.classList.toggle('flat', on); wins.forEach(guts); }
-  $$('.win:not(.afx) .frost').forEach(f => { const w = f.closest('.win'), g = $('.guts', w); if ((f.parentNode === g) !== low) low ? g.append(f) : g.after(f); }); };   // the grain goes under the colour on a phone only: there it is too fine to miss. On a desk it is what makes the coloured plastic look frosted
-flow.addEventListener('change', () => thin());   // see .flat in the stylesheet
-if (FX) $$('#g-frost :is(feTurbulence,feDisplacementMap)').forEach(e => e.remove());   // Chrome has the grain from .guts b. Left in at strength 0, the noise was still made for the whole window in every frame
-const ROLL = (() => { const N = 256, sin = new Float32Array(N + 1), cos = new Float32Array(N + 1), ben = new Float32Array(N + 1); let max = 0;
-  for (let i = 0; i <= N; i++) { const sn = 1 - i / N, cs = Math.sqrt(1 - sn * sn); sin[i] = sn; cos[i] = cs;   // the surface's tilt, from upright at the outline to flat
-    ben[i] = (cs + .35) * Math.tan(Math.asin(sn) - Math.asin(sn / 1.5)); max = Math.max(max, ben[i]); }   // how far the ray lands from straight down, in roll widths: depth under the surface × tan(the angle it is turned by)
-  for (let i = 0; i <= N; i++) ben[i] /= max; return { N, sin, cos, ben, max }; })();
+   What is bent at the roll is drawn from the same form, see "The glass". */
+const CHROME = navigator.userAgentData ? navigator.userAgentData.brands.some(b => b.brand === 'Chromium') : /Chrome\//.test(navigator.userAgent);   // for the two things only it can do: a window as a picture (pour), and the page cut out square by square (the wave of a theme)
+const thin = () => { const low = flow.matches; $$('.win:not(.afx) .frost').forEach(f => { const w = f.closest('.win'), g = $('.guts', w); if ((f.parentNode === g) !== low) low ? g.append(f) : g.after(f); }); };   // the grain goes under the colour on a phone only: there it is too fine to miss. On a desk it is what makes the coloured plastic look frosted
+flow.addEventListener('change', () => thin());
+const ROLL = (() => { const N = 256, sin = new Float32Array(N + 1), cos = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { sin[i] = 1 - i / N; cos[i] = Math.sqrt(1 - sin[i] ** 2); } return { N, sin, cos }; })();   // the surface's tilt, from upright at the outline to flat
 const RAD = Math.PI / 180, light = { a: -26, t: 30 * RAD, sh: 34, gl: 1 };   // what the light knobs ask for (see setLight). a: where the light comes from, as a compass angle (0 up, minus to the left). t: how far the surface must lean to catch it (30° is halfway across the roll). sh: how tight the band is. gl: its strength
 const off = (a, lo, hi) => { const m = ((a - lo) % 360 + 360) % 360; return m <= hi - lo ? 0 : Math.min(360 - m, m - (hi - lo)); };   // degrees from a to the strip lo…hi
 const hl = document.createElement('canvas');   // the highlight at CSS pixels, before it is scaled up
@@ -3078,27 +3033,19 @@ const fine = (W, H) => { if (sheet && sheet.width >= W && sheet.height >= H) ret
 const small = m => { const e = document.createElement('canvas'); e.width = m.width; e.height = m.height; e.getContext('2d', { willReadFrequently: true }).putImageData(m, 0, 0); return e; };
 const nine = (g, s, w, h, c) => { const cut = (from, to) => from === to || from < 2 * c + 1 ? [[0, from, 0, to]] : [[0, c, 0, c], [c, 1, c, to - 2 * c], [from - c, c, to - c, c]]; g.imageSmoothingEnabled = false;
   for (const [sy, sh, y, dh] of cut(s.height, h)) for (const [sx, sw, x, dw] of cut(s.width, w)) if (dw > 0 && dh > 0) g.drawImage(s, sx, sy, sw, sh, x, y, dw, dh); };
-const cv = document.createElement('canvas'), mini2 = document.createElement('canvas'), c2 = cv.getContext('2d', { willReadFrequently: true }), lens = { rf: 0, sc: 0, sf: 1, sp: 0, gate: [] }, PART = .3;   // lens: what the sliders ask of every shell's filters (refraction, scatter distance, scatter frequency, split of the colours, from what contrast on), see setShell. sp is the dispersion. Thick clear plastic bends blue more than red, so a cross or the rim of the disc comes apart into colours where it is bent, and only there: the flat face bends nothing and stays clean. PART: the parts' share of the bend
-const tune = w => { const f = k => document.getElementById(k + '-' + w.id), lz = f('lz'), bend = 2 * (w._bend || 0) * lens.rf; if (!lz) return;
-  const far = Math.min(48, (w._roll || 0) * .72 * Math.sqrt(lens.rf)), room = w._room = Math.ceil(far * (1 + lens.sp)) + 4; const all = [f('rz'), ...(w._strips || [])], soft = Math.hypot(1.2, lens.haze || 0), over = w._over = Math.min(40, Math.ceil(3 * soft) + 3); w.style.setProperty('--room', room + 'px'); w.style.setProperty('--ro', over + 'px');
-  [[room, room], [room, room], [room, over], [room, over], [over, over]].forEach(([x, y], k) => { if (!all[k]) return; const im = $('feImage', all[k]); im.setAttribute('x', x); im.setAttribute('y', y); });   // far: how far out the outline looks, in px. room: see EDGE
-  all.forEach(q => { $$('.rf', q).forEach((e, k) => e.setAttribute('scale', (2 * far * (1 + (2 * k - 1) * lens.sp)).toFixed(2))); $$('.gate', q).forEach((e, k) => e.setAttribute('tableValues', lens.gate[k]));
-    if (!w.matches('.afx')) $('.hz', q).setAttribute('stdDeviation', soft.toFixed(2)); });   // two blurs after each other are one of this width. So these windows need no .lens
-  $('.rf', f('pz')).setAttribute('scale', (bend * PART).toFixed(2));
-  $('.sc', lz).setAttribute('scale', lens.sc.toFixed(2)); $('feTurbulence', lz).setAttribute('baseFrequency', lens.sf.toFixed(3)); };
-function shape(w, W, H, R, b, n, only) {   // R: corner radius, b: width of the roll, n: the corner's exponent (2 is an arc, 4 a squircle). only: the light changed, the form did not, so just the highlight is redrawn, over the band found last time
-  w._sh = [W, H, R, b, n]; const form = [W, H, R, b, n].map(v => v.toFixed(2)) + '', same = !only && w._form === form; if (same) only = true;   // same: a window that opens is looked at twice, and its maps take a while
+const c2 = document.createElement('canvas').getContext('2d'), lens = { rf: 0, sp: 0, sill: 0, haze: 0 };   // lens: what the sliders ask of the glass (how far it bends, how much further blue and less far red, from what contrast on, the haze), see setShell. Thick clear plastic bends blue more than red, so a cross or the rim of the disc comes apart into colours where it is bent, and only there
+function shape(w, W, H, R, b, n) {   // R: corner radius, b: width of the roll, n: the corner's exponent (2 is an arc, 4 a squircle)
+  w._sh = [W, H, R, b, n];
   const IW = Math.max(1, Math.round(W)), IH = Math.max(1, Math.round(H)); R = Math.min(R, IW / 2, IH / 2);
   /* The four corners never change with the size, and along a straight edge every px is like the one next to it. So the form is worked out for the smallest shell that has these corners (iw x ih), and drawn out to the real size by nine().
      While a window's size is dragged the small one stays what it was, and nothing is worked out at all; it used to be every px of the window, in every frame. */
   const rim = Math.ceil(Math.max(R, b)) + 1, iw = Math.min(IW, 2 * rim + 2), ih = Math.min(IH, 2 * rim + 2), form0 = [iw, ih, R, b, n] + '', lit = [form0, light.a, light.t, light.hs, light.gl] + '';
-  const { N, sin, cos, ben } = ROLL, sT = Math.sin(light.t), cT = Math.cos(light.t), sh = light.hs, flat = Math.pow(cT, sh);
+  const { N, sin, cos } = ROLL, sT = Math.sin(light.t), cT = Math.cos(light.t), sh = light.hs, flat = Math.pow(cT, sh);
   /* The light is a strip 64° wide. Opposite it, a faint one: light that went through the shell and comes back out of the far roll.
      flat is what the flat top face gets from the same light. Only what the roll gets beyond that is drawn, so a broad
      or high light fades into the face instead of stopping where the roll ends. */
   const LIGHTS = [[light.a - 32, light.a + 32, .66 * light.gl], [light.a + 144, light.a + 178, .2 * light.gl]];
-  if (w._form0 !== form0) { const bend = c2.createImageData(iw, ih), edge = c2.createImageData(iw, ih), B = bend.data, E = edge.data, at = [], tilt = [], way = [];   // the band: every pixel of the roll, how far it leans (an index into ROLL) and the way it faces, as a compass angle
-  for (let i = 0; i < B.length; i += 4) { B[i] = B[i + 1] = B[i + 2] = E[i] = E[i + 1] = E[i + 2] = 128; B[i + 3] = E[i + 3] = 255; }
+  if (w._form0 !== form0) { const at = [], tilt = [], way = [];   // the band: every pixel of the roll, how far it leans (an index into ROLL) and the way it faces, as a compass angle
   for (let y = 0; y < ih; y++) { const ey = Math.min(y + .5, ih - y - .5), qy = R - ey;
     for (let x = 0; x < iw; x++) { const ex = Math.min(x + .5, iw - x - .5), qx = R - ex; let d, ox, oy;   // d: distance in from the outline; (ox, oy): the way out
       if (qx > 0 && qy > 0) { const a = qx / R, c = qy / R, an = Math.pow(a, n), cn = Math.pow(c, n), sum = an + cn, F = Math.pow(sum, 1 / n); if (F >= 1) continue;   // in a corner: the outline is where F is 1
@@ -3106,42 +3053,28 @@ function shape(w, W, H, R, b, n, only) {   // R: corner radius, b: width of the 
       else if (ex < ey) { d = ex; ox = 1; oy = 0; } else { d = ey; ox = 0; oy = 1; }
       if (d >= b) continue;
       if (x < iw / 2) ox = -ox; if (y < ih / 2) oy = -oy;
-      const i = Math.round(d / b * N), p = (y * iw + x) * 4;
-      const f = Math.pow(1 - d / b, 2); E[p + 1] = 128 + ox * f * 127; E[p + 2] = 128 + oy * f * 127;   // the desk has its own bend, see EDGE below
-      B[p + 1] = 128 - ox * ben[i] * 127; B[p + 2] = 128 - oy * ben[i] * 127; at.push(p);   /* across in green, down in blue, nothing in red. On a wide-gamut screen (every recent Mac) the browser converts this picture to the
-         screen's colours before it is used, and that mixes a fifth of the green into the red: with "across" in the red, the crosses under the upper and lower edge leaned over sideways. Green and blue hardly mix. */ tilt.push(i); way.push(Math.atan2(ox, -oy) / RAD); } }
-  w._band = { at: Int32Array.from(at), tilt: Int16Array.from(tilt), way: Float32Array.from(way) }; w._form0 = form0; w._maps = [edge, bend].map(small); }
+      const i = Math.round(d / b * N), p = (y * iw + x) * 4; at.push(p); tilt.push(i); way.push(Math.atan2(ox, -oy) / RAD); } }
+  w._band = { at: Int32Array.from(at), tilt: Int16Array.from(tilt), way: Float32Array.from(way) }; w._form0 = form0; }
   if (w._lit !== lit) { w._lit = lit; const spec = c2.createImageData(iw, ih), S = spec.data, { at, tilt, way } = w._band;
   for (let q = 0; q < at.length; q++) { const p = at[q], i = tilt[q], az = way[q]; let v = 0;
       for (const [lo, hi, k] of LIGHTS) { const c = sin[i] * sT * Math.cos(off(az, lo, hi) * RAD) + cos[i] * cT; if (c > cT) v += k * (Math.pow(c, sh) - flat); }
       if (v > .004) { S[p] = S[p + 1] = S[p + 2] = 255; S[p + 3] = Math.min(255, v * 255); } }
   w._spec = small(spec); }
   /* The highlight is drawn at the screen's own resolution, so Frost can roughen it with a grain one device pixel fine:
-     a glossy surface's reflection only just loses its polish. (What is seen through the shell is scattered far more,
-     by lens.sc: it has come through thick plastic. That is a different effect and stays coarse.) */
+     a glossy surface's reflection only just loses its polish. */
   const k = Math.min(flow.matches ? 2 : 3, window.devicePixelRatio || 1), sc = $('.spec', w), cx2 = sc.getContext('2d'); sc.width = Math.round(IW * k); sc.height = Math.round(IH * k);
   hl.width = Math.round(iw * k); hl.height = Math.round(ih * k); hl.getContext('2d').drawImage(w._spec, 0, 0, hl.width, hl.height); const ck = Math.round(rim * k), w2 = sc.width, h2 = sc.height; nine(cx2, hl, w2, h2, ck);
   const amp = Math.min(.3, (light.fr || 0) * .45); if (amp > .01) { cx2.globalCompositeOperation = 'destination-out'; cx2.globalAlpha = amp; const grit = fine(w2, h2), wide = w2 > 2 * ck && h2 > 2 * ck; (wide ? [[0, 0, w2, ck], [0, h2 - ck, w2, ck], [0, ck, ck, h2 - 2 * ck], [w2 - ck, ck, ck, h2 - 2 * ck]] : [[0, 0, w2, h2]]).forEach(q => cx2.drawImage(grit, ...q, ...q)); cx2.globalAlpha = 1; cx2.globalCompositeOperation = 'source-over'; }   // the grain takes away up to amp of the light, at random
-  const ims = ['rz', 'pz'].map(k => $(`#${k}-${w.id} feImage`)); if (same) tune(w); if (only || !ims[0]) return;
-  const size = (im, x, y) => { im.setAttribute('width', n2(x)); im.setAttribute('height', n2(y)); }, fits = () => { ims.forEach(im => size(im, W, H)); if (w._ring) { const [c, s] = w._ring; w._strips.forEach((f, k) => k < 2 ? size($('feImage', f), W, c) : size($('feImage', f), s, H - 2 * c)); } }; if (w._done) fits();   // until the new map is there the old one is pulled to the new size: with none under it the edge that grows would jump
-  if (w._done && w.classList.contains('sizing') && performance.now() - w._made < 120) return; w._made = performance.now(); w._form = form;   // while a size is dragged a new map is only made now and then: between two of them the old one is off by a few px in several hundred. The last one comes when the grip is let go (see track)
-  /* EDGE. Only a narrow ring of desk is to be seen between the outline and the board. Bent like the parts, all of that ring showed the same few px of desk: a smear,
-     in which no pattern could be made out. So the desk is bent as the bevelled edge of a thick clear block does it: the outline looks out over the desk around the shell, and
-     the look comes back quickly toward the board. The ring then holds a strip of desk two or three times its own width, squeezed: the crosses, the rim of the disc and the
-     title run into it and bend, and what stands next to the shell can be compared with its bent picture. For that the layer that bends (.rz u) is larger than the shell by --room on every
-     side, as a backdrop filter only gets to see what lies under its own box, and is cut to the shell afterwards. No larger than the bend needs: every px of it is worked on in every frame. */
-  /* The map reaches the filters as an image, and an image is decoded a moment after it is set. So it is decoded first and
-     swapped in after, and an older map never takes the place of a newer one: the filters never run without a map. */
-  /* The desk's map is kept at half its size. The browser hands the map of every shell over to the graphics chip again with each frame, and at full size that alone made a dragged window come a frame late. A bend is a smooth thing: enlarged again, the map says the same */
-  const side = Math.ceil(Math.max(b, w._wall || 0)) + 12, high = Math.max(rim, side), far = (w._room || 0) + (w._over || 0), ring = w._strips && (W + 2 * far) * (high + far) + (H - 2 * high) * (side + far) < .32 * (W + 2 * far) * (H + 2 * far) ? [high, side] : null;   // [how high, how wide] the strips are (see .ring), or none: round a small shell they are no less than the whole of it
-  const half = (x, y, w, h) => { mini2.width = Math.ceil(w / 2); mini2.height = Math.ceil(h / 2); const g = mini2.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, x, y, w, h, 0, 0, mini2.width, mini2.height); return mini2.toDataURL(); }, draw = k => { cv.width = IW; cv.height = IH; nine(c2, w._maps[k], IW, IH, rim); };
-  draw(0); const urls = ring ? [[0, 0, IW, high], [0, IH - high, IW, high], [0, high, side, 4], [IW - side, high, side, 4]].map(q => half(...q)) : [half(0, 0, IW, IH)]; draw(1); urls.push(cv.toDataURL()); const turn = w._turn = (w._turn || 0) + 1, ready = u => { const pre = new Image(); pre.src = u; return pre.decode().catch(() => {}); };   // along a side every row of the map is the same, so four of them do
-  Promise.all(urls.map(ready)).then(() => { if (turn < (w._done || 0)) return; w._done = turn; w._ring = ring; ims[1].setAttribute('href', urls.pop()); (ring ? w._strips.map(f => $('feImage', f)) : [ims[0]]).forEach((im, k) => im.setAttribute('href', urls[k])); w.classList.toggle('ring', !!ring); if (ring) { w.style.setProperty('--rc', high + 'px'); w.style.setProperty('--rt', side + 'px'); }
-    w._whole = ring && (() => { draw(0); const u = half(0, 0, IW, IH); ims[0].setAttribute('href', u); return ready(u); });   // the one map of all of it: a picture of the window (photo) is still bent in one piece
-    if (w._turn === turn) fits();
-    w._bend = ROLL.max * b; w._roll = b; tune(w); });   // _bend: the furthest a ray is moved, in px
+  berth(w); window.GLASS?.soon();
 }
 const n2 = v => Math.round(v * 100) / 100;
+/* The parts lie right under the plastic, so the roll moves them too, only much less than the desk (PART): the board seems to reach further out than it does, the further the more Refract. Its patterns end long before the roll, so all there is to
+   see of it is where the board ends: the opening it is cut out by is set there. d + bend(d) = lip: at the depth d behind the outline one sees what lies at lip */
+const PART = .3, berth = w => { const s = w._berth, b = w._sh?.[3]; if (!s || !b) return; const rect = $('.guts i svg clipPath rect', w); if (!rect) return;
+  const bend = d => { const q = cl(0, 1 - d / b, 1); return b * lens.rf * PART * (Math.sqrt(1 - q * q) + .35) * Math.tan(Math.asin(q) - Math.asin(q / 1.5)); }, seen = lip => { let d = lip; while (d > .5 && d - .25 + bend(d - .25) >= lip) d -= .25; return d; };
+  const x = seen(s.mx), b2 = Math.max(s.H - s.Hf, seen(s.mx + s.H - s.Hf)), key = [x, b2, s.W, s.H, s.R] + ''; s.x = x; s.b = b2; if (rect.getAttribute('data-at') === key) return; rect.setAttribute('data-at', key);
+  for (const [k, v] of [['x', x], ['y', x], ['width', Math.max(0, s.W - 2 * x)], ['height', Math.max(0, s.H - x - b2)], ['rx', Math.max(2, (s.R - x) * s.t / (1 - Math.SQRT1_2))]]) { rect.setAttribute(k, n2(v)); $$('.bs', w).forEach((e, i) => e.setAttribute(k, n2(k === 'y' ? v + .9 + i * .9 : v))); }   // .bs: its shadow on the desk, drawn and not a filter: Safari works filters out at half the screen's fineness, and the whole board went soft
+  const g = $('.guts', w).style; g.setProperty('--lq', n2(x) + 'px'); g.setProperty('--lb', n2(b2) + 'px'); };
 function guts(w) {
   if (!w.offsetWidth) return;   // a window that is closed
   const svg = $('.guts i svg', w), B = $('.case', w).getBoundingClientRect(), k = B.width / w.offsetWidth || 1, k1 = B.height / $('.case', w).offsetHeight || k, ky = Math.abs(k1 / k - 1) > .02 ? k1 : k, W = B.width / k, H = B.height / ky, seed = hsh(w.id);   // B: the case, not .win, because the layers are what is scaled when a shell is lifted or a menu comes up, and .win is not. k: whatever scale is on it; the drawing is in the shell's own pixels. ky: the same downwards, where it differs because the window is growing or shrinking (morph); a hair's difference is only rounding
@@ -3167,6 +3100,7 @@ function guts(w) {
   const all = { x: 0, y: 0, w: W, h: Hf }; w.id === 'w-dock' ? under.push(all) : carve(all);   // the dock has one plate: cut up, its seams ran between the keys without rhyme
   clear.forEach((r, i) => tile(r, seed + i * 7919));
   const g = 1.5, red = Math.floor(rnd32(seed + 5)() * leaves.length), bosses = [];   // bosses: see .mould .wr   // g: half the groove between plates; red: the one accent mark each shell gets
+  const inner = (x, y) => { const q = (wall - 1) * .46 + 1; return x > q && x < W - q && y > q && y < Hf - q; };   // what is printed beyond the board's edge never shows, not even where the roll makes the board look wider
   const bed = r => `<rect class="gv" x="${n(r.x - .3)}" y="${n(r.y - .3)}" width="${n(r.w + .6)}" height="${n(r.h + .6)}"/>`;   // the grooves between plates are a darker bed, not gaps: the inside reads as one body with seams
   let s = under.map(r => bed(r) + `<path class="pb" d="${outline(r.x + g, r.y + g, r.w - 2 * g, r.h - 2 * g, 6, -1)}"/>`).join('');
   leaves.forEach((f, i) => { const rn = f.rn, x = f.x + g, y = f.y + g, ww = f.w - 2 * g, hh = f.h - 2 * g, S = Math.min(ww, hh), L = Math.max(ww, hh), cx = x + ww / 2, cy = y + hh / 2;
@@ -3183,20 +3117,20 @@ function guts(w) {
       s += `<rect class="ft" x="${n(sx)}" y="${n(sy)}" width="${n(sw)}" height="${n(sh)}" rx="${n(th / 2)}"/><rect class="glyph" x="${n(sx + 1.8)}" y="${n(sy + 1.8)}" width="${n(sw - 3.6)}" height="${n(sh - 3.6)}" rx="${n(th / 2 - 1.8)}"/>`; }
     if (calm) return;
     if (kind === 'plain' && sq && S >= 34 && ((seed + i * 2654435761) >>> 0) % 3 === 0) bosses.push({ cx, cy, S });   // a boss stands in some plain square bays (its own hash, so the board's own draws are left as they were)
-    if (S >= 22 && rn() < .4) { const mx = x + (rn() < .5 ? 7 : ww - 7), my = y + (rn() < .5 ? 7 : hh - 7); s += `<circle class="mk" cx="${n(mx)}" cy="${n(my)}" r="2.1"/><path class="mk" d="M${n(mx - 1.1)} ${n(my)}h2.2"/>`; }   // a screw, as a mark
-    if (kind !== 'ring' && kind !== 'lens' && ww >= 46 && S >= 24 && rn() < .3) s += `<text x="${n(x + 6)}" y="${n(y + hh - 6)}">${TAGS[Math.floor(rn() * TAGS.length)]}</text>`;
+    if (S >= 22 && rn() < .4) { const mx = x + (rn() < .5 ? 7 : ww - 7), my = y + (rn() < .5 ? 7 : hh - 7); if (inner(mx, my)) s += `<circle class="mk" cx="${n(mx)}" cy="${n(my)}" r="2.1"/><path class="mk" d="M${n(mx - 1.1)} ${n(my)}h2.2"/>`; }   // a screw, as a mark
+    if (kind !== 'ring' && kind !== 'lens' && ww >= 46 && S >= 24 && rn() < .3 && (inner(x + 6, y + hh - 6) || (rn(), 0))) s += `<text x="${n(x + 6)}" y="${n(y + hh - 6)}">${TAGS[Math.floor(rn() * TAGS.length)]}</text>`;
     if (i === red) s += `<rect class="red" x="${n(x + ww - 11)}" y="${n(y + 6)}" width="5" height="5" rx="1.2"/>`; });
   /* The board is a plate that stops short of the wall, so it ends at a real edge, like every part on it. Nothing fades:
-     what softens that edge is only the frosted plastic over it, the same as everywhere else (#g-frost). */
+     what softens that edge is only the frosted plastic over it, the same as everywhere else. */
   const R = Math.min(parseFloat(getComputedStyle(svg.closest('.guts')).borderTopLeftRadius) || 0, W / 2, Hf / 2), mx = (wall - 1) * .46;
   // t: how far a corner of radius 1 is cut back along each axis where it crosses the diagonal. .293 for an arc, less for a superellipse (see --sqk).
   const t = 1 - Math.pow(2, -1 / Math.pow(2, parseFloat(getComputedStyle(w).getPropertyValue('--sqk')) || 1));
-  svg.innerHTML = `<defs><clipPath id="mk-${w.id}"><rect x="${n(mx)}" y="${n(mx)}" width="${n(Math.max(0, W - 2 * mx))}" height="${n(Math.max(0, Hf - 2 * mx))}" rx="${n(Math.max(2, (R - mx) * t / (1 - Math.SQRT1_2)))}"/></clipPath></defs><g clip-path="url(#mk-${w.id})">${s}</g>`;
+  svg.innerHTML = `<defs><clipPath id="mk-${w.id}"><rect/></clipPath></defs><rect class="bs"/><rect class="bs"/><g clip-path="url(#mk-${w.id})">${s}</g>`; w._berth = { mx, W, H, Hf, R, t }; berth(w);
   /* Posts: the shell is fastened at its corners. Each post stands in the pocket between the outline's corner and the
      corner of whatever module sits there, so it shows whatever the layout is. Two short ribs tie it to the walls.
      Pills are too small to be screwed together and get none. */
   const rw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rw')) || 3;
-  /* The moulding lies along the walls and in a few bays, and nowhere else. Its outline and its shade are a filter (#m-one), and a filter works on every px of its box: with one round all of it that was the whole window, half of what a frame costs
+  /* The moulding lies along the walls and in a few bays, and nowhere else. Its shade is a filter, and a filter works on every px of its box: with one round all of it that was the whole window, half of what a frame costs
      while a size is dragged. So each corner, each wall and each boss is a piece of its own, with a box just large enough (the unseen rect gives it its size). The pieces do not touch, so nothing of the drawing changes. */
   const bits = []; let bit; const piece = (x, y, w, h) => { bits.push(bit = { box: `<rect x="${n(x - 5)}" y="${n(y - 5)}" width="${n(Math.max(0, w) + 10)}" height="${n(Math.max(0, h) + 10)}" style="fill:none"/>`, rib: [], solid: [], hole: [], top: [] }); return bit; };
   const seg = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1); if (L < .5) return; const ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = rw / 2, k = Math.min(h, .9), vx = -uy * h, vy = ux * h, kx = ux * k, ky = uy * k, qx = -uy * k, qy = ux * k;
@@ -3249,15 +3183,8 @@ function ringKeys(w, o, wall, postR) { const deep = Math.min(wall - 2, 20), da =
   $$('.kh b', w).forEach((b, k) => { const p = a0 + k * da, q = p + da, I = o - deep, piece = (i, s, e) => `M${P(O, p)}A${O} ${O} 0 0 1 ${P(O, q)}L${P(i + e, q)}Q${P(i, q)} ${P(i, q - e / i)}A${i} ${i} 0 0 0 ${P(i, p + s / i)}Q${P(i, p)} ${P(i + s, p)}Z`, d = piece(I, k ? 3 : 5, k > 1 ? 5 : 3);
     $('svg', b)?.remove(); b.insertAdjacentHTML('beforeend', `<svg aria-hidden="true"><defs><clipPath id="ko-${k}"><path d="${d}"/></clipPath></defs><g clip-path="url(#ko-${k})"><path class="kf" d="${d}"/><path class="kl" d="M${P(I, q)}A${I} ${I} 0 0 0 ${P(I, p)}"/><path class="kc" d="${d}"/><path class="kg" d="${d}"/><path class="ke" d="M${P(O, p)}A${O} ${O} 0 0 1 ${P(O, q)}"/></g><path class="kt" d="${piece(o - Math.min(24, Math.max(20, deep)), 2, 2)}"/></svg>`); }); }
 const shells = Object.assign(els => () => new Set(els.map(e => e.closest('.win'))).forEach(guts), { first: true });   // at once: the layout is done and nothing is on the screen yet. A frame later, as it was, the board trailed behind the shell, and the whole page was laid out a second time
-wins.forEach(w => { $('.lens', w).insertAdjacentHTML('beforebegin', '<div class="under"><div><svg aria-hidden="true"><rect x="-3000" width="6000" height="6000" fill="url(#plus2)"/></svg></div></div>'); $('.lens', w).insertAdjacentHTML('afterend', '<div class="guts"><b class="rz"><u></u><em><u></u></em><em><u></u></em><em><u></u></em><em><u></u></em></b><i><svg aria-hidden="true"></svg></i><b></b><svg class="mould" aria-hidden="true"></svg><s></s></div><div class="frost"></div>'); $('.case', w).insertAdjacentHTML('afterbegin', '<canvas class="spec" aria-hidden="true"></canvas>');
+wins.forEach(w => { $('.lens', w).insertAdjacentHTML('afterend', '<div class="guts"><i><svg aria-hidden="true"></svg></i><svg class="mould" aria-hidden="true"></svg><s></s></div><div class="frost"></div>'); $('.case', w).insertAdjacentHTML('afterbegin', '<canvas class="spec" aria-hidden="true"></canvas>');
   if ('keys' in w.dataset) w.insertAdjacentHTML('beforeend', '<div class="kh"><b role="button" aria-label="Close"><i></i></b><b role="button" aria-label="Minimise"><i></i></b><b role="button" aria-label="Full screen"' + ('fixed' in w.dataset ? ' aria-disabled="true"' : '') + '><i></i></b></div>');   // what the pointer meets for the window keys: over everything (see .kh)
-  if (FX) { const box = 'x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"', bend = '<feImage x="0" y="0" preserveAspectRatio="none" result="m"/><feDisplacementMap class="rf" in="SourceGraphic" in2="m" scale="0" xChannelSelector="G" yChannelSelector="B"/>', [pic, map] = bend.split(/(?<=result="m"\/>)/),
-      soft = '<feGaussianBlur in="SourceGraphic" stdDeviation="1.2" class="hz" result="t"/><feFlood style="flood-color:var(--desk)"/><feComposite in="t" operator="over" result="s"/>',   // softened first: squeezed as they are, the dots of the print turn into a noise in which no shape is left to come apart. Under the desk lies its own plain colour: past the edge of the screen there is nothing to see, and blue, which looks out furthest, came back empty first and left a yellow line
-      flat = '<feComponentTransfer in="m"><feFuncG type="table" tableValues="1 0 1"/><feFuncB type="table" tableValues="1 0 1"/></feComponentTransfer><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12 12 0 -.25" result="w"/><feComposite in="e" in2="w" operator="in" result="e"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="e"/></feMerge>',   // for the dock and the toast, which are clear all through: only what is bent (w: wherever the map says "move") is softened, and their flat face still shows the print dot by dot. In a window the board lies there, so it goes without
-      prism = soft + pic + [0, 1].map(k => map.replace('SourceGraphic', 's').replace('/>', ` result="d${k}"/>`)).join('') + '<feColorMatrix values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 0 1" result="z"/><feComposite in="d0" in2="z" operator="arithmetic" k2=".5" k3=".5"/><feComponentTransfer result="k"><feFuncR class="gate" type="table"/><feFuncG class="gate" type="table"/><feFuncB class="gate" type="table"/></feComponentTransfer><feComposite class="hue" in="d0" in2="k" operator="arithmetic" k2="1" k3="2" k4="-1" result="e"/>' + (w.classList.contains('afx') ? flat : '');   // the desk is bent twice, for red (d0) and for blue (d1); green is halfway between. The rest works on the difference of the two, in as few steps as possible: each is a pass over the whole window in every frame, and with fourteen of them dragging fell to half speed
-    $('#fx defs').insertAdjacentHTML('beforeend', `<filter id="rz-${w.id}" ${box}>${prism}</filter><filter id="pz-${w.id}" ${box}>${bend.replace('result="m"/>', 'result="a"/><feFlood flood-color="#808080"/><feComposite in="a" result="m"/>')}</filter><filter id="lz-${w.id}" ${box}><feTurbulence type="fractalNoise" baseFrequency="1" numOctaves="1" seed="5" result="n"/><feDisplacementMap class="sc" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>`);
-    if (!w.matches('.afx') && !w.querySelector('.egg')) { $('#fx defs').insertAdjacentHTML('beforeend', [1, 2, 3, 4].map(k => `<filter id="rz${k}-${w.id}" ${box}>${prism}</filter>`).join('')); w._strips = [1, 2, 3, 4].map(k => { w.style.setProperty('--rz' + k, `url(#rz${k}-${w.id})`); return document.getElementById(`rz${k}-${w.id}`); }); }
-    ['rz', 'pz', 'lz'].forEach(k => w.style.setProperty('--' + k, `url(#${k}-${w.id})`)); }   // the shell's own filters: rz bends the desk at the roll, pz the parts (feImage is the map from shape), lz scatters. Under the map of pz lies its middle grey, which means "do not move": Chrome runs that filter a few px past the shell, and with no map there the light inside came out under the foot as a pale sliver
  sized(w, shells); $$('.open,.plate', w).forEach(e => sized(e, shells)); });
 thin();
 
@@ -3689,14 +3616,11 @@ const seeThrough = () => { const free = !flow.matches && !document.documentEleme
     const up = w === toast ? innerHeight - 146 * K - w.getBoundingClientRect().bottom : 0;   // .open: the words or the keys. A window that only comes under the wall does no harm
     w.classList.toggle('thru', free && !APPS.some(o => { if (!seen(o)) return false; const q = o.getBoundingClientRect(); return q.width && q.left < b.right && q.right > b.left && q.top < b.bottom + up && q.bottom > b.top + up; })); }); };
 setInterval(() => { if (document.hidden) return; seeThrough(); deepen(); }, 250);
-/* A window that lies almost wholly under another one's parts stops bending the desk (.deep). Nobody sees it, yet with every frame that anything moves in the window above, the browser bent it all again: with
-   Parts open, more than half of the graphics chip's work went into the mail, the player and the pet beneath it. The moment a hand goes to something that could uncover them (a header, a key of a window, a corner,
-   the dock) they are as they were, before anything moves; a while after, it is looked at again. */
+/* A window that lies under another one's parts with all of itself is not drawn at all (.gone); its shadow, which reaches further, still is. The moment a hand goes to something that could uncover it (a header, a key of a window, a corner,
+   the dock) it is as it was, before anything moves; a while after, it is looked at again. */
 let airTill = 0; const deepen = () => { if (performance.now() < airTill || flow.matches || $('.win.lift')) return; const all = APPS.filter(seen).map(w => [w, w.getBoundingClientRect(), zed(w), $('.body', w)?.getBoundingClientRect()]);
-  const deep = all.filter(([w, a, z]) => all.some(([, , y, b]) => b && y > z && Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) > .75 * a.width * a.height)).map(q => q[0]); APPS.forEach(w => w.classList.toggle('deep', deep.includes(w)));
-  /* And one that lies under those parts with all of itself is not drawn at all (.gone); its shadow, which reaches further, still is */
   const gone = all.filter(([w, a, z]) => all.some(([, , y, b]) => b && y > z && a.left > b.left + 8 && a.right < b.right - 8 && a.top > b.top + 8 && a.bottom < b.bottom - 8)).map(q => q[0]); APPS.forEach(w => w.classList.toggle('gone', gone.includes(w))); };
-for (const k of ['pointerdown', 'keydown', 'click']) addEventListener(k, e => { if (e.target.closest?.('.win .body')) return; airTill = performance.now() + 900; APPS.forEach(w => w.classList.remove('deep', 'gone')); }, true);
+for (const k of ['pointerdown', 'keydown', 'click']) addEventListener(k, e => { if (e.target.closest?.('.win .body')) return; airTill = performance.now() + 900; APPS.forEach(w => w.classList.remove('gone')); }, true);
 const holdToast = ms => { clearTimeout(toastT); toastT = setTimeout(hideToast, ms); };
 /* It lies over every window, in the middle of the screen, and beside the settings where they would reach under it: Undo must never be covered, and the
    knobs should not be either. */
@@ -4157,41 +4081,26 @@ $('#skin').addEventListener('click', e => {
 });
 let soften = () => {};
 const setShell = () => { setDye(); const v = 1 - clear(kv('clarity')).white, v2 = 1 - clear(kv('clarity2')).white, f = kv('frost') / 100, a = f * f, g = .8 + .9 * f, px = 1 / (window.devicePixelRatio || 1);
-  setTones(); reprint(); skin.setProperty('--clr', v); skin.setProperty('--clr2', v2); for (const [k, x] of [['--sol', clear(kv('clarity')).solid], ['--sol2', clear(kv('clarity2')).solid], ['--tp', clear(kv('clarity')).top]]) skin.setProperty(k, x.toFixed(3)); skin.setProperty('--frs', a.toFixed(4)); skin.setProperty('--frg', f);
+  setTones(); reprint(); skin.setProperty('--clr', v); skin.setProperty('--clr2', v2); for (const [k, x] of [['--sol', clear(kv('clarity')).solid], ['--sol2', clear(kv('clarity2')).solid], ['--tp', clear(kv('clarity')).top]]) skin.setProperty(k, x.toFixed(3)); skin.setProperty('--frs', a.toFixed(4)); skin.setProperty('--frg', f); skin.setProperty('--pf', a > .13 ? `blur(${(a * 3).toFixed(2)}px)` : 'none');   // --pf: how far the parts are softened. Below that it cannot be seen, and a filter costs
   /* Frost. f is the knob, a (its square) how far the surface blurs and scatters what is under it, g the size of one grain in px
      (.8 … 1.7: a heavier frost is a coarser one). Clarity plays no part here.
      A screen cannot draw a grain smaller than one of its own pixels: many grains inside one pixel average out. So below
      that size the grain stops shrinking and gets fainter instead (--gc), which is what a finer finish looks like. */
   skin.setProperty('--gs', Math.max(g, px).toFixed(3)); skin.setProperty('--gc', Math.min(1, g / px).toFixed(3));
-  /* Scatter: the frosted surface throws what is under it a little way in a random direction. A heavier frost throws it further and in
-     bigger pieces. Refraction shows more the clearer the plastic is: in milky plastic it drowns.
-     The Refract knob scales it. 40 is the map as it is drawn: one bend, with everything a little way under the roll. That is the desk's
-     bend; the parts get PART of it, which keeps the board's edge short of the outline at any setting.
-     What is real depends on what the edge is made of. A product's shell is two hollow halves: over the cavity the eye goes through a
-     thin top wall and a little air to the board, which then seems to move 2 to 3 px at this thickness. That is 50 to 70 on the knob
-     (n 1.5), and why the default is 50. Over the side wall the ray is caught inside the wall by total reflection, so a real shell
-     shows no bent picture there; the prototype still bends the desk in that band, under the milky edge. The top of the knob, 130,
-     is what a solid block of the same plastic would do, not a shell.
-     Filters cannot read CSS variables, so the numbers are set here. */
+  /* Refraction shows more the clearer the plastic is: in milky plastic it drowns. The Refract knob scales it. */
   const seen = document.documentElement.dataset.body === 'top' ? (v + v2) / 2 : v;   // one bend runs round the whole outline; in Top half of it is the second plastic's
-  lens.rf = (.3 + .7 * seen) * kv('refract') / 40; lens.sc = a * (8 + 14 * g); lens.sf = Math.min(1.4, .7 / g); lens.haze = a * 12;   /* --haze */
+  lens.rf = (.3 + .7 * seen) * kv('refract') / 40; lens.haze = a * 12;   /* --haze */
   /* Dispersion. sp: how much further blue is bent, and how much less red. With that alone every small difference in the desk got a coloured rim, the faint
      crosses and the print dots as much as the title: a haze of colour all along the edge. The eye only sees dispersion where light meets dark, so
      below the threshold (sill) the pattern is bent without colour, and the few strong edges keep theirs. Squared, as most of a desk is faint: that is
-     where the slider has to be fine.
-     gate: d is what red gets to see minus what blue gets to see, from -1 to 1, q what is left of it after the threshold. The three tables say what has
-     to be added to the first picture (see prism): all of q in red, nothing but the average in green, and all of q the other way round in blue. */
-  const sill = Math.pow(kv('fringeFrom') / 100, 2) * .8, table = to => Array.from({ length: 41 }, (_, i) => { const d = i / 20 - 1, x = sill ? cl(0, (Math.abs(d) - sill) / .2, 1) : 1; return +(.5 + to(d * x * x * (3 - 2 * x), d) / 4).toFixed(4); }).join(' ');
-  lens.sp = kv('fringe') / 100 * .6; lens.gate = [table((q, d) => q - d), table((q, d) => -d), table((q, d) => -q - d)];
-  wins.forEach(w => w._away || tune(w));
-  // The parts' own filter: softness from the frost. It scatters them itself only where the shell's filter cannot run.
-  soften = () => { const put = (e, k, v) => e && e.getAttribute(k) !== v && e.setAttribute(k, v); put($('#g-frost feTurbulence'), 'baseFrequency', Math.min(2.2, 1.1 / g).toFixed(2));
-    put($('#g-frost feDisplacementMap'), 'scale', (a * 3 * g).toFixed(2)); put($('#g-frost feGaussianBlur'), 'stdDeviation', (a * 1.2).toFixed(2)); grind(Math.max(g, px)); }; if (!iced) soften(); };   // all windows share this filter: to touch it, even with the value it has, draws every board anew. So only when it changes, and once the slider rests
+     where the slider has to be fine. */
+  lens.sill = Math.pow(kv('fringeFrom') / 100, 2) * .8; lens.sp = kv('fringe') / 100 * .6; wins.forEach(berth); window.GLASS?.tint();
+  soften = () => grind(Math.max(g, px)); if (!iced) soften(); };   // the grain is one picture for all shells, and is made anew once the slider rests
 /* The grain is written as noise in the stylesheet (--grain, --frost), and noise is worked out again each time something under it is painted: whole windows of it for every step of a drag at a corner. So it is made into pictures once, each in the size it is
    shown at. The two on the shells follow Frost and stand in a stylesheet of their own, so that the picture of a window on its way into the dock (photo) has them too; the one of the modules is one of the many layers of .plate and is handed over by name.
    Where that fails the noise stays. */
 const GRAINS = [['--grain', 178, '.guts::before'], ['--frost', 200, '.frost'], ['--grain', 160]], sand = { size: [], css: [], raw: {}, el: null, url: '', turn: 0 };
-const grind = gs => { const root = document.documentElement, dpr = FX ? Math.max(1, window.devicePixelRatio || 1) : 1; GRAINS.forEach(([k, unit, on], i) => { const size = Math.round(unit * (on ? gs : 1) * dpr); if (sand.size[i] === size) return; sand.size[i] = size; sand.raw[k] = sand.raw[k] || getComputedStyle(root).getPropertyValue(k).trim().slice(5, -2);
+const grind = gs => { const root = document.documentElement, dpr = CHROME ? Math.max(1, window.devicePixelRatio || 1) : 1; GRAINS.forEach(([k, unit, on], i) => { const size = Math.round(unit * (on ? gs : 1) * dpr); if (sand.size[i] === size) return; sand.size[i] = size; sand.raw[k] = sand.raw[k] || getComputedStyle(root).getPropertyValue(k).trim().slice(5, -2);
   const im = new Image; im.src = sand.raw[k].replace(/width='\d+' height='\d+' viewBox/, `width='${size}' height='${size}' viewBox`); im.decode().then(() => { if (sand.size[i] !== size) return; const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(im, 0, 0, size, size);
     if (on) { sand.css[i] = `${on}{background-image:url(${c.toDataURL()})}`; if (!sand.el) { sand.el = document.createElement('style'); document.body.append(sand.el);   /* in the head it would lose to the page's own style, which stands in the body */ } sand.el.textContent = sand.css.join(''); sand.turn++; return; }
     return new Promise(ok => c.toBlob(ok)).then(b => { const url = URL.createObjectURL(b), t = new Image; t.src = url; return t.decode().then(() => { if (sand.url) URL.revokeObjectURL(sand.url); sand.url = url; root.style.setProperty(k, `image-set(url("${url}") ${dpr}x)`); }); }); }).catch(() => {}); }); };
@@ -4216,7 +4125,7 @@ const setLight = () => { const a = kv('angle'), hv = kv('height'), gl = kv('stre
   put('--la', a); put('--gl', (gl * rough * face).toFixed(3)); put('--sx', (-lx).toFixed(3)); put('--sy', (-ly).toFixed(3));
   put('--wt', (-ly / 3 * gl * rough * side).toFixed(3)); put('--wl', (Math.max(0, -lx) / 3 * gl * rough * side).toFixed(3)); put('--wr', (Math.max(0, lx) / 3 * gl * rough * side).toFixed(3));
   put('--sl', (38 * far).toFixed(1) + 'px'); put('--sk', far.toFixed(3)); put('--sq', (big * (.6 + .4 * far)).toFixed(3)); put('--sa', Math.pow(gl, .7).toFixed(3));
-  if (!lit) lit = requestAnimationFrame(() => { lit = 0; wins.forEach(w => w._sh && !w._away && shape(w, ...w._sh, true)); if (!iced) dockArt(); }); };   // one redraw per frame, of the highlight only
+  if (!lit) lit = requestAnimationFrame(() => { lit = 0; wins.forEach(w => w._sh && !w._away && shape(w, ...w._sh)); if (!iced) dockArt(); }); };   // one redraw per frame, of the highlight only
 const setEdge = v => { const t = `min(${v}px,8vw)`; if (skin.getPropertyValue('--thick') === t) return; skin.setProperty('--thick', t); fitToast(); };
 const setBoard = () => { const st = skin; skin.setProperty('--tx', kv('texture') / 100); st.setProperty('--bd', kv('detail') / 100); st.setProperty('--bc', kv('contrast') / 100); st.setProperty('--rbo', kv('ribOpacity') / 100); st.setProperty('--rw', kv('ribWidth') / 10 + 'px'); st.setProperty('--rr', kv('ribReach') / 100); };   // see --bc and --bd in the stylesheet
 /* A slider of the Theme Editor. The values of a theme stand at the top of the page, and the browser works out and paints everything anew that stands below a value which has changed: at each step every key, light and letter of every window,
@@ -4225,16 +4134,15 @@ const setBoard = () => { const st = skin; skin.setProperty('--tx', kv('texture')
    – the editor's own window has them at every step, the others take turns: in each picture as many as the machine can take (many), the rest show the step before. One that is out of sight waits
    As soon as the slider rests or is let go, everything goes to the top, where it belongs (thaw). */
 const FREE = ['edge', 'texture', 'detail'].map(k => knob(k)), SHINE = ['angle', 'height', 'spread', 'strength', 'frost'].map(k => knob(k)), RIBS = ['edge', 'ribWidth', 'ribReach'].map(k => knob(k)), DESKWIN = $('#w-skin');
-const HUES = ['fringe', 'fringeFrom'].map(k => knob(k));   // Dispersion itself: only with these two it is not left out while the slider moves (see steady)
 let lag = [], next = 0, many = 2, most = 99, rested = 0, restAt = 0, stepAt = 0, by = null;
 const TWO = ['--tl', '--tc', '--th', '--tk', '--clr', '--sol'];   // the dock of a shell of two plastics is made of the second: these are not its own there (see #w-dock)
 const SHELL = ['cast', 'lens', 'guts', 'frost', 'dye', 'kh'];
 const don = w => { const worn = w._worn || (w._worn = new Map), two = w.id === 'w-dock' && document.documentElement.dataset.body !== 'one'; if (!w._own) { w._own = FREE.includes(by) ? [w] : [...w.children].filter(e => SHELL.some(c => e.classList.contains(c))); w._own.forEach(e => e.classList.add('own')); }
   for (const [k, v] of iced) if (worn.get(k) !== v && !(two && TWO.includes(k))) { worn.set(k, v); w._own.forEach(e => e.style.setProperty(k, v)); } };
 const bare = w => { if (w._own) w._own.forEach(e => { e.classList.remove('own'); for (const k of w._worn.keys()) e.style.removeProperty(k); }); w._own = w._worn = null; };
-const fresh = w => { w._stale = false; tune(w); if (RIBS.includes(by)) guts(w); if (w._sh && SHINE.includes(by)) shape(w, ...w._sh, true); };   // what the script draws in a shell, beside what the stylesheet does
-const thaw = () => { if (!iced) return; const all = iced; iced = null; wins.forEach(bare); for (const [k, v] of all) skin.setProperty(k, v); wins.forEach(w => { w._away = false; if (w._stale) fresh(w); }); soften(); dockArt(); reprint(); if (FX) steady(false); };
-const freeze = () => { iced = new Map; lag = []; next = 0; many = 2; most = 99; stepAt = 0; wins.forEach(w => { const b = w.getBoundingClientRect(); w._stale = false; w._away = true; if (w !== DESKWIN && w.offsetWidth && b.bottom > -40 && b.top < innerHeight + 40) lag.push(w); }); if (FX && !HUES.includes(by)) steady(true); requestAnimationFrame(turn); };
+const fresh = w => { w._stale = false; if (RIBS.includes(by)) guts(w); if (w._sh && SHINE.includes(by)) shape(w, ...w._sh); };   // what the script draws in a shell, beside what the stylesheet does
+const thaw = () => { if (!iced) return; const all = iced; iced = null; wins.forEach(bare); for (const [k, v] of all) skin.setProperty(k, v); wins.forEach(w => { w._away = false; if (w._stale) fresh(w); }); soften(); dockArt(); reprint(); window.GLASS?.tint(); };
+const freeze = () => { iced = new Map; lag = []; next = 0; many = 2; most = 99; stepAt = 0; wins.forEach(w => { const b = w.getBoundingClientRect(); w._stale = false; w._away = true; if (w !== DESKWIN && w.offsetWidth && b.bottom > -40 && b.top < innerHeight + 40) lag.push(w); }); requestAnimationFrame(turn); };
 const turn = now => { if (!iced) return; if (++rested > 4 && performance.now() - restAt > 180) return thaw();   // at rest: no new value for a few pictures. By the clock alone it let go between two slow ones
   if (stepAt) { const d = now - stepAt; if (d > 30 && many > 1) most = many = many - 1; else if (d < 19 && many < Math.min(most, lag.length)) many++; } stepAt = now;
   const go = []; if (DESKWIN._stale) go.push(DESKWIN); for (let k = 0; k < lag.length && go.length <= many; k++) { const w = lag[next++ % lag.length]; if (w._stale) go.push(w); }
@@ -4399,8 +4307,8 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
     when[i] = e < SWELL ? draw0 * (Math.max(0, e) / SWELL) ** .6 : draw0 + V.run * (1 - (1 - Math.min(1, (e - SWELL) / (1 - SWELL))) ** .44);
     pull[i] = !first && d < REACH && r < .55 ? V.draw * (1 - d / REACH) ** .55 : -1e4;
     stay[i] = V.rise + V.hold + q * V.spread * (1 + .6 * torn); end = Math.max(end, when[i] + stay[i] + V.fade); }
-  const soft = desk.classList.contains('flat'); let covered = null;
-  const t = tide = document.startViewTransition(() => { root.classList.add('still'); root.classList.toggle('soft', soft); if (FX) steady(true, true); fn(); ground(); wins.forEach(guts); rgb = coarse(cols, rows, c);
+  const soft = !CHROME; let covered = null;
+  const t = tide = document.startViewTransition(() => { root.classList.add('still'); root.classList.toggle('soft', soft); fn(); ground(); wins.forEach(guts); window.GLASS?.fresh(); rgb = coarse(cols, rows, c);
     g.fillStyle = SLOT.style.getPropertyValue('--q') || '#fff'; g.fillRect(0, 0, 1, 1); hot = g.getImageData(0, 0, 1, 1).data; g.clearRect(0, 0, 1, 1); document.body.append(cv); deepen(); if (first) return Promise.race([dockArt.done, new Promise(ok => setTimeout(ok, 150))]); });   // the page stands still until this is through. Later on nobody waits for the icons of the dock: they are drawn long before the wave gets there
   t.ready.then(() => { requestAnimationFrame(() => root.classList.remove('still')); if (soft) { covered = cover(t, V, first, { cv, g, W, H, c, cols, n, when, pull, tone, rgb, hot, end }); return; }
     /* one outline a frame: in each row the squares that are through, neighbours joined */
@@ -4421,7 +4329,7 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
         g.globalAlpha = u > stay[i] ? 1 - (u - stay[i]) / V.fade : up; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`;
         g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }
       requestAnimationFrame(draw); })(); }).catch(() => root.classList.remove('still'));
-  return t.finished.catch(() => {}).then(() => covered).then(() => { root.classList.remove('soft'); cv.remove(); if (run) run.cancel(); if (hush) hush(); if (tide === t) { tide = null; if (FX) steady(false); } }); };
+  return t.finished.catch(() => {}).then(() => covered).then(() => { root.classList.remove('soft'); cv.remove(); if (run) run.cancel(); if (hush) hush(); if (tide === t) { tide = null; } }); };
 /* While the front is on its way the page under it cannot be pressed. So a press ends it, and lands on what lies there. */
 let through = false; addEventListener('focusin', e => { if (tide && e.target.matches && e.target.matches(WRITE)) tide.skipTransition(); });
 addEventListener('pointerdown', () => { through = !!tide; if (tide) tide.skipTransition(); }, true);
@@ -4458,10 +4366,10 @@ fit(); drawMail(); drawTimer(); drawSync();
    the same way. Here it is plastic that goes through: where it is squeezed there is more of its colour, and light runs down its flank.
    A live window cannot be bent, so a picture of it is (photo): the window and what lies under it are copied into an SVG, which the browser draws with
    the same rules as the page, in about 20ms. The picture then goes over the graphics card, each line of the screen squeezed on its own (bend).
-   The picture has to be the window exactly, or there is a jump where one takes the place of the other. Three things a copy does not have by itself: the typefaces (see words); what is seen through the edge of the shell, bent and blurred (backdrop-filter does nothing in a picture, so what lies below is copied once more and bent there, see through); and the state of a
+   The picture has to be the window exactly, or there is a jump where one takes the place of the other. Three things a copy does not have by itself: the typefaces (see words); what is seen through the edge of the shell (its sheet, .bent, goes along as a picture); and the state of a
    field that has the focus. The shadow is the window's own as long as it is near its place, and the picture only has one on the way.
    Held Shift makes it slow, as on the Mac: there it was put in for showing the effect off, and here it is how one looks at it.
-   Prototype: only where the filters of the shell run (Chromium, .desk.fx); elsewhere, and if anything goes wrong, the window shrinks as a whole. */
+   Prototype: only in Chromium, the others do not let a page be read back from a picture; elsewhere, and if anything goes wrong, the window shrinks as a whole. */
 let slow = 1; const pour = (() => {
   let css, cssOf = -1, gl, cv, prog, tex, U, off = false;
   /* The words. A picture may load nothing, so in it they would stand in another typeface, be wider or narrower and break elsewhere. So they are taken out of the copy, where each line leaves a gap of its exact width, and
@@ -4495,23 +4403,15 @@ let slow = 1; const pour = (() => {
             while (t && x + g.measureText(t).width + dot > end + .1) t = t.slice(0, -1); if (t) { g.fillText(t, x, y); x += g.measureText(t).width; } else if (x + dot > end + .1 && k) x = q.w[k - 1][2]; g.fillText(many, x, y); break; } }); };
       if (a.shade !== 'none') for (const s of a.shade.split(/,(?![^(]*\))/).reverse()) { const v = /^\s*(.*?\)) (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/.exec(s); if (!v) continue; g.save(); g.translate(v[2] * a.z, v[3] * a.z); if (+v[4]) g.filter = `blur(${v[4] * a.z / 2}px)`; put(v[1]); g.restore(); }
       put(a.colour); g.restore(); } };
-  /* what lies under the shell as one sees it through the shell: a piece of its size, right below it. The scatter of the grain (--lz) goes over the desk and the parts alike */
-  const through = (w, c, floor, x, y, b, d) => { const pane = document.createElement('div'), lay = document.createElement('div'), own = w.cloneNode(false), v = n => getComputedStyle(w).getPropertyValue(n) || 'none'; own.append($('.cast', c), $('.under', c)); lay.append(...floor.map(n => n.cloneNode(true)), own);
-    pane.style.cssText = `position:absolute;zoom:${K};left:${x / K - w._room}px;top:${y / K - w._room}px;width:${b.width / K + 2 * w._room}px;height:${b.height / K + 2 * w._room}px;z-index:${zed(w)};filter:blur(${v('--haze')}) saturate(1.12) ${v('--rz')} ${v('--lz')}`; lay.style.cssText = `position:absolute;zoom:${1 / K};left:${w._room * K - x}px;top:${w._room * K - y}px;width:${d.width}px;height:${d.height}px`; pane.append(lay);
-    $('.guts i', c).style.filter = 'var(--pz) var(--lz)'; return pane; };
   const mid = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), num = v => v.toFixed(2);
   const twin = el => { const c = el.cloneNode(true), a = [el, ...$$('*', el)], b = [c, ...$$('*', c)];
     a.forEach((e, i) => { if (e.scrollTop > 0 && b[i].firstElementChild) b[i].firstElementChild.style.marginTop = -e.scrollTop + 'px'; if (e.scrollLeft > 0 && b[i].firstElementChild) b[i].firstElementChild.style.marginLeft = -e.scrollLeft + 'px'; if (e.matches('input')) { b[i].setAttribute('value', e.value); if (/^(checkbox|radio)$/.test(e.type)) { b[i].toggleAttribute('checked', e.checked); b[i].toggleAttribute('data-mid', e.indeterminate); } if (e.offsetWidth) b[i].style.cssText += `;flex:none;min-width:0;width:${getComputedStyle(e).width}`; } if (e.matches(':focus-within')) b[i].setAttribute('data-fw', ''); });   // what a copy does not carry: how far a list is scrolled, and what is written in a field
     a.forEach((e, i) => { if (!e.matches('.scroll .plate,.kit .grp') || !e.offsetHeight) return; const q = e.getBoundingClientRect(), s = e.closest('.scroll').getBoundingClientRect(); if (q.bottom < s.top - 40 || q.top > s.bottom + 40) { b[i].style.cssText += `;box-sizing:border-box;height:${e.offsetHeight}px;min-height:0`; b[i].dataset.out = ''; } });   // scrolled out of sight: only its place is kept (hollow)
-    { const s = $('#gcv', el); if (s) { const m = document.createElement('img'); m.className = 'gcv'; m.style.cssText = s.style.cssText; m.src = s.toDataURL(); $('#gcv', c).replaceWith(m); } } $$('canvas', c).forEach(k => k.remove()); return c; };
+    { const s = $('#gcv', el); if (s) { const m = document.createElement('img'); m.className = 'gcv'; m.style.cssText = s.style.cssText; m.src = s.toDataURL(); $('#gcv', c).replaceWith(m); } } { const s = $('.bent', el), m = document.createElement('img'); if (s && s.width) { m.className = 'bent'; m.src = s.toDataURL('image/jpeg', .92); $('.bent', c).replaceWith(m); } } $$('canvas', c).forEach(k => k.remove()); return c; };
   const hollow = c => $$('[data-out]', c).forEach(e => e.replaceChildren());   // after words(), which goes through both, the window and its copy, step by step
   const photo = async w => { const b = $('.case', w).getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, root = document.documentElement, d = desk.getBoundingClientRect(), z = zed(w), top = w === bench ? Math.min(b.top, SLOT.getBoundingClientRect().top) : b.top;   // the cartridge stands out of the Theme Editor's top edge and goes along
     if (cssOf !== sand.turn) { cssOf = sand.turn; css = $$('style', document).map(s => s.textContent).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:focus-within/g, '[data-fw]').replace(/:indeterminate/g, '[data-mid]'); css = encodeURIComponent(mid(css)); }
-    const below = APPS.filter(o => { if (o === w || !seen(o) || zed(o) >= z) return false; const q = o.getBoundingClientRect(); return q.right > b.left && q.left < b.right && q.bottom > b.top && q.top < b.bottom; }), lid = $('.body', w)?.getBoundingClientRect(), buried = below.filter(o => { const q = o.getBoundingClientRect(); return lid && q.left > lid.left + 8 && q.right < lid.right - 8 && q.top > lid.top + 8 && q.bottom < lid.bottom - 8; }), ids = [...below.filter(o => !buried.includes(o)), w].map(o => o.id);   // buried: under its parts with all of itself (see .gone). Only its shadow is copied: Parts had three whole windows in its picture that nobody could see
-    const husk = o => { const c = o.cloneNode(false); c.append($('.cast', o).cloneNode(true)); return c; };
-    const floor = desk.cloneNode(false), sheet = $('.paper', desk).cloneNode(true), low = [sheet, ...below.map(o => buried.includes(o) ? husk(o) : twin(o))], me = twin(w), text = words(w, me); [...low, me].forEach(hollow); const px = Math.floor(b.left - d.left - 88), py = Math.floor(b.top - d.top - 88), pw = Math.ceil(b.width + 176), ph = Math.ceil(b.height + 176);
-    $('canvas', sheet)?.remove(); if (!root.hasAttribute('data-pic')) { floor.style.setProperty('--shot', plate(px, py, pw, ph)); sheet.style.background = `var(--shot) ${px}px ${py}px/${pw}px ${ph}px no-repeat,radial-gradient(130% 100% at 50% 0%,var(--desk) 30%,var(--desk-far))`; } floor.append(...low, through(w, me, low, b.left - d.left, b.top - d.top, b, d), me);
-    if (w._whole) await w._whole(); const fx = $('#fx').cloneNode(true); $$('[id]', fx).forEach(f => { const m = f.id.match(/-(w-\w+)$/); if (m && (!ids.includes(m[1]) || /^rz\d/.test(f.id))) f.remove(); }); $$('.hue', fx).forEach(e => { e.setAttribute('in2', 'd0'); e.setAttribute('k3', 0); e.setAttribute('k4', 0); });
+    const floor = desk.cloneNode(false), me = twin(w), text = words(w, me), fx = $('#fx').cloneNode(true); hollow(me); floor.append(me);
     const X = new XMLSerializer(), own = root.getAttributeNames().filter(n => /^(data-|style$|class$)/.test(n)).map(n => `${n}="${mid(root.getAttribute(n).replace(/--grain:[^;]*;?/, ''))}"`).join(' '), on = getComputedStyle(document.body);
     const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" ${own}><style>`, tail = ` *{animation:none!important;transition:none!important}input{-webkit-text-fill-color:transparent}</style><foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;overflow:hidden;color:${on.color};font:${mid(on.font)}">${X.serializeToString(fx)}<div style="width:${d.width}px;height:${d.height}px;margin:${d.top}px 0 0 ${d.left}px">${X.serializeToString(floor)}</div></div></foreignObject></svg>`;   // as large as the page, so that every rule about the width of the screen holds in there too
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(head) + css + encodeURIComponent(tail); await im.decode();
@@ -4549,8 +4449,7 @@ let slow = 1; const pour = (() => {
   /* Resolves to true when it is done, to false when it cannot be done here: then nothing has been touched. on: out of the dock. */
   /* Setting up takes a tenth of a second the first time, so it is done while nothing goes on, and in two steps: the graphics card is given its program,
      and only later asked for it. In the first press it would be a wait, and on the way over the dock a jolt in its swelling. */
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); setTimeout(() => { if (desk.classList.contains('fx')) idle(() => { if (!begin()) off = true; else setTimeout(() => idle(() => { if (!start()) off = true; }), 900); }); }, 1200);
-  /* While a window is under way the desk is put together with the light refraction (steady): its picture is made by the same graphics card, and stood in the queue behind every frame of the full one */
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); setTimeout(() => { if (CHROME) idle(() => { if (!begin()) off = true; else setTimeout(() => idle(() => { if (!start()) off = true; }), 900); }); }, 1200);
   /* The start. Making the picture keeps the page busy for a moment, and then the graphics card, which has to paint it; the flight used to begin in between, stood still after its first step and came to again a quarter
      of the way on. Three things against it:
      – the picture is made as soon as one is about to press: when the pointer rests on the amber key, or at the latest when the key goes down (ready). It is good for a second, as long as the window stands where it stood, in front or behind as it was
@@ -4559,10 +4458,10 @@ let slow = 1; const pour = (() => {
   let stock = null, up = null; const box = w => { const q = w.getBoundingClientRect(); return [q.left, q.top, q.width, q.height, w.classList.contains('active'), zed(w)].join(); }, fresh = s => performance.now() - s.at < 1200 && s.box === box(s.w);
   const fill = p => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.c); gl.generateMipmap(gl.TEXTURE_2D); up = p; };
   const settled = () => new Promise(ok => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); (function ask() { if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 700) return setTimeout(ask, 3); gl.deleteSync(s); ok(); })(); });
-  const ready = w => { if (off || busy || trips || calm.matches || flow.matches || w.hidden || w._going || !desk.classList.contains('fx') || stock && stock.w === w && fresh(stock)) return;
+  const ready = w => { if (off || busy || trips || calm.matches || flow.matches || w.hidden || w._going || !CHROME || stock && stock.w === w && fresh(stock)) return;
     const s = stock = { w, at: performance.now(), box: box(w) }; s.p = (async () => { if (!start()) return null; const p = await photo(w); if (stock === s && !busy) fill(p); return p; })().catch(() => null); setTimeout(() => { if (stock === s) stock = up = null; }, 1600); };
-  let trips = 0; const go = async (...a) => { if (off || !desk.classList.contains('fx')) return false; trips++; steady(true, true); try { return await tip(...a); } finally { if (!--trips) steady(false); } };
-  const tip = async (w, on, key) => { if (off || !desk.classList.contains('fx')) return false; if (busy) busy();
+  let trips = 0; const go = async (...a) => { if (off || !CHROME) return false; trips++; try { return await tip(...a); } finally { trips--; } };
+  const tip = async (w, on, key) => { if (off || !CHROME) return false; if (busy) busy();
     const kids = [...w.children], hide = () => kids.map(c => c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' })), veil = on ? hide() : [], shade = $('.cast', w).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: 'both' }); shade.pause(); veil.push(shade); shade.currentTime = on ? 1000 : 0;   // out of the dock: not seen until its picture has arrived
     try { if (!start()) { off = true; veil.forEach(a => a.cancel()); return false; }
       if (on) { await new Promise(r => requestAnimationFrame(() => setTimeout(r))); bars(); }   // one frame later it has the focus, and what is measured (the slab of a segmented control, the scroll bars) lies where it belongs: all that has to be in the picture
@@ -4766,9 +4665,7 @@ const toy = (() => { const w = gwin, box = $('#gscr'), out = $('#gcv'), N = 16, 
   const title = () => { world(0); const k = Math.min(6, Math.floor((W - 14) / 29)), x = (W - 29 * k) >> 1, y = Math.max(10, Math.round((112 + low - 15.6 * k) * .42)), y2 = y + Math.round(8.6 * k); name('SCREW', x, y, k); name('LOOSE', x, y2, k); const m = y2 + Math.round(3.5 * k); screw(x + Math.round(8.5 * k), m, t >> 4, Math.round(2.75 * k)); screw(x + Math.round(14.5 * k), m, (t >> 4) + 1, Math.round(2.75 * k)); };
   /* Switched on, the picture comes in small squares from the middle outwards, a line of the Primary colour and one of white ahead of it: the wave with which the desk changes its theme */
   const wave = n => { const q = 9; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = (x / q | 0) + .5, b = (y / q | 0) + .5, f = n * 4.4 - Math.hypot(a * q - W / 2, b * q - H / 2) - rnd(a * 61 + b * 7 | 0) % 14; if (f < 26) buf[y * W + x] = f < 0 ? INK : f < 13 ? HOT : WHITE; } };
-  /* A picture that changes sixty times a second on a shell that bends the light makes the graphics chip draw that shell sixty times a second. So it is as while a window is on the move: no dispersion as long as one plays (steady) */
-  let still = false; const lull = on => { if (on !== still) { still = on; steady(on); } };
-  const draw = () => { w.classList.toggle('ply', state === 'play'); lull(state === 'play'); oy = 0; if (state === 'boot') { title(); wave(t); }
+  const draw = () => { w.classList.toggle('ply', state === 'play'); oy = 0; if (state === 'boot') { title(); wave(t); }
     else if (state === 'off') buf.fill(INK); else if (state === 'title') { title(); if (!(shown & 1)) text('PRESS START', null, 123 + low, WHITE, 2, INK); }
     else { world(cam); hero(); board(); const y = Math.round(H * .4); if (state === 'pause') { plate(y - 13, 26); text('PAUSE', null, y - 5, WHITE); } if (state === 'clear') { plate(y - 31, 62); text('ALL TIGHT!', null, y - 23, HOT); text(pad(got) + '/' + pad(TOTAL) + '  ' + clock(), null, y - 5, WHITE); if (!(shown & 1)) text('PRESS START', null, y + 13, WHITE); } }
     show(); };
@@ -4837,6 +4734,175 @@ const layChat = () => { const d = desk.getBoundingClientRect(), s = bench.getBou
   const type = new Promise(ok => { if (ft.media === 'all') ok(); else { ft.addEventListener('load', ok); ft.addEventListener('error', ok); } }).then(() => Promise.all(faces.map(f => document.fonts.load(f)))).catch(() => {});
   Promise.all([cap(type, 1500), cap(printed, 2500), new Promise(ok => { requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 400); })]).then(() => flood(() => { desk.classList.remove('boot'); desk.removeAttribute('aria-busy'); $('.wait').remove(); }, true)).then(() => { if (!flow.matches) setTimeout(showToast, 500); }); }
 addEventListener('resize', fit); addEventListener('resize', () => { if (!parts.hidden && big !== parts) requestAnimationFrame(layParts); });
+/* ── The glass ─────────────────────────────────────────────────────────
+   What is seen through the edge of a shell, bent where that edge rolls over. Drawn with WebGL, so it is the same in every browser, on a phone too (until v208 it was an SVG filter behind the plastic, which only Chrome runs).
+
+   A page cannot hand WebGL what stands behind a window. So what can stand there is drawn once more:
+   – the desk (lay). It is a print of our own anyway. It is kept softened by the haze (bed)
+   – a window that lies under another one (portrait): its board, its colour and what is on it, painted from the page itself, boxes, words, icons and pictures. Not every last shine: it is only ever seen bent and softened,
+     in a strip as wide as the wall. A portrait is made while nothing goes on, and again a moment after something on the window has changed
+   Each shell has a sheet of its own (.bent), and looks up in all that, for every point, the place its plastic would show. The windows are gone through from the lowest up, so one that lies on another that lies on a third shows both.
+   A window that lies still costs nothing.
+
+   How sharp: at Frost 0 the plastic is polished and nothing is softened, so all of it is drawn as fine as the screen (Q). From a haze on that hides the difference it is drawn half as fine.
+   Only the ring between the outline and the board is drawn (strips). Under the board nobody sees it.
+
+   Prototype shortcuts: a portrait leaves out patterns, inner shadows and what is drawn with filters. On a phone the toast keeps the browser's plain blur: every window runs through under it, and each would need its portrait just then. */
+const glass = (() => {
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;   // without it .lens blurs, and nothing is bent
+  const MANY = 6;   // that many windows can be told apart below one shell
+  const VS = `#version 300 es
+in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`, HEAD = `#version 300 es
+precision highp float;out vec4 o;uniform sampler2D T;`;
+  /* The shadow of window i, worked out from its box: G is the light that came through the plastic, S the dark of what is inside (see .cast) */
+  const CAST = `uniform vec4 W[${MANY}],D[${MANY}],P[${MANY}],G1[${MANY}],G2[${MANY}],S1[${MANY}],S2[${MANY}];uniform float Q[${MANY}];
+float side(vec2 p,vec4 b,float r){vec2 h=b.zw*.5,j=abs(p-b.xy-h)-h+r;return length(max(j,0.))+min(max(j.x,j.y),0.)-r;}
+float dim(float d,float s){return 1./(1.+exp(clamp(1.7*d/max(s,.3),-40.,40.)));}
+vec3 shade(vec3 c,vec2 p,int i){vec2 q=p-D[i].xy;vec4 b=W[i],l=P[i],g=q.y-b.y<l.z?G1[i]:G2[i],s=q.y-b.y<l.z?S1[i]:S2[i];
+c*=1.-g.a*dim(side(q,b,Q[i]),D[i].z)*(1.-g.rgb);return c*(1.-s.a*dim(side(q,vec4(b.xy+l.x,b.zw-vec2(2.*l.x,l.x+l.y)),max(1.,Q[i]-l.x)),D[i].w)*(1.-s.rgb));}`;
+  const LIST = Array.from({ length: MANY }, (_, i) => i);
+  let soften, bend, face, raw, half, bed, tmp, into, Q = 1; const HAZY = 1.6;
+  const make = fs => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+  const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t; };
+  const room = (t, w, h) => { if (t.w === w && t.h === h) return; t.w = w; t.h = h; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); };
+  const mips = (t, n = 8) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, n); };   // the ring squeezes what it shows, but only across: without this it went soft along the edge too
+  const send = (t, c) => { gl.bindTexture(gl.TEXTURE_2D, t); t.w = c.width; t.h = c.height; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
+  const onto = t => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? into : null); if (t) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, t.w, t.h); } }, look = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.activeTexture(gl.TEXTURE0); }, draw = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const boot = () => {
+    soften = make(HEAD + `uniform vec2 D,O;uniform float S;void main(){vec2 z=vec2(textureSize(T,0)),p=gl_FragCoord.xy/O;vec4 c=vec4(0.);float w=0.;int n=int(ceil(S*2.6));for(int i=-n;i<=n;i++){float g=exp(-.5*float(i*i)/(S*S));c+=texture(T,p+D*float(i)/z)*g;w+=g;}o=c/w;}`);
+    /* The form is the one of shape(): a corner of exponent n, a roll b wide. Only a narrow ring of desk is to be seen between the outline and the board, and bent as a real surface bends it all of that ring showed the same few px: a smear. So it is bent as
+       the bevelled edge of a thick clear block does it: the outline looks out furthest, over the desk around the shell, and the look comes back quickly toward the board. The ring then holds a strip two or three times its own width, squeezed.
+       Dispersion: red is bent a little less and blue a little more, and only where light meets dark (E: from what difference on). What counts there is the picture a few px wide (K): on polished plastic every
+       letter and every dot of the print is as dark as the title, and all of them came apart into colours */
+    bend = make(HEAD + CAST + `uniform sampler2D ${LIST.map(i => 'F' + i).join()};uniform vec4 B,A;uniform vec3 F,L;uniform vec3 Z;uniform float S,E,V,X,K;uniform int N;
+vec2 U,Y;vec3 face(int i,vec2 u){vec2 z=1./W[i].zw;${LIST.map(i => `if(i==${i})return textureGrad(F${i},u,U*z,Y*z).rgb;`).join('')}return vec3(0.);}
+vec3 at(vec2 p){vec3 c=textureGrad(T,(p-vec2(Z.z,0.))/Z.xy,U/Z.xy,Y/Z.xy).rgb;for(int i=0;i<N;i++){c=shade(c,p,i);float m=smoothstep(X,-X,side(p,W[i],Q[i]));if(m>0.)c=mix(c,face(i,clamp((p-W[i].xy)/W[i].zw,0.,1.)),m);}return mix(c,A.rgb,A.a);}
+void main(){vec2 p=vec2(gl_FragCoord.x,V>0.?gl_FragCoord.y:B.w*S-gl_FragCoord.y)/S,h=B.zw*.5,e=min(p,B.zw-p),s=sign(p-h),q=F.x-e,w;float d;
+if(q.x>0.&&q.y>0.){vec2 a=q/F.x,k=pow(a,vec2(F.z));float m=k.x+k.y,f=pow(m,1./F.z);w=k/a*pow(m,1./F.z-1.);float l=max(length(w),1e-4);d=(1.-f)*F.x/l;w/=l;}else if(e.x<e.y){d=e.x;w=vec2(1.,0.);}else{d=e.y;w=vec2(0.,1.);}
+float t=clamp(1.-d/F.y,0.,1.);vec2 g=B.xy+p,m=w*s*L.x*t*t;vec3 c;U=dFdx(g+m);Y=dFdy(g+m);
+c=at(g+m);if(L.y>0.&&t>0.){vec2 a=g+m*(1.-L.y),b=g+m*(1.+L.y);vec3 r=at(a),u=at(b),v=r-u;if(E>0.){if(K>0.){U=vec2(K,0.);Y=vec2(0.,K);v=at(a)-at(b);}v=clamp((abs(v)-E)/.2,0.,1.);v*=v*(3.-2.*v);}else v=vec3(1.);c=vec3(mix(c.r,r.r,v.r),c.g,mix(c.b,u.b,v.b));}
+o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell that is clear all through (dock, toast). Its flat face shows the page itself, only its edge is drawn here
+    /* A window as another one sees it from above: its sheet, its own shadow on it, the board (H), the colour (I), and what is on it (M) */
+    face = make(HEAD + CAST + `uniform sampler2D H,I,M;uniform vec2 O;void main(){vec2 u=gl_FragCoord.xy/O;vec3 c=shade(texture(T,u).rgb,W[0].xy+u*W[0].zw,0);vec4 g=texture(H,u);c=(c*(1.-g.a)+g.rgb)*texture(I,u).rgb;g=texture(M,u);o=vec4(c*(1.-g.a)+g.rgb,1.);}`);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.useProgram(bend.p); LIST.forEach(i => gl.uniform1i(bend.u['F' + i], i + 1)); gl.useProgram(face.p); ['H', 'I', 'M'].forEach((k, i) => gl.uniform1i(face.u[k], i + 1));
+    [raw, half, bed, tmp] = [tex(), tex(), tex(), tex()]; into = gl.createFramebuffer(); };
+  try { boot(); } catch (e) { console.warn(e); return null; }
+  const mist = (from, by, to, s) => { room(by, to.w, from.h); gl.useProgram(soften.p); gl.uniform1f(soften.u.S, Math.max(s, .01)); for (const [a, b, x] of [[from, by, 1], [by, to, 0]]) { onto(b); gl.uniform2f(soften.u.O, b.w, b.h); look(0, a); gl.uniform2f(soften.u.D, x, 1 - x); draw(); } onto(null); };
+
+  /* ── The desk as one picture: the sheet, the print, the title and the crosses, which are drawn stronger under plastic: as faint as on the bare desk they would hardly be seen bent ── */
+  const flatDesk = document.createElement('canvas'), g = flatDesk.getContext('2d'), html = document.documentElement; let W = 0, H = 0, print = 0, soft = -1, stale = true, fine = 1, pic = null;
+  const lay = () => { const P = $('.paper'), r = P.getBoundingClientRect(), own = html.hasAttribute('data-pic'); if (!r.width || !own && !inker) return false;
+    if (own) { const u = /url\(["']?(.*?)["']?\)/s.exec(P.style.getPropertyValue('--pic'))?.[1]; if (!u) return false; if (!pic || pic.u !== u) { pic = new Image(); pic.u = u; pic.onload = () => { stale = true; kick(); }; pic.src = u; } if (!pic.complete || !pic.naturalWidth) return false; }
+    W = Math.round(r.width); H = Math.round(r.height); fine = own ? 1 : Math.min(2, Math.max(1, inker.canvasElement.width / W)); flatDesk.width = Math.round(W * fine); flatDesk.height = Math.round(H * fine);   // as fine as the screen: made smaller here, the dots of the print would beat against the px and come out as coloured blotches
+    g.setTransform(fine, 0, 0, fine, 0, 0); g.imageSmoothingQuality = 'high';
+    if (own) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight), w = pic.naturalWidth * k, h = pic.naturalHeight * k; g.drawImage(pic, (W - w) / 2, (H - h) / 2, w, h); }
+    else { const cs = getComputedStyle(P).backgroundImage.match(/(?:rgb|okl\w+|color)a?\([^)]*\)/g), s = g.createRadialGradient(0, 0, 0, 0, 0, 1), q = inker.canvasElement.getBoundingClientRect();
+      g.save(); g.transform(1.3 * W, 0, 0, H, W / 2, 0); s.addColorStop(.3, cs[0]); s.addColorStop(1, cs[1]); g.fillStyle = s; g.fillRect(-9, -9, 18, 18); g.restore(); inker.render(performance.now()); g.drawImage(inker.canvasElement, q.left - r.left, q.top - r.top, q.width, q.height); }
+    if (title && !flow.matches) { const q = title.canvasElement.getBoundingClientRect(); title.render(performance.now()); if (q.width) g.drawImage(title.canvasElement, q.left - r.left, q.top - r.top, q.width, q.height); }
+    if (!own && !flow.matches) { g.strokeStyle = getComputedStyle($('#plus2 path')).stroke; g.lineWidth = 8; g.beginPath(); for (let y = 42; y < H + 42; y += 84) for (let x = W / 2 % 84 - 42; x < W + 42; x += 84) { g.moveTo(x - 17, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y + 17); } g.stroke(); }   // where they are printed (see ground)
+    send(raw, flatDesk); return true; };
+  const haze = () => { const f = soft > HAZY ? 1 : fine; room(bed, Math.round(W * f), Math.round(H * f)); const own = html.hasAttribute('data-pic'); mist(raw, half, bed, (own || !flow.matches ? soft : Math.hypot(soft, .8)) * fine); mips(bed, own ? 8 : 1); };   // the print is made of dots: squeezed only across, their rows ran together into coloured stripes. So where it is squeezed it is softened both ways, and on a phone, whose edge squeezes most, a little everywhere. Nothing else on the desk is that fine
+
+  /* ── A window as a picture (see above) ── */
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = new Map(); dot.canvas.width = dot.canvas.height = 1;
+  const rgba = c => { let v = known.get(c); if (!v) { if (known.size > 900) known.clear(); dot.clearRect(0, 0, 1, 1); dot.fillStyle = '#0000'; dot.fillStyle = c; dot.fillRect(0, 0, 1, 1); v = [...dot.getImageData(0, 0, 1, 1).data].map(q => q / 255); known.set(c, v); } return v; };
+  /* what the shell's own names stand for on this window: they are asked of a spare part put into it for a moment */
+  const ask = (w, list) => { const i = document.createElement('u'); i.style.cssText = 'position:absolute;visibility:hidden;transition:none'; $('.guts', w).append(i); const out = list.map(v => { i.style.color = '#0000'; i.style.color = v; return getComputedStyle(i).color; }); i.remove(); return out; };
+  const pages = [0, 1, 2].map(() => document.createElement('canvas').getContext('2d')), parts = (s, by = ',') => { const out = []; let d = 0, a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === by && !d) { out.push(s.slice(a, i).trim()); a = i + 1; } } out.push(s.slice(a).trim()); return out.filter(Boolean); };
+  const ramp = (p, layer, x, y, w, h) => { const m = /^(linear|radial)-gradient\((.*)\)$/s.exec(layer); if (!m) return null; const a = parts(m[2]); if (m[1] === 'radial') { if (!/ at 50% 0%/.test(a[0])) return null; a.shift(); }   // the one on a key, lit from above: nearly the same as a straight one
+    let t = 180; if (/^(-?[\d.]+)deg$/.test(a[0])) t = parseFloat(a.shift()); else if (/^to /.test(a[0])) t = { 'to right': 90, 'to left': 270, 'to top': 0 }[a.shift()] ?? 180;
+    const r = t * Math.PI / 180, dx = Math.sin(r), dy = -Math.cos(r), L = Math.abs(w * dx) + Math.abs(h * dy) || 1, cx = x + w / 2, cy = y + h / 2, s = p.createLinearGradient(cx - dx * L / 2, cy - dy * L / 2, cx + dx * L / 2, cy + dy * L / 2);
+    const stops = a.map(q => { const c = /^[a-z-]+\((?:[^()]|\([^()]*\))*\)|^\S+/i.exec(q)[0], at = q.slice(c.length).trim().split(/\s+/)[0]; return [c, /%$/.test(at) ? parseFloat(at) / 100 : /px$/.test(at) ? parseFloat(at) / L : null]; }); let last = 0;
+    stops.forEach((q, i) => { if (q[1] === null) { let k = i; while (k < stops.length && stops[k][1] === null) k++; const to = k < stops.length ? stops[k][1] : 1; q[1] = i ? last + (to - last) / (k - i + (k < stops.length ? 1 : 0) || 1) : 0; } last = q[1] = cl(last, q[1], 1); try { s.addColorStop(q[1], q[0]); } catch {} }); return s; };
+  const fill = (p, cs, x, y, w, h, R) => { const flat = cs.backgroundColor, im = cs.backgroundImage, clear = /^rgba\(.*, 0\)$|\/ 0\)$|^transparent$/.test(flat); if (clear && im === 'none' || w <= 0 || h <= 0) return; const e = new Path2D(); e.roundRect(x, y, w, h, Math.max(0, Math.min(R, w / 2, h / 2)));
+    if (!clear) { p.fillStyle = flat; p.fill(e); } if (im !== 'none' && /^(auto|100% 100%|cover)/.test(cs.backgroundSize)) { const all = parts(im), mix = cs.backgroundBlendMode.split(', '); for (let i = all.length; i--;) { const s = ramp(p, all[i], x, y, w, h); if (!s) continue; p.globalCompositeOperation = mix[i % mix.length] === 'multiply' ? 'multiply' : 'source-over'; p.fillStyle = s; p.fill(e); } p.globalCompositeOperation = 'source-over'; } };
+  const halo = (p, cs, x, y, w, h, R, k) => { for (const s of parts(cs.boxShadow).reverse()) { if (/inset/.test(s)) continue; const m = /^(.*?\)|#?\w+) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px$/.exec(s); if (!m || rgba(m[1])[3] < .02) continue; const [a, b, c, e] = m.slice(2).map(v => v * k), W = w + 2 * e, H = h + 2 * e, far = 9999; if (W <= 0 || H <= 0) continue;
+    p.save(); const out = new Path2D(); out.rect(x - far, y - far, w + 2 * far, h + 2 * far); out.roundRect(x, y, w, h, Math.max(0, Math.min(R, w / 2, h / 2))); p.clip(out, 'evenodd'); p.shadowColor = m[1]; p.shadowBlur = c * Q; p.shadowOffsetX = (a + far) * Q; p.shadowOffsetY = b * Q; p.fillStyle = '#000'; p.beginPath(); p.roundRect(x - e - far, y - e, W, H, Math.max(0, Math.min(R + e, W / 2, H / 2))); p.fill(); p.restore(); } };   // the form stands far off to the side and only its shadow falls here
+  const round = (cs, w, k) => /%/.test(cs.borderTopLeftRadius) ? parseFloat(cs.borderTopLeftRadius) / 100 * w : parseFloat(cs.borderTopLeftRadius) * k || 0;
+  /* the parts of a drawing, in its own units */
+  const hue = (p, v, own) => { const m = /^url\("?#(.+?)"?\)/.exec(v); if (!m) return v === 'currentColor' ? own : v; const q = document.getElementById(m[1]); if (!q || q.localName !== 'linearGradient') return null; const a = n => q[n].baseVal.value, s = p.createLinearGradient(a('x1'), a('y1'), a('x2'), a('y2')); for (const e of q.children) s.addColorStop(cl(0, e.offset.baseVal, 1), getComputedStyle(e).stopColor); return s; };   // a rib that goes across the parting line of two plastics
+  const line = (p, root, cs0, plain) => { for (const e of root.children) { const n = e.localName; if (n === 'defs' || n === 'clipPath') continue; const cs = plain ? null : getComputedStyle(e), v = (k, css) => plain ? e.getAttribute(k) ?? cs0[k] : cs[css]; if (cs && (cs.display === 'none' || !+cs.opacity)) continue; const was = p.globalAlpha; p.globalAlpha = was * (plain ? +(e.getAttribute('opacity') ?? 1) : +cs.opacity);
+      if (n === 'g') { line(p, e, plain ? { ...cs0, fill: v('fill'), stroke: v('stroke') } : cs0, plain); p.globalAlpha = was; continue; } const a = k => +e.getAttribute(k) || 0; let d;
+      if (n === 'path') d = new Path2D(e.getAttribute('d') || ''); else if (n === 'rect') { d = new Path2D(); d.roundRect(a('x'), a('y'), Math.max(0, a('width')), Math.max(0, a('height')), a('rx')); } else if (n === 'circle') { d = new Path2D(); d.arc(a('cx'), a('cy'), a('r'), 0, 7); }
+      if (d) { const f = v('fill', 'fill'), s = v('stroke', 'stroke'); const F = f && f !== 'none' && hue(p, f, cs0.color), G = s && s !== 'none' && hue(p, s, cs0.color); if (F) { p.fillStyle = F; p.fill(d); } if (G) { p.strokeStyle = G; p.lineWidth = parseFloat(v('stroke-width', 'strokeWidth')) || 1; p.lineCap = p.lineJoin = 'round'; p.stroke(d); } } p.globalAlpha = was; } };
+  const span = document.createRange(), sizes = new Map();
+  const words = (p, n, cs, k) => { if (!/\S/.test(n.data)) return; const font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`; p.font = font; p.fillStyle = cs.color; let m = sizes.get(font); if (!m) { const q = p.measureText('x'); sizes.set(font, m = [q.fontBoundingBoxAscent, q.fontBoundingBoxDescent]); }
+    for (const q of n.data.matchAll(/\S+/g)) { span.setStart(n, q.index); span.setEnd(n, q.index + q[0].length); const r = span.getBoundingClientRect(); if (r.width) p.fillText(cs.textTransform === 'uppercase' ? q[0].toUpperCase() : q[0], r.left, r.top + (r.height + m[0] - m[1]) / 2); } };
+  const walk = (p, e, k, v) => { if (e.matches('.grip,.size,script,style')) return; const cs = getComputedStyle(e); if (cs.display === 'none' || !+cs.opacity) return; const r = e.getBoundingClientRect(); if (r.right < v[0] || r.left > v[2] || r.bottom < v[1] || r.top > v[3]) return;   // out of sight: scrolled away
+    const was = p.globalAlpha, R = round(cs, r.width, k), n = e.localName, seen = cs.visibility === 'visible'; p.globalAlpha = was * +cs.opacity; let cut = false;
+    if (seen && r.width && r.height) { if (cs.boxShadow !== 'none') halo(p, cs, r.left, r.top, r.width, r.height, R, k); fill(p, cs, r.left, r.top, r.width, r.height, R);
+      if (n === 'canvas' || n === 'img') { try { p.drawImage(e, r.left, r.top, r.width, r.height); } catch {} }
+      else if (n === 'svg') { const u = e.querySelector('use'), from = u ? document.querySelector(u.getAttribute('href')) : e, b = from?.viewBox?.baseVal; if (from) { p.save(); p.translate(r.left, r.top); const s = b && b.width ? r.width / b.width : k; p.scale(s, s); u ? line(p, from, { color: cs.color, fill: cs.fill, stroke: cs.stroke, 'stroke-width': cs.strokeWidth }, true) : line(p, from, cs); p.restore(); } }
+      else if (n === 'input' && /^(text|search|)$/.test(e.type)) { const t = e.value || e.placeholder, ph = e.value ? cs : getComputedStyle(e, '::placeholder'); if (t) { p.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`; p.fillStyle = ph.color; p.textBaseline = 'middle'; p.fillText(t, r.left + parseFloat(cs.paddingLeft) * k, r.top + r.height / 2); p.textBaseline = 'alphabetic'; } } }
+    if (n !== 'svg' && n !== 'canvas' && n !== 'input') { if (cs.overflowX !== 'visible') { cut = true; p.save(); const q = new Path2D(); q.roundRect(r.left, r.top, r.width, r.height, Math.min(R, r.width / 2, r.height / 2)); p.clip(q); v = [Math.max(v[0], r.left), Math.max(v[1], r.top), Math.min(v[2], r.right), Math.min(v[3], r.bottom)]; }
+      const extra = q => { const c = getComputedStyle(e, q); if (c.content === 'none' || c.content === 'normal' || c.position !== 'absolute' || !+c.opacity || !seen) return; const w = parseFloat(c.width) * k, h = parseFloat(c.height) * k, a = p.globalAlpha; if (!w || !h) return; p.globalAlpha = a * c.opacity; if (c.boxShadow !== 'none') halo(p, c, r.left + (parseFloat(c.left) || 0) * k, r.top + (parseFloat(c.top) || 0) * k, w, h, round(c, w, k), k); fill(p, c, r.left + (parseFloat(c.left) || 0) * k, r.top + (parseFloat(c.top) || 0) * k, w, h, round(c, w, k)); p.globalAlpha = a; };
+      extra('::before'); for (const c of e.childNodes) c.nodeType === 1 ? walk(p, c, k, v) : c.nodeType === 3 && seen && words(p, c, cs, k); extra('::after'); }
+    if (cut) p.restore(); p.globalAlpha = was; };
+  const portrait = o => { const { w, k, r, W: cw, H: ch } = o, pw = Math.max(1, Math.round(cw * Q)), ph = Math.max(1, Math.round(ch * Q)), [, , R, b] = w._sh, body = w.matches('.brief') ? 'one' : html.dataset.body || 'one', top = body === 'top' && 'cut' in w.dataset, rim = body === 'rim', cs = getComputedStyle(w), split = (parseFloat(cs.getPropertyValue('--split')) || 0) * k, wall = b * .82 * k;
+    const [dye, dye2, fat, fat2, flesh, flesh2, milk, milk2, dark, dark2] = ask(w, ['var(--dye)', 'var(--dye2)', `color-mix(in oklab,var(--dye) calc(var(${top ? '--tp' : '--sol'})*100%),transparent)`, 'color-mix(in oklab,var(--dye2) calc(var(--sol2)*100%),transparent)', top ? 'transparent' : 'var(--body)', 'var(--body2)', 'var(--veil)', 'var(--veil2)', 'var(--dye-edge-a)', 'var(--dye2-edge-a)']);
+    const form = new Path2D(); form.roundRect(0, 0, cw, ch, Math.min(R * k, cw / 2, ch / 2)); const [board, ink, on] = pages; for (const p of pages) { p.canvas.width = pw; p.canvas.height = ph; p.setTransform(pw / cw, 0, 0, ph / ch, 0, 0); }
+    /* one: all of it. top: down to the parting line and from there on. rim: the face, and the ring round it */
+    const twice = (p, a, a2) => { const put = (list, x, y, w, h) => { p.save(); p.beginPath(); p.rect(x, y, w, h); p.clip(); for (const c of list) { p.fillStyle = c; p.fill(form); } p.restore(); };
+      if (top) { put(a, 0, 0, cw, split); put(a2, 0, split, cw, ch - split); } else if (rim) { for (const c of a) { p.save(); p.clip(form); p.strokeStyle = c; p.lineWidth = 2 * wall; p.stroke(form); p.restore(); } const f = new Path2D(); f.roundRect(wall, wall, cw - 2 * wall, ch - 2 * wall, Math.max(1, R * k - wall)); for (const c of a2) { p.fillStyle = c; p.fill(f); } } else put(a, 0, 0, cw, ch); };
+    board.save(); board.clip(form); const plan = $('.guts i svg', w), hole = $('clipPath rect', plan); if (hole) { board.save(); board.scale(k, k); const q = new Path2D(), a = n => +hole.getAttribute(n); q.roundRect(a('x'), a('y'), a('width'), a('height'), a('rx')); board.clip(q); const i = getComputedStyle(plan.parentNode); if (i.visibility === 'visible') { board.globalAlpha = +i.opacity; line(board, plan, i); } board.restore(); }
+    board.save(); board.scale(k, k); line(board, $('.mould', w), cs); board.restore(); board.restore(); twice(board, [milk, flesh, fat], [milk2, flesh2, fat2]);
+    ink.fillStyle = '#fff'; ink.fillRect(0, 0, cw, ch); twice(ink, [dye], [dye2]); ink.save(); ink.clip(form); ink.strokeStyle = top ? dark2 : dark; ink.lineWidth = b * .35 * k; ink.shadowColor = ink.strokeStyle; ink.shadowBlur = b * .3 * k * Q; ink.stroke(form); ink.restore();
+    on.save(); on.clip(form); on.translate(-r.left, -r.top); walk(on, $('.case', w), k, [r.left, r.top, r.right, r.bottom]); on.restore();
+    const t = w._por = w._por && !w._por.lost ? w._por : { H: tex(), I: tex(), M: tex(), F: tex(), at: 0 }; send(raw2 = raw2 || tex(), board.canvas); for (const [n, p] of [['H', board], ['M', on]]) { send(raw2, p.canvas); room(t[n], pw, ph); mist(raw2, half2 = half2 || tex(), t[n], soft * Q); } send(t.I, ink.canvas); Object.assign(t, { w: pw, h: ph, at: t.at + 1, old: false }); made++; };
+  let raw2, half2, made = 0;
+  /* Of its shadow only what a stylesheet can be asked for: how far it falls and how soft it is */
+  const fall = o => { const c = $('.cast', o.w), a = getComputedStyle(c, '::before'), b = getComputedStyle(c, '::after'), px = v => (parseFloat(v) || 0) * o.k, [x, y = 0] = a.translate === 'none' ? [0, 0] : a.translate.split(' ').map(px), blur = s => px(/blur\(([\d.]+)px/.exec(s.filter)?.[1]), top = html.dataset.body === 'top' && 'cut' in o.w.dataset;
+    const [g1, g2, s1, s2] = ask(o.w, ['var(--glow)', 'var(--glow2)', 'var(--shade)', 'var(--shade2)']).map(rgba); return { D: [x, y, blur(a), blur(b)], P: [px(b.left), px(b.bottom), top ? (parseFloat(getComputedStyle(o.w).getPropertyValue('--split')) || 0) * o.k : 1e5, 0], G1: g1, G2: g2, S1: s1, S2: s2 }; };
+
+  /* ── The sheets ── */
+  wins.forEach(w => { const c = document.createElement('canvas'); c.className = 'bent'; c.setAttribute('aria-hidden', 'true'); $('.lens', w).after(c); c.after($('.cast', w)); w._pane = c; w._pen = c.getContext('2d'); });   // the shadow comes after the sheet: it falls on what is seen through the shell as well
+  const n1 = v => Math.round(v * 10) / 10, ORDER = new Map(wins.map((w, i) => [w, i])), film = $('#scrim'); let draws = 0, lately = 0, seenAs = '', theme = 0, dead = false;
+  /* A phone scrolls the page by itself and tells the script afterwards: while a finger flicks, only about ten times a second. Drawn for the place it was told, a window took the colours of its edge along with it and they jumped to the right ones later.
+     So the place is worked out here. As long as the finger is down the page is where the finger is, and that is told in every picture; let go, it runs out as iOS does it (per ms .998 of the speed is left). What the phone tells afterwards only corrects this, bit by bit */
+  const LEAD = 20, LEFT = .998, LN = -Math.log(LEFT), slide = { on: 0, y: 0, f: 0, v: 0, t: 0, off: 0, id: 0, ok: false, from: 0 };   // on: 1 finger down, 2 running out. LEAD: a picture drawn now is seen a little later
+  const where = now => { const s = slide, y = s.on === 1 ? s.y - (s.ok ? s.f - s.from + (now > s.t + 60 ? 0 : -s.v * Math.max(0, now - s.t)) : 0) : s.y + s.v * (1 - Math.pow(LEFT, Math.max(0, now - s.t))) / LN; return cl(0, y + s.off, Math.max(0, html.scrollHeight - innerHeight)); };
+  const pans = e => { for (; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (/none|pan-x/.test(c.touchAction) || /auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1) return false; } return true; };   // a finger on a knob, or in a list that scrolls by itself, does not move the page
+  const ahead = () => { const s = slide, now = performance.now(); if (!s.on || !flow.matches) return 0; if (s.on === 2 && Math.abs(s.v) * Math.pow(LEFT, now - s.t) < .02) { s.on = 0; return 0; } if (s.on === 1 && (!s.ok || now - s.told > 260 && Math.abs(s.f - s.from) > 24)) return 0; return where(now + LEAD) - scrollY; };
+  addEventListener('touchstart', e => { const s = slide, now = performance.now(), y = s.on === 2 ? where(now) : scrollY, q = e.touches[0]; Object.assign(s, { on: e.touches.length === 1 && flow.matches ? 1 : 0, y, off: 0, f: q.clientY, from: q.clientY, v: 0, t: now, told: now, ok: false, may: pans(e.target) }); }, { passive: true, capture: true });
+  addEventListener('touchmove', e => { const s = slide, now = performance.now(), f = e.touches[0].clientY; if (s.on !== 1) return; const dt = Math.max(1, now - s.t); s.v = s.v * .3 + (s.f - f) / dt * .7; s.f = f; s.t = now; if (s.may && !s.ok && !e.defaultPrevented && Math.abs(f - s.from) > 6) s.ok = true; if (s.ok) kick(); }, { passive: true });
+  const loose = () => { const s = slide, now = performance.now(); if (s.on !== 1) return; if (!s.ok || now - s.t > 60 || Math.abs(s.v) < .08) { s.on = 0; return; } const y = where(s.t); Object.assign(s, { on: 2, y, off: 0, t: s.t }); kick(); }; for (const k of ['touchend', 'touchcancel']) addEventListener(k, loose, { passive: true, capture: true });
+  addEventListener('scroll', () => { const s = slide; if (!s.on) return; const now = performance.now(); s.told = now; const off = scrollY - where(now - 30); if (Math.abs(off) > 220) s.on = 0; else s.off += off * .2; }, { passive: true });
+  const put = (u, list) => { const n = Math.max(1, list.length), v = f => new Float32Array(list.length ? list.flatMap(f) : 4 * n), c = q => q.fall; if (!list.length) return; gl.uniform4fv(u.W, v(q => [q.x, q.y, q.W, q.H])); gl.uniform1fv(u.Q, list.map(q => Math.min(q.w._sh[2] * q.k * (q.w._sh[4] > 2.2 ? .84 : 1), q.W / 2, q.H / 2))); for (const k of ['D', 'P', 'G1', 'G2', 'S1', 'S2']) gl.uniform4fv(u[k], v(q => c(q)[k])); };
+  /* The ring: how far in the board begins, and a bit more for its round corners. A shell without a board is drawn whole */
+  const strips = (o, cw, ch) => { const s = o.w._berth, [, , R, b] = o.w._sh, S = ch / o.H, m = o.clear ? b : s ? Math.max(s.x, s.b) + soft : 0, e = m ? Math.ceil(((m + .3 * R) * o.k + 3) * S) : 1e5; return 2 * e >= Math.min(cw, ch) ? [[0, 0, cw, ch]] : [[0, 0, cw, e], [0, ch - e, cw, e], [0, e, e, ch - 2 * e], [cw - e, e, e, ch - 2 * e]]; };
+  const sheet = (o, flip, cw, ch) => { const [, , R, b, n] = o.w._sh, u = bend.u; gl.useProgram(bend.p); gl.uniform4f(u.B, o.x, o.y, o.W, o.H); gl.uniform3f(u.F, Math.min(R * o.k, o.W / 2, o.H / 2), b * o.k, n); gl.uniform3f(u.L, o.far, lens.sp, !flip && o.clear ? 1 : 0); gl.uniform3f(u.Z, W, H, o.shift); gl.uniform1f(u.S, ch / o.H); gl.uniform1f(u.E, lens.sill || 0); gl.uniform1f(u.K, soft < 1.2 ? 4 : 0); gl.uniform1f(u.V, flip ? 1 : 0); gl.uniform1f(u.X, Math.max(soft, .5)); gl.uniform1i(u.N, o.below.length);
+    gl.uniform4f(u.A, 20 / 255, 20 / 255, 22 / 255, o.w.id === 'w-dlg' && film.classList.contains('on') ? .32 : 0); put(u, o.below); look(0, bed); o.below.forEach((q, i) => look(i + 1, q.w._por.F)); const list = strips(o, cw, ch); gl.enable(gl.SCISSOR_TEST); for (const [x, y, w, h] of list) { gl.scissor(x, flip ? y : ch - y - h, w, h); draw(); } gl.disable(gl.SCISSOR_TEST); return list; };
+  const paint = () => { const now = [inker?.canvasElement.width, inker?.canvasElement.height, title?.canvasElement.width, titled, pressed, html.hasAttribute('data-pic'), window.devicePixelRatio] + ''; if (dead) return; const clock = performance.now(); if (iced && clock - lately < 60) return; lately = clock;   // while a slider of the Theme Editor moves, all shells change at once: sixteen times a second is enough for what is seen through them
+    if (now !== seenAs) { seenAs = now; stale = true; }   // the print finds its size, and the title its typeface, a moment after they are made
+    if (stale) { if (!lay()) return; stale = false; soft = -1; print++; } const want = lens.haze || 0; if (want !== soft) { soft = want; Q = soft > HAZY ? 1 : cl(1, window.devicePixelRatio || 1, 2); haze(); print++; wins.forEach(w => { if (w._por) w._por.old = true; }); } desk.classList.add('webgl');
+    const P = $('.paper').getBoundingClientRect(), go = ahead(), shift = Math.round((P.width - W) / 2), all = []; for (const w of wins) { if (w.hidden || !w._sh || w.getAttribute('aria-hidden') === 'true' || flow.matches && w.matches('.afx')) continue; const r = $('.case', w).getBoundingClientRect(); if (!r.width || r.bottom < -80 + go || r.top > innerHeight + 80 + go) continue;
+      const k = r.width / (w._sh[0] || 1); all.push({ w, r, x: r.left - P.left, y: r.top - P.top - (w.matches('.afx') ? 0 : go), W: r.width, H: r.height, z: zed(w), i: ORDER.get(w), k, shift, clear: w.matches('.afx'), far: Math.min(48, w._sh[3] * .72 * Math.sqrt(lens.rf)) * k }); }
+    all.sort((a, b) => a.z - b.z || a.i - b.i);
+    /* the dock and the toast never count as lying under something: they keep clear of each other, and the dock is another size in every picture while the pointer is on it */
+    all.forEach((o, at) => { const { w } = o, m = o.far * (1 + lens.sp) + 4, over = q => q.x - 70 < o.x + o.W + m && q.x + q.W + 70 > o.x - m && q.y - 70 < o.y + o.H + m && q.y + q.H + 70 > o.y - m; o.below = flow.matches && !w.matches('.pop,.dlg') ? [] : all.slice(0, at).filter(q => !q.clear && over(q) && !q.w._going).slice(-MANY); const cw = Math.max(1, Math.round(o.W * Q)), ch = Math.max(1, Math.round(o.H * Q));
+      o.key = [print, n1(o.x), n1(o.y), n1(o.W), n1(o.H), w._sh.slice(2), o.far, lens.sp, lens.sill, shift, w.id === 'w-dlg' && film.classList.contains('on')] + '';
+      for (const q of o.below) { q.w._under = performance.now(); const t = q.w._por, is = Math.max(1, Math.round(q.W * Q)), hi = Math.max(1, Math.round(q.H * Q)); const off = t && (t.w !== is || t.h !== hi), hold = off && !t.lost && t.theme === theme && q.w.matches('.sizing') && clock - t.when < 120; if (!hold && (!t || t.lost || off || t.theme !== theme)) { portrait(q); q.w._por.theme = theme; q.w._por.when = clock; } else if (t.old) later(); /* hold: while its size is dragged the last picture is stretched, and a new one made now and then */ if (!q.fall) { const f = q.w._fall, key = [theme, q.w.className, q.k] + ''; if (f && f.key === key && performance.now() - f.at > 320) q.fall = f; else q.fall = q.w._fall = { ...fall(q), key, at: f && f.key === key ? f.at : performance.now() }; }
+        const f = q.w._por, key = [q.key, q.done, f.at, q.fall.D, q.fall.G1] + ''; if (f.key !== key && !hold) { f.key = key; f.n = (f.n || 0) + 1; room(tmp, f.w, f.h); room(f.F, f.w, f.h); onto(tmp); sheet(q, true, f.w, f.h); onto(f.F); gl.useProgram(face.p); gl.uniform2f(face.u.O, f.w, f.h); put(face.u, [q]); look(0, tmp); look(1, f.H); look(2, f.I); look(3, f.M); draw(); onto(null); mips(f.F); } }
+      o.key += o.below.map(q => [n1(q.x), n1(q.y), q.w._por.n, q.fall.D]); if (o.key === w._seen) return; const c = w._pane; if (o.clear && c.width !== cw && clock - (w._last || 0) < 26) return;   // the dock grows under the pointer: a new size for every second picture, in between the sheet is stretched by a px or two
+      w._seen = o.key; w._last = clock; draws++; if (cv.width < cw || cv.height < ch) { cv.width = Math.max(cv.width, cw); cv.height = Math.max(cv.height, ch); } if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } else w._pen.clearRect(0, 0, cw, ch);
+      onto(null); gl.viewport(0, 0, cw, ch); if (o.clear) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } for (const [x, y, a, b] of sheet(o, false, cw, ch)) w._pen.drawImage(cv, x, cv.height - ch + y, a, b, x, y, a, b); }); };
+  /* Something on a window has changed: if another one lies on it, its picture is made again, a little later and not more often than four times a second. Not while a hand moves something */
+  let laterT = 0; const later = () => { laterT = laterT || setTimeout(() => { laterT = 0; if (iced || $('.win.lift,.win.sizing')) return later(); wins.forEach(w => { if (w._por && w._por.old && performance.now() - (w._under || 0) < 4000) w._por.theme = -1; }); kick(); }, 250); };
+  const aged = w => { if (w._por && !w._por.old) { w._por.old = true; later(); } }, eye = new MutationObserver(l => new Set(l.map(q => (q.target.closest || (() => q.target.parentElement?.closest('.win'))).call(q.target, '.win'))).forEach(w => w && aged(w)));
+  wins.forEach(w => { eye.observe($('.case', w), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'aria-selected', 'aria-checked', 'aria-pressed', 'hidden'] }); $('.case', w).addEventListener('scroll', () => aged(w), { passive: true, capture: true }); });
+  /* Drawn in the same breath as the thing that moved, and then once per picture until all have come to rest (a window that glides, a size that grows) */
+  let raf = 0, calmAt = 0; const step = () => { raf = 0; const was = draws; paint(); if (draws !== was) calmAt = performance.now(); if (performance.now() - calmAt < 360) raf = requestAnimationFrame(step); };
+  const kick = () => { paint(); calmAt = performance.now(); if (!raf) raf = requestAnimationFrame(step); };
+  let due = false; const soon = () => { if (due) return; due = true; queueMicrotask(() => { due = false; kick(); }); };   // for shape(), which is called for one shell after another: once for all of them, still before the picture is shown
+  const mo = new MutationObserver(kick); wins.forEach(w => mo.observe(w, { attributes: true, attributeFilter: ['style', 'class', 'hidden', 'aria-hidden'] })); addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+  new ResizeObserver(() => requestAnimationFrame(kick)).observe($('.paper')); printed.then(() => setTimeout(kick, 60)); document.fonts.ready.then(() => setTimeout(kick, 200));
+  /* A phone takes the drawing board away from a page that has been out of sight. Until it is back the browser blurs */
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; desk.classList.remove('webgl'); }); cv.addEventListener('webglcontextrestored', () => { boot(); raw2 = half2 = null; wins.forEach(w => { if (w._por) w._por.lost = true; w._seen = ''; }); dead = false; stale = true; kick(); });
+  return { fresh: () => { theme++; stale = true; wins.forEach(w => { w._seen = ''; }); kick(); }, tint: () => { wins.forEach(aged); kick(); }, kick, soon, get draws() { return draws; }, get made() { return made; }, flatDesk }; })();
+if (glass) glass.fresh();
+window.GLASS = glass;
 })();
 </script>
 </body>

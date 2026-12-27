@@ -54,7 +54,9 @@ The kit works out the edges, shades, print and glow from these colours. The case
 
 ## Browsers
 
-Built and tested in Chrome and Safari 27 on a Mac. The bent edges of the plastic need a Chromium browser; in Safari the plastic is hazy instead. Firefox is not tested yet.
+Built and tested in Chrome and Safari 27 on a Mac, and in the iPhone simulator. In the demo, the edges of the plastic bend what lies behind them in all of these. This part is drawn with WebGL.
+
+In the kit, the bent edges still need a Chromium browser. In Safari the plastic is hazy instead. Firefox is not tested yet.
 
 ## What is only a prototype
 
