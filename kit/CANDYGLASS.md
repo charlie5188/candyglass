@@ -76,6 +76,7 @@ For an app that should look and move like the demo: windows of clear plastic on 
 - `cl-window` stands directly inside a `cl-desk`, or in any element with `position: relative`. You give it a place and a size in its `style`.
 - The script does the rest: people drag a window by any part of its plastic, pull at its edges and corners, and touch it to bring it to the front. A plate, a key or a field does not start a drag. With a finger, people move a window by its title bar. Anywhere else a finger scrolls.
 - Three keys stand in the top edge: close, roll up to the title, and fill the desk. A double click on the title bar rolls up too. Esc leaves the full size.
+- With the keyboard, people go to one of the three keys. Arrow keys move the window there, and Shift with arrow keys changes its size. A window you close gives the focus back to what opened it, or to a `data-cl-open` button for it that is in sight.
 - `data-cl-min="420,300"` is the least width and height. `data-cl-fixed` keeps the size; the third key is then dead.
 - `data-cl-open="id"` on a button opens a window, or brings it to the front. From a script: `Candyglass.open('id')`, `Candyglass.close('id')`. Always leave a way to open a window again that can be closed.
 - Before it acts, a window sends `cl-close`, `cl-roll` or `cl-zoom`. `event.preventDefault()` stops it, for example to save first, or to shrink the window into a dock of your own.

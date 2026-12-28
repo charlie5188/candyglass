@@ -56,7 +56,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 .windows{position:relative;height:660px;margin-top:30px}.closed{position:absolute;left:0;bottom:0;display:flex;gap:10px}.todo{display:grid;align-content:start;gap:4px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}
 .side .cl-case{--cl-edge:24px}   /* it keeps its own wall: with that of the theme, a slider would get shorter under the finger that drags Edge thickness */
 @media (min-width:1181px){.side .cl-case{max-height:calc(100vh - 40px);grid-template-rows:auto minmax(0,1fr)}}   /* on a low screen the plate scrolls, or the last keys could not be reached */
-.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
+.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px;color:var(--cl-ink)}
 .wrap>nav,.wrap>main{margin-top:56px}
 @media (max-width:1180px){.first{grid-column:1/-1;padding-bottom:40px}.side{grid-column:1/-1;grid-row:auto;margin:0;padding-bottom:56px}}   /* it follows the windows it changes, on the same desk */
 @media (max-width:860px){.windows{height:auto}.closed{position:static}}
@@ -97,7 +97,8 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
     <div class="tools">
       <div class="cl-segmented" role="radiogroup" aria-label="Show"><label><input type="radio" name="a-show" value="" checked>All</label><label><input type="radio" name="a-show" value="Admin">Admins</label></div>
     </div>
-    <div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th class="cl-number">Files</th><th><span class="cl-live">Actions</span></th></tr></thead><tbody id="a-rows"></tbody></table></div>
+    <span class="cl-live" role="status" id="a-said"></span>
+    <div class="cl-table-scroll"><table class="cl-table" aria-label="Members"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th class="cl-number">Files</th><th><span class="cl-live">Actions</span></th></tr></thead><tbody id="a-rows"></tbody></table></div>
     <div class="cl-empty" id="a-none" hidden><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><b>No members found</b><p>Check the spelling, or look for part of the name.</p></div>
   </ui-tabs-panel>
   <ui-tabs-panel class="cl-tabpanel" value="invites" hidden><div class="cl-empty" id="a-noinv"><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><b>No open invites</b><p>People you invite show up here until they join.</p><ui-dialog-trigger for="a-invite"><button class="cl-button" type="button">Invite someone</button></ui-dialog-trigger></div><ul class="cl-list" id="a-inv"></ul></ui-tabs-panel>
@@ -133,10 +134,10 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <div class="cl-plate cl-scroll">
   <div class="themes" id="themes" role="group" aria-label="Ready themes"></div>
   <div class="colours" id="colours">
-    <label><span>Primary</span><output></output><input type="color" data-k="primary"></label>
-    <label><span>Keys</span><output></output><input type="color" data-k="key"></label>
-    <label><span>Clear shell</span><output></output><input type="color" data-k="shell"></label>
-    <label><span>Page</span><output></output><input type="color" data-k="surface"></label>
+    <label><span>Primary</span><output></output><input type="color" data-k="primary" aria-label="Primary"></label>
+    <label><span>Keys</span><output></output><input type="color" data-k="key" aria-label="Keys"></label>
+    <label><span>Clear shell</span><output></output><input type="color" data-k="shell" aria-label="Clear shell"></label>
+    <label><span>Page</span><output></output><input type="color" data-k="surface" aria-label="Page"></label>
   </div>
   <div class="plastic" id="plastic">
     <label>Transparency<input class="cl-slider" type="range" min="0" max="100" data-k="solid"></label>
@@ -636,7 +637,7 @@ const spy = new IntersectionObserver(all => { for (const e of all) if (e.isInter
 let team = [['Hana Mori', 262, 'Admin', 'Now', 128], ['June Park', 20, 'Member', '2 hours ago', 64], ['Tomas Lind', 150, 'Member', 'Yesterday', 212], ['Ada Okoye', 318, 'Admin', 'Tuesday', 37], ['Leo Brandt', 85, 'Guest', '3 weeks ago', 5]].map(([name, hue, role, seen, files]) => ({ name, hue, role, seen, files })), who;
 const rows = () => { const q = $('#a-find').value.trim().toLowerCase(), r = $('[name="a-show"]:checked').value, some = team.filter(m => m.name.toLowerCase().includes(q) && (!r || m.role === r));
   $('#a-rows').innerHTML = some.map(m => `<tr><td><span class="who"><span class="cl-avatar cl-small" aria-hidden="true" style="--cl-ah:${m.hue}">${m.name.split(' ').map(w => w[0]).join('')}</span>${m.name}</span></td><td>${m.role === 'Admin' ? '<span class="cl-badge">Admin</span>' : m.role}</td><td class="quiet">${m.seen}</td><td class="cl-number">${m.files}</td><td class="act"><ui-menu-trigger for="a-menu" payload="${m.name}"><button class="cl-button cl-ghost cl-square" type="button" data-who="${m.name}" aria-label="Actions for ${m.name}"><svg class="cl-icon" aria-hidden="true"><use href="#i-more"/></svg></button></ui-menu-trigger></td></tr>`).join('');
-  $('#a-none').hidden = some.length > 0; $('.app table').hidden = !some.length; }, back = m => $(`[data-who="${m.name}"]`)?.focus({ preventScroll: true });   // the rows are made anew, so the place of the keyboard has to be given back
+  $('#a-none').hidden = some.length > 0; $('.app table').hidden = !some.length; const said = !q ? '' : some.length ? `${some.length} found` : 'No members found'; if ($('#a-said').textContent !== said) $('#a-said').textContent = said; }, back = m => $(`[data-who="${m.name}"]`)?.focus({ preventScroll: true });   // the rows are made anew, so the place of the keyboard has to be given back
 rows(); $('#a-find').oninput = rows; $$('[name="a-show"]').forEach(r => r.onchange = rows);
 $('#a-menu').addEventListener('payloadchange', e => { who = team.find(m => m.name === e.detail.value); if (who) $('#a-menu [value="role"]').textContent = who.role === 'Admin' ? 'Make member' : 'Make admin'; });
 $('#a-menu').addEventListener('action', async e => { const what = e.detail.value, m = who;

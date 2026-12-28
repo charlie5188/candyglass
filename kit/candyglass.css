@@ -44,7 +44,7 @@
   --cl-plate-edge:light-dark(rgba(0,0,0,.28),rgba(0,0,0,.85));
   --cl-plate-hi:light-dark(#fff,rgba(255,255,255,.13));
   --cl-ink:light-dark(#151517,#f2f2ef);
-  --cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)));
+  --cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.795,l + .5) calc(a*.8) calc(b*.8)));
   --cl-soft:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.08));
   --cl-gh-sh:light-dark(rgba(0,0,0,.26),rgba(0,0,0,.8));
   --cl-gh-hi:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.17));
@@ -90,7 +90,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-row,.cl-table tr,.cl-select option,.cl-item:is([aria-checked="true"],[data-selected]),.cl-tab,.cl-select option{--cl-gk:1;--cl-gw:light-dark(color-mix(in oklab,var(--cl-lamp0) calc(62%*(1 - var(--cl-hit))),#fff),#fff);--cl-gm:calc(var(--cl-gk)*var(--cl-lk)*var(--cl-pw));
   --cl-g1:color-mix(in oklab,var(--cl-gw) calc(30%*var(--cl-gm)),transparent);--cl-g2:light-dark(color-mix(in oklab,var(--cl-gw) calc(38%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.25*var(--cl-gm))));
   --cl-g3:light-dark(color-mix(in oklab,var(--cl-gw) calc(15%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.095*var(--cl-gm))));--cl-g4:light-dark(rgb(20 20 30/calc(.022*var(--cl-gm))),rgb(255 255 255/calc(.03*var(--cl-gm))))}
-.cl-button:not(.cl-ghost,.cl-primary),.cl-select,.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
+.cl-button:not(.cl-ghost,.cl-primary),.cl-select,.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.795,l + .5) calc(a*.8) calc(b*.8)))}
 .cl-slider::-webkit-slider-thumb{color-scheme:var(--cl-key-tone,inherit)}
 .cl-slider::-moz-range-thumb{color-scheme:var(--cl-key-tone,inherit)}
 .cl-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;height:calc(2.572em*var(--cl-sh,1));padding:0 calc(.5em + .643em*var(--cl-sh,1));border:0;border-radius:var(--cl-kr);white-space:nowrap;--cl-kr:calc(.76em*var(--cl-sh,1));--cl-col:.3em;
@@ -172,7 +172,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
   background:linear-gradient(rgb(255 255 255/.2),rgb(255 255 255/.05) 24%,transparent 62%,rgb(0 0 0/.2)),var(--cl-tape);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.2),0 0 0 .5px rgb(0 0 0/.5),0 4px 9px -3px rgb(0 0 0/.5)}
 .cl-tabs{display:flex;gap:2px;min-width:0;padding:0 0 3px 6px;overflow:auto hidden;scrollbar-width:none}
 .cl-tabs::-webkit-scrollbar{display:none}
-.cl-tab{position:relative;isolation:isolate;--cl-gk:calc(.62 - .5*var(--cl-mid));--cl-lk:0;display:grid;justify-items:center;align-content:center;gap:calc(8px*var(--cl-s,1));flex:none;height:calc(36px*var(--cl-s,1)*var(--cl-sh,1));padding:2px calc(11px*var(--cl-s,1)) 0;border:0;border-radius:calc(8px*var(--cl-s,1));background:none;font:500 calc(12.5px*var(--cl-s,1))/1 var(--cl-font-mono);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in oklab,var(--cl-ink) 55%,var(--cl-ink-2));cursor:pointer;transition:color .12s,--cl-lk .1s}
+.cl-tab{position:relative;isolation:isolate;--cl-gk:calc(.62 - .5*var(--cl-mid));--cl-lk:0;display:grid;justify-items:center;align-content:center;gap:calc(8px*var(--cl-s,1));flex:none;height:calc(36px*var(--cl-s,1)*var(--cl-sh,1));padding:2px calc(11px*var(--cl-s,1)) 0;border:0;border-radius:calc(8px*var(--cl-s,1));background:none;font:500 calc(12.5px*var(--cl-s,1))/1 var(--cl-font-mono);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in oklab,var(--cl-ink) 68%,var(--cl-ink-2));cursor:pointer;transition:color .12s,--cl-lk .1s}
 .cl-tab::before{content:"";order:1;width:calc(22px*var(--cl-s,1));height:calc(4px*var(--cl-s,1));border-radius:99px;background:var(--cl-slot);box-shadow:inset 0 1px 1px var(--cl-slot-in),0 .5px 0 rgba(255,255,255,.12);transition:background .15s,box-shadow .15s}
 .cl-tab:hover{color:var(--cl-ink)}
 .cl-tab:is([aria-selected="true"],[aria-current="page"]){--cl-lk:1;color:var(--cl-ink);transition:color .12s,--cl-lk .26s cubic-bezier(.3,1.7,.5,1) .07s}
@@ -276,11 +276,12 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 .cl-field:has(:disabled){opacity:.45}
 .cl-field::before{border-radius:inherit;box-shadow:inset 0 0 0 1px light-dark(rgb(20 20 30/.13),transparent)}   /* while you are in it its ground is white: on a white page it needs an outline then */
 .cl-field:has(textarea){height:auto;padding:0;align-items:stretch}
+:where(:not(.cl-bar))>.cl-field{box-shadow:inset 0 0 0 1px light-dark(rgb(20 20 30/.15),rgb(255 255 255/.24))}   /* a hairline, or on a plain page nobody sees where the field ends. On plastic it is dark enough by itself */
 .cl-label{display:block;margin:0 0 .4em;font:600 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink)}
 .cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid)){--cl-lamp:var(--cl-danger);--cl-lamp-glow:color-mix(in oklab,var(--cl-danger) 45%,transparent)}
 .cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))::after{opacity:1;scale:1}
 .cl-help{margin:.45em 0 0;font:400 calc(var(--cl-text)*.875)/1.43 var(--cl-font);color:var(--cl-ink-2)}
-.cl-help.cl-error{display:none;gap:.5em;font-weight:500;color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}
+.cl-help.cl-error{display:none;gap:.5em;font-weight:500;color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.84) calc(a*.66) calc(b*.66)))}
 .cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))~.cl-help.cl-error,.cl-help.cl-error:not(.cl-field~.cl-help){display:flex}.cl-field:is(:has([aria-invalid="true"]),:has(:user-invalid))~.cl-help:not(.cl-error),.cl-help[hidden]{display:none}
 .cl-help.cl-error::before{content:"";flex:none;width:1.15em;height:1.1em;margin-top:.13em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 20'%3E%3Cpath fill-rule='evenodd' d='M8.6 1.6a2.2 2.2 0 0 1 3.8 0l7.8 13.8a2.2 2.2 0 0 1-1.9 3.3H2.7a2.2 2.2 0 0 1-1.9-3.3zM9 6.2l.4 6h2.2l.4-6zM10.5 13.7a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'/%3E%3C/svg%3E") 50%/contain no-repeat}
 
@@ -293,8 +294,9 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
   --cl-key-a:light-dark(oklab(from var(--cl-surface) min(l + .09,.996) calc(a*.35) calc(b*.35)),oklab(from var(--cl-surface) min(l + .24,.5) a b));--cl-key-b:light-dark(oklab(from var(--cl-surface) min(l + .01,.932) a b),oklab(from var(--cl-surface) min(l + .11,.43) a b));
   background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:inset 0 .14em .26em -.08em var(--cl-key-hi),inset 0 -.16em .3em -.1em var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 .2em .3em -.05em var(--cl-key-drop);transition:translate .1s,box-shadow .1s}
 .cl-radio input{--cl-kr:50%}
+:is(.cl-checkbox,.cl-radio) input:not(:checked){--cl-key-seam:light-dark(rgba(20,20,26,.3),rgba(255,255,255,.42))}   /* empty, its outline is all there is to see */
 :is(.cl-checkbox,.cl-radio) input:is(:checked,:indeterminate){--cl-key-hi:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.22));--cl-key-lo:light-dark(rgba(0,0,0,.2),rgba(0,0,0,.4));--cl-key-seam:color-mix(in oklab,var(--cl-on) 72%,#000);background:radial-gradient(130% 130% at 50% 0%,color-mix(in oklab,var(--cl-on) 88%,#fff),var(--cl-on))}
-.cl-radio input:not(:checked){--cl-key-hi:light-dark(#fff,rgba(255,255,255,.18));--cl-key-lo:light-dark(rgba(20,20,30,.09),rgba(0,0,0,.45));--cl-key-seam:light-dark(rgba(20,20,26,.2),rgba(0,0,0,.62));background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b))}   /* a radio group with none chosen matches :indeterminate */
+.cl-radio input:not(:checked){--cl-key-hi:light-dark(#fff,rgba(255,255,255,.18));--cl-key-lo:light-dark(rgba(20,20,30,.09),rgba(0,0,0,.45));--cl-key-seam:light-dark(rgba(20,20,26,.3),rgba(255,255,255,.42));background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b))}   /* a radio group with none chosen matches :indeterminate */
 .cl-checkbox input::after{content:"";position:absolute;left:50%;top:43%;width:.7em;height:.37em;translate:-50% -50%;rotate:-45deg;border:solid transparent;border-width:0 0 .23em .23em;border-radius:1.5px}
 .cl-checkbox input:is(:checked,:indeterminate)::after{border-color:var(--cl-on-m);filter:drop-shadow(0 .5px .3px var(--cl-on-e))}
 .cl-checkbox input:indeterminate::after{top:50%;width:.74em;height:0;rotate:0deg;border-width:0 0 .23em}
@@ -310,6 +312,7 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 .cl-switch input::after{content:"";position:absolute;z-index:-1;left:.143em;top:.143em;bottom:.143em;width:1.6em;border-radius:.43em;opacity:0;background:linear-gradient(90deg,var(--cl-on),color-mix(in oklab,var(--cl-on) 80%,#fff));box-shadow:inset 0 .1em .2em rgba(0,0,0,.35),0 0 .7em color-mix(in oklab,var(--cl-accent) 55%,transparent);transition:opacity .15s .05s}
 .cl-switch input::before{content:"";position:absolute;z-index:1;left:.143em;top:.143em;bottom:.143em;width:1.6em;border-radius:.43em;background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,rgba(255,255,255,.7) 1px 2px,transparent 2px 4px) 50% 50%/1em 58% no-repeat,linear-gradient(#fbfbf9,#d9d9d5);
   box-shadow:inset 0 1px .5px #fff,inset 0 -2px 2px -1px rgba(0,0,0,.16),0 0 0 1px light-dark(rgba(20,20,30,.2),rgba(0,0,0,.35)),.12em 0 .25em light-dark(rgba(20,20,30,.24),rgba(0,0,0,.5));transition:translate .17s cubic-bezier(.5,0,.15,1),box-shadow .17s}
+.cl-switch input:not(:checked){box-shadow:inset 0 .18em .3em light-dark(rgba(20,20,30,.2),rgba(0,0,0,.6)),inset 0 0 0 1px light-dark(rgba(20,20,30,.26),rgba(255,255,255,.32)),0 .08em .16em var(--cl-key-lip)}
 .cl-switch:hover input:enabled::before{filter:brightness(1.04)}
 .cl-switch input:checked::before{translate:1.257em 0;box-shadow:inset 0 1px .5px #fff,inset 0 -2px 2px -1px rgba(0,0,0,.16),0 0 0 1px light-dark(rgba(20,20,30,.2),rgba(0,0,0,.35)),-.12em 0 .25em light-dark(rgba(20,20,30,.24),rgba(0,0,0,.45))}
 .cl-switch input:checked::after{opacity:1}
@@ -363,7 +366,7 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 .cl-upload .cl-bay>*{transition:opacity .16s}.cl-upload[data-state="busy"] .cl-bay>:not(.cl-disc,.cl-eject){opacity:0;pointer-events:none}
 .cl-upload .cl-bay .cl-eject{z-index:1}.cl-upload:not([data-state="busy"],[data-state="full"]) .cl-eject,.cl-upload:is([data-state="busy"],[data-state="full"]) .cl-pick{display:none}
 .cl-upload .cl-said{flex:1;min-width:0}.cl-upload .cl-said b{display:block;font-weight:600;color:var(--cl-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-upload .cl-said small{font:500 .82em/1.5 var(--cl-font-mono)}
-.cl-upload[data-state="error"] .cl-said{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}
+.cl-upload[data-state="error"] .cl-said{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.84) calc(a*.66) calc(b*.66)))}
 .cl-upload .cl-pick{position:relative;cursor:pointer}.cl-upload:has(.cl-bay) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}.cl-upload:has(input:focus-visible){outline:2px solid var(--cl-accent);outline-offset:2px}
 .cl-upload .cl-lip{position:relative;display:flex;align-items:flex-start;gap:.7em;height:2.14em;margin:0 .43em;padding:0 .57em}
 .cl-upload .cl-lip::before{content:"";flex:1;height:.36em;border-radius:99px;background:linear-gradient(#000,#1a1a1d);box-shadow:inset 0 1px 2px #000,0 1px 0 var(--cl-key-lip);transition:box-shadow .15s}
@@ -579,7 +582,7 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-menu:has(>.cl-scroll){display:block;padding:var(--cl-wall) var(--cl-wall) calc(var(--cl-wall) + var(--cl-foot))}
 .cl-menu>.cl-scroll{display:grid;gap:1px;max-height:min(300px,46vh);padding:5px;border-radius:var(--cl-pr);--cl-rail:4px}
 .cl-none{display:block;padding:.95em 1.3em;color:var(--cl-ink-2)}.cl-none:empty,.cl-none:not(:empty)+.cl-scroll{display:none}
-.cl-item{width:100%;margin:0;font-size:var(--cl-text);text-decoration:none}.cl-item.cl-danger{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}.cl-item.cl-danger .cl-icon{color:inherit}
+.cl-item{width:100%;margin:0;font-size:var(--cl-text);text-decoration:none}.cl-item.cl-danger{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.84) calc(a*.66) calc(b*.66)))}.cl-item.cl-danger .cl-icon{color:inherit}
 .cl-item[data-highlighted]{background-color:var(--cl-soft)}   /* one row is lit: the one under the mouse, or, once the keys are used, the one they are at */
 .cl-item[data-disabled]{opacity:.42;cursor:default}
 :is(.cl-item:is([aria-checked="true"],[data-selected]),.cl-select option:checked){--cl-g2:light-dark(color-mix(in oklab,var(--cl-gw) calc(38%*var(--cl-gm)),transparent),rgb(255 255 255/.15));--cl-g3:light-dark(color-mix(in oklab,var(--cl-gw) calc(15%*var(--cl-gm)),transparent),rgb(255 255 255/.06))}   /* the lamp stands right beside the first letter: on this lighter ground its full light would swallow it */
@@ -600,6 +603,7 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-toast{--cl-wall:10px;--cl-haze:8px;--cl-solid-min:.6;position:absolute;bottom:0;left:50%;translate:calc(-50% + var(--toast-swipe-x,0px)) calc(var(--toast-swipe-y,0px) - var(--toast-offset,0px) - var(--toast-index,0)*10px);display:flex;box-sizing:border-box;align-items:center;gap:.9em;width:max-content;max-width:calc(100vw - 32px);min-height:46px;padding:0 9px 0 20px;border-radius:99px;font:500 14px/1.35 var(--cl-font);outline:0;pointer-events:auto;user-select:none;-webkit-user-select:none}
 .cl-toast[data-cl-ink="light"]{color-scheme:dark}.cl-toast[data-cl-ink="dark"]{color-scheme:light}   /* its words are printed on the plastic */
 :is(.cl-menu,.cl-popover)>.cl-glass>.cl-cast{--cl-far:.5}:is(.cl-dialog,.cl-toast)>.cl-glass>.cl-cast{--cl-far:.7}   /* they float lower than a window, and there are words under them */
+.cl-window:focus{outline:0}.cl-window:focus-visible{outline:2px solid var(--cl-accent);outline-offset:3px}
 .cl-toast:focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
 .cl-toast:not(:has(:not([hidden])>.cl-button)){padding-right:20px}.cl-toast [hidden]{display:none}
 .cl-toast .cl-button{--cl-text:14px;--cl-sh:.8;--cl-kr:99px;padding:0 1.1em}

@@ -346,7 +346,7 @@ button{cursor:pointer}
 .guts .ft{fill:var(--g-ft)}.guts .red{fill:var(--cl-accent)}.guts .gv{fill:var(--g-gv)}
 .guts .ln{fill:none;stroke:var(--g-ln);stroke-width:1.1}.guts .mk{fill:none;stroke:var(--g-mk);stroke-width:.9;stroke-linecap:round}
 .guts text{font:500 5.5px/1 var(--cl-font-mono);letter-spacing:.1em;fill:var(--g-mk)}
-.guts .hatch,.guts .dots,.guts .ribs,.guts .ln,.guts .mk,.guts text,.guts .dt{opacity:var(--bd)}   /* Detail: the marks on the plates. The plates, their seams and the parts on them (slots, lenses) are the board itself and stay */
+.guts .hatch,.guts .dots,.guts .ribs,.guts .ln,.guts .mk,.guts .dt{opacity:var(--bd)}.guts text{opacity:calc(var(--bd)*.5)}   /* the part numbers: half as strong as the marks, as the eye goes to a letter before it goes to a line */   /* Detail: the marks on the plates. The plates, their seams and the parts on them (slots, lenses) are the board itself and stay */
 .guts .glyph{fill:var(--lit);filter:drop-shadow(0 0 2px var(--lit-glow));transition:opacity .3s}
 /* The window in front has its power on: light comes up from under the modules, through the board's seams, strongest at the foot of the case.
    From below and not from above, because the top is taken: the title is printed there, on plastic whose colour the light would wash out, and the lamps of
@@ -358,18 +358,23 @@ button{cursor:pointer}
 .win:not(.active) .guts .glyph{opacity:.14}   /* the light slots are on only in the window in front, like its status light */
 #fx .pk{fill:var(--g-ln)}
 #fx .rim-a{stop-color:var(--g-hi)}#fx .rim-b{stop-color:var(--g-ln)}#fx .rim-c{stop-color:var(--g-lo)}
-.mould{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;--m-body:light-dark(oklch(min(.975,calc(var(--tq) + .1)) calc(var(--cl-tc)*.9) var(--cl-th)),oklch(calc(.5 + var(--tq)*.22) calc(var(--cl-tc)*.9) var(--cl-th)));--m-body2:light-dark(oklch(min(.975,calc(var(--tq2) + .1)) calc(var(--cl-tc2)*.9) var(--cl-th2)),oklch(calc(.5 + var(--tq2)*.22) calc(var(--cl-tc2)*.9) var(--cl-th2)))}   /* a rib is more of the same plastic, so it carries the shell's colour on either board: near-white in a clear shell, a pale tint of a coloured one; over a dark board the same colour, lower. Pure white, or one grey for all, would stand out as a line drawn on the colour */   /* the posts, ribs and bosses: the shell's own structure, moulded to its underside. They touch the frosted surface,
-   and a frosted surface blurs a thing by how far behind it the thing is, so they stay nearly sharp at any Frost while the board, further in, goes soft: they come after the board and are not blurred. Clarity still clouds them (the veil is over them): they are made of that cloudy plastic. Not bent at the roll: on a small round part the bend reads as a fault in the drawing, not as plastic. */
+.mould{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;color-scheme:var(--tone-b);--m-body:light-dark(oklch(calc(var(--tq) - .24) calc(var(--cl-tc)*1.5 + .008) var(--cl-th)),oklch(calc(.32 + var(--tq)*.18) calc(var(--cl-tc)*1.25 + .006) var(--cl-th)));--m-body2:light-dark(oklch(calc(var(--tq2) - .24) calc(var(--cl-tc2)*1.5 + .008) var(--cl-th2)),oklch(calc(.32 + var(--tq2)*.18) calc(var(--cl-tc2)*1.25 + .006) var(--cl-th2)))}   /* a rib is a thin wall seen from its narrow side: one looks through its whole height, so through much more of the same plastic. Its colour is the shell's own, only deeper; over a dark board, where deeper would be nothing, what the plastic scatters. Not white: that made it a strip of tape */   /* the posts, ribs and bosses: the shell's own structure, moulded to its underside. They hang on the frosted surface
+   and reach down from it, and a frosted surface blurs a thing by how far behind it the thing is. So Frost softens them too (--rbl), only less than the board, which lies further in. Clarity still clouds them (the veil is over them): they are made of that cloudy plastic. Not bent at the roll, at no Refract: they are the shell itself, one piece with it, and a wall does not bend its own ribs, only what lies behind it. (Those of a window further down are behind it, and are bent.) */
 /* The posts, ribs and bosses are one moulding, so they are drawn as one: every shape in one colour in one group (.mold),
-   and the group gets its edge line and its shadow once, from its outline as a whole. Where a rib meets a post
-   they simply join; nothing is outlined twice, nothing casts on its neighbour, and the shadow never strays past the
-   plastic it belongs to. The group's opacity (Ribs) sets how much of the whole moulding shows.
+   so where a rib meets a post they simply join. No lit or shaded edge and no shadow: with those every rib read as a part laid on the shell. It is
+   the shell, only thicker there, so all that tells it apart is its depth of colour and how much light reaches it (.a0 … .a7). The group's opacity (Ribs) sets how much of the whole moulding shows.
    Posts stand at the corners. Short ribs run in from the outer wall, closest together near the corners (where a shell
    takes the most load), in pairs where a seam between modules meets the wall, and singly in a long empty stretch.
    Bays of the board have a screw boss, braced by four gussets. --rw (Width in the skin bar) is the width of every rib. */
-:root{--rw:3px;--rbo:.25}   /* 3px: about the wall of a corner post */
-.mould .mold{opacity:var(--rbo);filter:drop-shadow(0 .8px .7px rgb(0 0 0/.35))}   /* --rbo: Ribs in the skin bar. How strongly the whole moulding shows, the same in both plastics and at any Clarity: it is set by eye, so nothing else moves it. Where the body is solid (Clarity 0) its paint covers the ribs anyway */
-.mould .mr{fill:var(--m-body)}   /* each rib a slab --rw wide with corners rounded by under 1px, as a moulded edge is: never a round end */
+:root{--rw:3px;--rbo:.25;--rbg:.47;--rbf:.2}   /* 3px: about the wall of a corner post */
+.mould .mold{opacity:min(1,calc(var(--rbg)*var(--rbh,1)*(1 + .5*max(0,var(--q,0)*-1)*var(--ms))));filter:blur(var(--rbl,.2px))}   /* --rbo: Ribs in the skin bar. How strongly the whole moulding shows, the same in both plastics and at any Clarity: it is set by eye, so nothing else moves it. Where the body is solid (Clarity 0) its paint covers the ribs anyway */
+.mould .mr{fill:var(--m-body);fill-opacity:var(--rbf)}   /* each rib a slab --rw wide with corners rounded by under 1px, as a moulded edge is: never a round end */
+.mould [class^="a"]{--up:clamp(0,var(--q)*999,1);--dn:clamp(0,var(--q)*-999,1);fill:light-dark(
+  oklch(calc(var(--up)*.95 + var(--dn)*max(.2,var(--mq) - .47)) calc(var(--up)*var(--mc) + var(--dn)*(var(--mc)*1.5 + .014)) var(--mt)/min(1,max(var(--q)*1.5,var(--q)*-1.35*var(--ms)))),
+  oklch(calc(var(--up)*.84 + var(--dn)*.18) calc(var(--up)*var(--mc) + var(--dn)*var(--mc)*.6) var(--mt)/min(1,max(var(--q)*.62,var(--q)*-1*min(1.15,.72 + var(--mc)*3)*var(--ms)))))}
+.mould{--mc:min(.2,calc(var(--cl-tc)*1.35));--mt:var(--cl-th);--mq:var(--tq);--mz:max(0,var(--clr)*20 - 19);--ms:calc(1 - .68*var(--mz)*var(--mz))}:root[data-body="top"] .win[data-cut] .mould :is(.a2,.a3,.a4,.a5,.a6){--mc:min(.2,calc(var(--cl-tc2)*1.35));--mt:var(--cl-th2);--mq:var(--tq2)}:root[data-body="top"] .win[data-cut] .mould .mold{--mz:max(0,var(--clr2)*20 - 19);--ms:calc(1 - .68*var(--mz)*var(--mz))}   /* where in the shell a rib is (0 the upper wall, then clockwise, corners too): in one and the same product those on the lamp's side are lit through, those across from it stand in the shell's own shade and are dark. A lit one is not white: the light has come through the plastic and leaves at the rib's narrow edge, so it is the shell's own colour, bright and vivid (a blue shell's are cyan, a green one's nearly yellow). --ra0 … 7 come from setLight(): 1 full light, -1 full shade.
+   The shade is no grey over the rib but the plastic itself, seen through more of it: deeper and more vivid. Over a dark board the eye takes a light rib for much brighter than it is, so there the light is held back and the shade does the work.
+   --ms: how deep the shade gets. Water-clear plastic takes hardly any light away, so in it a rib across from the lamp is only a little darker than the rest; as deep as in tinted or milky plastic it was a black bar with nothing round it to explain it. --mz: 0 up to Clarity 60, 1 at 100, squared so that the tinted themes keep theirs */
 .mould .ms{fill:var(--m-body)}
 .mould .mh{fill:var(--m-hole)}
 /* The shadow. One light makes all of it (setLight in the script). It falls away from the light (--cl-sx, --cl-sy), further
@@ -418,7 +423,7 @@ button{cursor:pointer}
 :root[data-body="rim"] :where(.win:not(.brief)) .guts::after{background:none;   /* the rim is the first plastic: a ring of it, as wide as the ring in .dye; the face inside it is the second (s) */
   box-shadow:inset 0 0 calc(var(--edge)*.75) calc(var(--edge)*.5) var(--vl),inset 0 0 calc(var(--edge)*.75) calc(var(--edge)*.5) var(--rm),inset 0 calc((var(--d) + var(--edge)*.9)*-1) calc(var(--edge)*.85) calc(var(--edge)*-.45) var(--vs),inset 0 0 .5px calc(var(--edge)*.82) var(--pg),inset 0 0 .5px calc(var(--edge)*.82) var(--body),inset 0 0 .5px calc(var(--edge)*.82) var(--veil)}
 :root[data-body="rim"] :where(.win:not(.brief)) .guts s{display:block;inset:calc(var(--edge)*.82);border-radius:calc(var(--r) - var(--edge)*.82);box-shadow:none}
-:root[data-body="rim"] :where(.win:not(.brief)) .mould :is(.mr,.ms){fill:var(--m-body2)}
+:root[data-body="rim"] :where(.win:not(.brief)) .mould .bs :is(.mr,.ms){fill:var(--m-body2)}   /* the ribs of the walls and the corner posts are one piece with the rim, so they have its colour; only the bosses (.bs) hang from the face */
 /* Two plastics split across (data-body="top"): the top of the shell, down to the middle of the seam under its first
    module (the nameplate, or a timer's face), is the first plastic; the rest is the second. Like the top and bottom halves of
    an iMac, they meet at a parting line (drawn with the ribs, .mould .pl). --split is set by guts() from the layout.
@@ -936,8 +941,8 @@ button{cursor:pointer}
 ::view-transition-old(tide){display:none}
 .tide{position:fixed;inset:0;z-index:10002;pointer-events:none;view-transition-name:tide}
 :root.soft::view-transition-new(root){display:none}   /* see cover() */
-.pst .x{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgb(20 20 22/.72);color:#fff;cursor:pointer;opacity:0;transition:opacity .12s}.pst .x .cl-icon{width:12px;height:12px;stroke-width:2.4}
-.pst:is(:hover,:focus-within) .x{opacity:1}@media (hover:none){.pst .x{opacity:1}}.pst .ps:is([aria-checked="true"],.from)~.x{top:calc(50% - 10px);right:calc(50% - 10px)}   /* the one in use is in the slot: its cross stands in the empty bay */
+.pst .x{position:absolute;z-index:3;right:3px;top:3px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgb(20 20 22/.72);color:#fff;cursor:pointer;opacity:0;transition:opacity .12s}.pst .x .cl-icon{width:14px;height:14px;stroke-width:2}
+.pst:is(:hover,:focus-within) .x{opacity:1}@media (hover:none){.pst .x{opacity:1}}.pst .ps:is([aria-checked="true"],.from)~.x{top:calc(50% - 12px);right:calc(50% - 12px)}   /* the one in use is in the slot: its bin stands in the empty bay */
 /* Labels are whole phrases, so they are set as the rows of the other windows are, not as captions in capitals. Narrow: above their control. */
 .skin .cl-segmented:has(button:nth-child(6)) button{font-size:.93em;padding:0 .3em}   /* six names in one row */
 .skin .cap{font:500 1em/1.85 var(--cl-font);letter-spacing:0;text-transform:none;color:var(--cl-ink)}
@@ -2997,17 +3002,26 @@ function guts(w) {
   const rw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rw')) || 3;
   /* The moulding lies along the walls and in a few bays, and nowhere else. Its shade is a filter, and a filter works on every px of its box: with one round all of it that was the whole window, half of what a frame costs
      while a size is dragged. So each corner, each wall and each boss is a piece of its own, with a box just large enough (the unseen rect gives it its size). The pieces do not touch, so nothing of the drawing changes. */
-  const bits = []; let bit; const piece = (x, y, w, h) => { bits.push(bit = { box: `<rect x="${n(x - 5)}" y="${n(y - 5)}" width="${n(Math.max(0, w) + 10)}" height="${n(Math.max(0, h) + 10)}" style="fill:none"/>`, rib: [], solid: [], hole: [], top: [] }); return bit; };
-  const seg = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1); if (L < .5) return; const ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = rw / 2, k = Math.min(h, .9), vx = -uy * h, vy = ux * h, kx = ux * k, ky = uy * k, qx = -uy * k, qy = ux * k;
-    const c = [[x1 - vx, y1 - vy], [x2 - vx, y2 - vy], [x2 + vx, y2 + vy], [x1 + vx, y1 + vy]], d = [[kx, ky], [qx, qy], [-kx, -ky], [-qx, -qy]];   // corners in order, and the way the edge leaving each runs
-    bit.rib.push(c.map(([x, y], i) => { const [ax, ay] = d[(i + 3) % 4], [bx, by] = d[i]; return `${i ? 'L' : 'M'}${n(x - ax)} ${n(y - ay)}Q${n(x)} ${n(y)} ${n(x + bx)} ${n(y + by)}`; }).join('') + 'Z'); };
+  const bits = []; let bit; const piece = (x, y, w, h, at) => { bits.push(bit = { at, box: `<rect x="${n(x - 5)}" y="${n(y - 5)}" width="${n(Math.max(0, w) + 10)}" height="${n(Math.max(0, h) + 10)}" style="fill:none"/>`, rib: [[], [], [], []], hole: [], top: [] }); return bit; };
+  /* One rib, from its root to its tip. It is thickest at the outer wall and gets evenly thinner from there, as every moulded wall does so that it comes out of the mould, and its end is round. It meets the outer wall straight: it used to widen there in a hollow curve,
+     and right under the roll, where everything behind the plastic is bent, that curve looked like refraction, as if the shell bent its own ribs. Only where it leaves a post is there a small hollow (len).
+     fade: it gets lower toward the tip, so there is less and less plastic to look through: four slabs on each other, each shorter than the last. Without fade it runs from a post to the wall.
+     from, end: how far in from either end the post or the wall stops. open: it starts at the wall, not at a post */
+  const seg = (x1, y1, x2, y2, fade, from = 0, end = 0, open = false) => { const L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return; const ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = rw / 2, P = (d, q) => n(x1 + ux * d - uy * q) + ' ' + n(y1 + uy * d + ux * q);
+    const span = Math.max(1, L - from - end), len = open ? 0 : Math.max(.5, Math.min(rw * .8, span * .35)), a = from + len, H1 = h + (open ? 0 : rw * .25), wide = d => { const t = Math.max(0, Math.min(1, (d - from) / span)); return h * (fade ? 1.2 - .42 * t : .92 + .26 * t); };
+    const up = q => open ? `M${P(0, q * wide(0))}` : `M${P(0, q * H1)}L${P(from, q * H1)}Q${P(from + len * .3, q * wide(a))} ${P(a, q * wide(a))}`, down = q => open ? `L${P(0, q * wide(0))}` : `L${P(a, q * wide(a))}Q${P(from + len * .3, q * wide(a))} ${P(from, q * H1)}L${P(0, q * H1)}`;
+    [1, .86, .7, .54].forEach((f, i) => { if (!fade) { bit.rib[i].push(`${up(-1)}L${P(L, -wide(L))}L${P(L, wide(L))}${down(1)}Z`); return; }
+      const l = Math.max(a + .5, from + span * f), k = wide(l), c = Math.min(k * .9, l - a); bit.rib[i].push(`${up(-1)}L${P(l - c, -k)}Q${P(l, -k)} ${P(l, -k + c)}L${P(l, k - c)}Q${P(l, k)} ${P(l - c, k)}${down(1)}Z`); });
+  };
+  const foot = r => Math.sqrt(Math.max(0, r * r - (rw * .9) ** 2));   // where the wide root of a rib leaves a round post
+  const drum = (x, y, r) => bit.rib.forEach(l => l.push(`M${n(x + r)} ${n(y)}A${n(r)} ${n(r)} 0 1 1 ${n(x - r)} ${n(y)}A${n(r)} ${n(r)} 0 1 1 ${n(x + r)} ${n(y)}Z`));   // a round post or boss: one form with its ribs
   let m = '', posts = false, postR = 0; const cir = (c, x, y, r) => `<circle class="${c}" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/>`;
   if (R < Math.min(W, Hf) / 2 - 1 && wall >= 13 && Math.min(W, Hf) >= 82) { posts = true;
     const pr = Math.max(5, R - wall), near = Math.SQRT2 * R * t, far = Math.SQRT2 * (wall + pr * t);   // along the diagonal: where the outline is, and where a module's corner is
     const c = (near + far) / 2 / Math.SQRT2, room = (far - near) / 2 - 2.5, hr = Math.min(3.2, room - 1.5), r = postR = Math.min(hr + rw * 1.1, room);   // hr: the screw, one size everywhere; round it, plastic as thick as a rib (Width), until the corner has no more room
     [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sy]) => { const cx = sx > 0 ? c : W - c, cy = sy > 0 ? c : Hf - c;
-      const ex = sx > 0 ? -4 : W + 4, ey = sy > 0 ? -4 : H + 4; piece(sx > 0 ? -4 : cx - r, sy > 0 ? -4 : cy - r, sx > 0 ? cx + r + 4 : W + 4 - cx + r, sy > 0 ? cy + r + 4 : H + 4 - cy + r);   // past the outline, which cuts them (the clip): a bottom post's rib runs on down the shell's side
-      seg(cx, cy, ex, cy); seg(cx, cy, cx, ey); seg(cx, cy, cx - sx * c, cy - sy * c); bit.solid.push(cir('ms', cx, cy, r)); bit.hole.push(cir('mh', cx, cy, hr)); bit.top.push(cir('ms', cx, cy, hr * .33)); });
+      const ex = sx > 0 ? -8 : W + 8, ey = sy > 0 ? -8 : H + 8, d = foot(r); piece(sx > 0 ? -8 : cx - r, sy > 0 ? -8 : cy - r, sx > 0 ? cx + r + 8 : W + 8 - cx + r, sy > 0 ? cy + r + 8 : H + 8 - cy + r, sy > 0 ? (sx > 0 ? 7 : 1) : sx > 0 ? 5 : 3);   // past the outline, which cuts them (the clip): a bottom post's rib runs on down the shell's side
+      seg(cx, cy, ex, cy, false, d, 8); seg(cx, cy, cx, ey, false, d, 8); seg(cx, cy, cx - sx * c, cy - sy * c, false, d, near); drum(cx, cy, r); bit.hole.push(cir('mh', cx, cy, hr)); bit.top.push(cir('ms', cx, cy, hr * .33)); });
   }
   if (posts) { const o = mx + (wall - mx) * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rr')) || .62), a = R + 6;   // o: how far in a rib reaches from the outer wall (Reach: 1 is right up to the modules)
     /* Where the ribs go (see .mould .mold): a short run at each end of a wall that opens out away from the corner, a pair
@@ -3020,15 +3034,15 @@ function guts(w) {
         for (let q = 0; q < v.length - 1; q++) if (v[q + 1] - v[q] > gap) { gap = v[q + 1] - v[q]; mid = (v[q] + v[q + 1]) / 2; }
         if (gap < 120 * sp) break; out.push({ v: mid, two: false }); }
       return out; };
-    const ys = plates.flatMap(p => [p.y - half, p.y + p.h + half]), xs = plates.flatMap(p => [p.x - half, p.x + p.w + half]), e = -4;   // e: a rib starts past the outline, and the outline cuts it (the clip below): it grows out of the outer wall
+    const ys = plates.flatMap(p => [p.y - half, p.y + p.h + half]), xs = plates.flatMap(p => [p.x - half, p.x + p.w + half]), e = -8;   // e: a rib starts past the outline, and the outline cuts it (the clip below): it grows out of the outer wall
     const put = (pos, f) => pos.forEach(p => (p.two ? [p.v - 1.4 * rw, p.v + 1.4 * rw] : [p.v]).forEach(f));
-    const by = 2 * rw, L = piece(e, a - by, o - e, Hf - 2 * a + 2 * by), Q = piece(W - o, a - by, o - e, Hf - 2 * a + 2 * by), F = piece(a - by, Hf - o, W - 2 * a + 2 * by, H - e - Hf + o), T = piece(a - by, e, W - 2 * a + 2 * by, o - e);
-    put(at(a, Hf - a, ys), y => { bit = L; seg(e, y, o, y); bit = Q; seg(W - e, y, W - o, y); });
-    put(at(a, W - a, xs), x => { bit = F; seg(x, H - e, x, Hf - o); bit = T; if (!('keys' in w.dataset)) seg(x, e, x, o); });   // the bottom ribs run on down the shell's side, to its lower outline
+    const by = 2 * rw, L = piece(e, a - by, o - e, Hf - 2 * a + 2 * by, 6), Q = piece(W - o, a - by, o - e, Hf - 2 * a + 2 * by, 2), F = piece(a - by, Hf - o, W - 2 * a + 2 * by, H - e - Hf + o, 4), T = piece(a - by, e, W - 2 * a + 2 * by, o - e, 0);
+    put(at(a, Hf - a, ys), y => { bit = L; seg(e, y, o, y, true, 8, 0, true); bit = Q; seg(W - e, y, W - o, y, true, 8, 0, true); });
+    put(at(a, W - a, xs), x => { bit = F; seg(x, H - e, x, Hf - o, true, 8, 0, true); bit = T; if (!('keys' in w.dataset)) seg(x, e, x, o, true, 8, 0, true); });   // the bottom ribs run on down the shell's side, to its lower outline
     bosses.forEach(b => { const hr = 3.2, r = Math.min(hr + rw * 1.1, b.S * .3), L = b.S / 2 - 3; piece(b.cx - L, b.cy - L, 2 * L, 2 * L);
-      seg(b.cx - L, b.cy, b.cx + L, b.cy); seg(b.cx, b.cy - L, b.cx, b.cy + L); bit.solid.push(cir('ms', b.cx, b.cy, r)); bit.hole.push(cir('mh', b.cx, b.cy, hr)); }); }
+      for (const [x, y] of [[-L, 0], [L, 0], [0, -L], [0, L]]) seg(b.cx, b.cy, b.cx + x, b.cy + y, true, foot(r)); drum(b.cx, b.cy, r); bit.hole.push(cir('mh', b.cx, b.cy, hr)); }); }
   const ow = Math.max(2, R * t / (1 - Math.SQRT1_2));   // the outline's corner, as the board's clip draws it
-  if (posts) m = `<defs><clipPath id="sh-${w.id}"><rect x=".6" y=".6" width="${n(W - 1.2)}" height="${n(H - 1.2)}" rx="${n(ow)}"/></clipPath></defs><g clip-path="url(#sh-${w.id})">${bits.filter(b => b.rib.length || b.solid.length).map(b => `<g class="mold">${b.box}<path class="mr" d="${b.rib.join('')}"/>${[...b.solid, ...b.hole, ...b.top].join('')}</g>`).join('')}</g>`;
+  if (posts) m = `<defs><clipPath id="sh-${w.id}"><rect x=".6" y=".6" width="${n(W - 1.2)}" height="${n(H - 1.2)}" rx="${n(ow)}"/></clipPath></defs><g clip-path="url(#sh-${w.id})">${bits.filter(b => b.rib[0].length).map(b => `<g class="mold${b.at === undefined ? ' bs"' : `" style="--q:var(--ra${b.at})"`}>${b.box}${b.rib.map(l => `<path class="mr" d="${l.join('')}"/>`).join('')}${b.at === undefined ? '' : `<path class="a${b.at}" d="${b.rib[0].join('')}"/>`}${[...b.hole, ...b.top].join('')}</g>`).join('')}</g>`;
   /* Where the two plastics meet when Body is Top (see data-body="top"): on a window, the middle of the seam
      under its nameplate. A device has no nameplate, and between its screen and its keys there is no room for a line: squeezed in
      there it touched both. So it runs behind the largest part instead (data-split), through the middle of it: hidden there, it
@@ -3868,7 +3882,7 @@ const rgb = ([L, C, H]) => { const a = C * Math.cos(H * RAD), b = C * Math.sin(H
 const clear = c => { const t = 1 - c / 100, k = Math.min(1, t / .35), x = Math.max(0, (t - .35) / .65) ** 1.3;
   return { dye: .02 + .98 * k, white: .04 * k + .96 * x, solid: .95 * x, top: .12 * k + .83 * x }; };
 /* Where the values of a theme are written: on the desk, a few on the root (they reach the board's pattern fills, #fx, which are outside the desk). While a slider moves they are only kept, see don() */
-const ONROOT = ['--bd', '--bc', '--rbo', '--rw', '--rr'], spot = k => ONROOT.includes(k) ? document.documentElement.style : desk.style;
+const ONROOT = ['--bd', '--bc', '--rbo', '--rbg', '--rbf', '--rw', '--rr'], spot = k => ONROOT.includes(k) ? document.documentElement.style : desk.style;
 const skin = { setProperty(k, v) { v = v + ''; if (!iced) spot(k).setProperty(k, v); else if (this.getPropertyValue(k) !== v) iced.set(k, v); }, getPropertyValue: k => iced && iced.has(k) ? iced.get(k) : spot(k).getPropertyValue(k) };
 const isNight = () => { const r = document.documentElement; return (r.style.colorScheme || getComputedStyle(r).colorScheme).includes('dark'); };   // from the style itself where it is set (setDesk): asked of the page, everything has to be worked out first
 const setTones = () => { const night = isNight(), P = [clear(kv('clarity')), clear(kv('clarity2'))], va = night ? .26 : .66, vc = night ? [.824, .831, .878] : [1, 1, 1], st = skin;
@@ -3989,11 +4003,13 @@ const setLight = () => { const a = kv('angle'), hv = kv('height'), gl = kv('stre
   const z = (68 - hv / 85 * 40) * RAD, far = Math.tan(z) / Math.tan(44.47 * RAD), big = Math.sqrt(34 / light.sh);   // z: degrees from overhead. far: shadow length against the usual (Height 50). big: the light's size against the usual
   const face = Math.cos(z) / Math.cos(44.47 * RAD), side = Math.sin(z) / Math.sin(44.47 * RAD);   // how much of the light lies on the top face, how much on the rolls
   put('--cl-la', a); put('--cl-gl', (gl * rough * face).toFixed(3)); put('--cl-sx', (-lx).toFixed(3)); put('--cl-sy', (-ly).toFixed(3));
+  put('--rbl', (.18 + 1.35 * fr * fr).toFixed(2) + 'px'); put('--rbh', (1 - .1 * fr * fr).toFixed(3));   // the ribs under a frosted surface: softer, and a little fainter
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, d = (Math.sin(a) * lx - Math.cos(a) * ly) / (Math.hypot(lx, ly) || 1), v = Math.abs(d) * (.5 + .5 * gl) * Math.min(1, side) ** .5 * (1 - .4 * fr); put('--ra' + k, (d > 0 ? v : -v).toFixed(2)); }   // the ribs, by where they are (.a0 … .a7)
   put('--wt', (-ly / 3 * gl * rough * side).toFixed(3)); put('--wl', (Math.max(0, -lx) / 3 * gl * rough * side).toFixed(3)); put('--wr', (Math.max(0, lx) / 3 * gl * rough * side).toFixed(3));
   put('--sl', (38 * far).toFixed(1) + 'px'); put('--cl-sk', far.toFixed(3)); put('--cl-sq', (big * (.6 + .4 * far)).toFixed(3)); put('--cl-sa', Math.pow(gl, .7).toFixed(3));
   if (!lit) lit = requestAnimationFrame(() => { lit = 0; wins.forEach(w => w._sh && !w._away && shape(w, ...w._sh)); if (!iced) dockArt(); }); };   // one redraw per frame, of the highlight only
 const setEdge = v => { const t = `min(${v}px,8vw)`; if (skin.getPropertyValue('--thick') === t) return; skin.setProperty('--thick', t); fitDue = true; queueMicrotask(() => fitDue && toast.classList.contains('on') && fitToast()); };   // measured when all the values of a theme are written, not between them: that made the browser work out the whole page twice
-const setBoard = () => { const st = skin; skin.setProperty('--tx', kv('texture') / 100); st.setProperty('--bd', kv('detail') / 100); st.setProperty('--bc', kv('contrast') / 100); st.setProperty('--rbo', kv('ribOpacity') / 100); st.setProperty('--rw', kv('ribWidth') / 10 + 'px'); st.setProperty('--rr', kv('ribReach') / 100); };   // see --bc and --bd in the stylesheet
+const setBoard = () => { const st = skin; skin.setProperty('--tx', kv('texture') / 100); st.setProperty('--bd', kv('detail') / 100); st.setProperty('--bc', kv('contrast') / 100); { const o = kv('ribOpacity') / 100, g = o ** .55; st.setProperty('--rbo', o); st.setProperty('--rbg', g.toFixed(3)); st.setProperty('--rbf', (1 - (1 - Math.min(.97, o / (g || 1) * 1.3)) ** .25).toFixed(3)); }   /* the sides stay clear at a strength where the body is only a hint: that is what one sees of clear plastic */ st.setProperty('--rw', kv('ribWidth') / 10 + 'px'); st.setProperty('--rr', kv('ribReach') / 100); };   // see --bc and --bd in the stylesheet
 /* A slider of the Theme Editor. The values of a theme stand at the top of the page, and the browser works out and paints everything anew that stands below a value which has changed: at each step every key, light and letter of every window,
    though hardly one of them looks any different. That left 3 pictures a second in Safari and about 15 in Chrome, on fast machines too. So while a slider moves, nothing is written at the top:
    – the new values are kept (skin) and put on the layers of the shells alone (don, SHELL). What is in a window is not touched and shows the values it had. Edge, Texture and Detail change the plates and the layout, so with them the values go on the whole window
@@ -4073,7 +4089,7 @@ const TILE = $('#sk-ps'), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt
 const CHIPS = {}; const thumb = p => { const s = full(p), chip = v => v[0] === '#' ? v : CHIPS[v] = CHIPS[v] || getComputedStyle($(`#sk-tc [data-v="${v}"]`)).backgroundColor, thin = (v, c) => `color-mix(in oklab,${chip(v)} ${Math.round(100 - c * .74)}%,transparent)`;
   const k = s.secondary, m = s.modules === 'match' ? k : s.modules === 'none' ? 'transparent' : s.modules, b = `color-mix(in oklab,${s.board === 'match' ? k : s.board} 88%,#808084)`, d = s.desk === 'match' ? `color-mix(in oklab,${m === 'transparent' ? k : m} 90%,#808084)` : s.desk;
   return `<button class="ps${mine.includes(p) ? ' own' : ''}" type="button" role="radio" data-id="${esc(p.id)}" data-b="${s.body}" aria-label="${esc(p.name)}" style="--dk:${d};--a:${thin(s.tint, s.clarity)};--b:${thin(s.tint2, s.clarity2)};--e:${(s.edge * .15).toFixed(1)}px;--bd:${b};--cl-m:${m};--k:${k};--q:${s.accent === 'default' ? '#ff7a2b' : s.accent}"><i class="c"><i class="g"></i><i class="p"></i><i class="l"><b>${esc(p.name)}</b><i class="q"></i><i class="m"></i><i class="k"></i></i></i></button>`; };
-const drawPresets = () => { TILE.innerHTML = all().map(p => `<div class="pst">${thumb(p)}${mine.includes(p) ? `<button class="x" type="button" data-x="${esc(p.id)}" aria-label="Delete ${esc(p.name)}"><svg class="cl-icon"><use href="#i-x"/></svg></button>` : ''}</div>`).join('') + '<div class="pst"><button class="ps new" type="button" aria-label="Save this look"><i class="c"><i class="g"></i><i class="p"></i><i class="l"><svg class="cl-icon"><use href="#i-plus"/></svg></i></i></button></div>'; mark(); };
+const drawPresets = () => { TILE.innerHTML = all().map(p => `<div class="pst">${thumb(p)}${mine.includes(p) ? `<button class="x" type="button" data-x="${esc(p.id)}" aria-label="Delete ${esc(p.name)}"><svg class="cl-icon"><use href="#i-trash"/></svg></button>` : ''}</div>`).join('') + '<div class="pst"><button class="ps new" type="button" aria-label="Save this look"><i class="c"><i class="g"></i><i class="p"></i><i class="l"><svg class="cl-icon"><use href="#i-plus"/></svg></i></i></button></div>'; mark(); };
 const tile = id => $$('.ps', TILE).find(b => b.dataset.id === id);
 function mark() { const on = worn(); if (on) from = on.id; else if (!all().some(p => p.id === from)) from = 'teal'; store(FROM, from === 'teal' ? null : from);
   $$('.ps[data-id]', TILE).forEach(b => { const it = b.dataset.id === from; b.setAttribute('aria-checked', !!on && it); b.classList.toggle('from', !on && it); b.tabIndex = it ? 0 : -1; }); ['#sk-rs', '#sk-sv'].forEach(q => $(q).classList.toggle('on', !on)); const air = ghosts.length; air || $$('.ps.out', TILE).forEach(b => b.classList.remove('out')); const p = all().find(p => p.id === from); $('#sk-nm').textContent = p.name; air || seat(p); }   // air: a cartridge is on its way, and what is in the slot is for trip to say. The save after a click falls in that moment
@@ -4235,15 +4251,16 @@ const record = () => { let i = 1; while (all().some(p => p.name === 'Custom ' + 
   const p = { id: 'u' + Date.now().toString(36), name: 'Custom ' + i, set: worth() }, old = from; land(); mine.push(p); from = p.id; $('#sk-t-presets').click(); keepMine(); tile(p.id).scrollIntoView({ block: 'nearest' }); seat(all().find(q => q.id === old));
   trip(p, old, () => { mark(); say(`Saved as “${p.name}”`); }); };
 $('#sk-sv').addEventListener('click', () => { const p = mine.find(p => p.id === from); if (!p) return record(); const was = p.set; p.set = worth(); keepMine(); push(10); click(); lose(); say(`Saved to “${p.name}”`, () => { p.set = was; keepMine(); }); });
-const toss = id => { const i = mine.findIndex(p => p.id === id), was = worth(), old = from, used = id === from; if (i < 0) return; land(); const [p] = mine.splice(i, 1);
-  if (used) flood(() => { from = PRESETS[0].id; restyle(full(PRESETS[0])); keepMine(); }); else keepMine();
-  say(`Deleted “${p.name}”`, () => { mine.splice(i, 0, p); from = old; if (used) restyle(was); keepMine(); }); };
+const toss = id => { const back = () => (tile(from) || TILE.querySelector('.ps')).focus({ preventScroll: true }), i = mine.findIndex(p => p.id === id), used = id === from; if (i < 0) return; land(); const [p] = mine.splice(i, 1);
+  if (used) flood(() => { from = PRESETS[0].id; restyle(full(PRESETS[0])); keepMine(); back(); }); else { keepMine(); back(); }
+  say(`Deleted “${p.name}”`); };   // asked before (see the click below), so there is no Undo after: one of the two is enough
 const wear = (p, text = 'Unsaved theme replaced') => { const was = worth(), lost = !worn(), old = from; from = p.id; restyle(full(p)); if (lost) say(text, () => { from = old; restyle(was); }); };   // switching between presets says nothing; only work that would be lost can be taken back
 const lose = () => $('#w-skin .cl-tab[aria-selected="true"]').focus({ preventScroll: true });   // Reset and Save go away when they have done their work, so the focus goes to the page's tab
 $('#sk-rs').addEventListener('click', () => { wear(all().find(p => p.id === from) || PRESETS[0], 'Theme reset'); push(12); click(); lose(); });
 TILE.addEventListener('click', e => { const x = e.target.closest('.x'), b = e.target.closest('.ps');
   if (b) b.dataset.id ? plug(all().find(p => p.id === b.dataset.id)) : record();
-  if (x) { toss(x.dataset.x); (tile(from) || TILE.querySelector('.ps')).focus({ preventScroll: true }); } });
+  const p = x && mine.find(p => p.id === x.dataset.x);
+  if (p) ask({ title: `Delete “${p.name}”?`, text: p.id === from ? `It is in use now. The theme changes back to ${PRESETS[0].name}.` : 'You will not be able to get it back.', ok: 'Delete', warn: true, act: () => toss(p.id) }); });
 TILE.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], b = e.target.closest('.ps'); if (!d || !b) return; e.preventDefault(); land(); const ids = all().map(p => p.id), id = ids[(ids.indexOf(b.dataset.id) + d + ids.length) % ids.length]; CART.out(); wear(all().find(p => p.id === id)); tile(id).focus(); });   // hold an arrow key to go through them
 drawPresets(); apply({ ...SET, ...known(stored(STORE, {})) }); keep();
 { const b = tile(from); if (b) TILE.scrollTop = b.getBoundingClientRect().bottom - TILE.getBoundingClientRect().bottom + 5; }   // coming back, the one in use is in view; only the list moves, never the page
