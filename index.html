@@ -138,7 +138,7 @@ img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 html,body{height:100%;margin:0}
-@media (min-width:861px){html{overflow:hidden;overscroll-behavior:none}}   /* a desk is as large as the screen and does not move: on a low screen the windows make room (layLow), the page never scrolls. A stack of windows, on a phone, does */
+@media (min-width:861px){html{overflow:hidden;overscroll-behavior:none}}   /* a desk is as large as the screen and does not move: on a low screen the windows make room (compose), the page never scrolls. A stack of windows, on a phone, does */
 body{background:var(--desk);color:var(--desk-ink);font-family:var(--cl-font);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -265,10 +265,10 @@ button{cursor:pointer}
 .desk.boot>:not(.paper,.wait),.desk.boot>:not(.paper,.wait) *,.desk.boot .paper>canvas{visibility:hidden!important}
 .desk .paper .crs{width:100%;height:100%;left:50%;overflow:visible;display:none}.desk.boot .paper .crs{display:block}
 .wait{display:none}.desk.boot .wait{position:fixed;z-index:1;left:50%;top:50%;display:block;margin:calc(var(--d)/-2);translate:none;animation-delay:.7s}.desk.boot .wait :is(.rb,.hb::after){animation-delay:.7s,1.3s}
-.head{position:absolute;left:calc(max(50%,606px) - 560px);top:calc(24px*var(--k));margin:0}
+.head{position:absolute;left:var(--headx,40px);top:var(--heady,22px);margin:0;min-width:352px}   /* --headx, --heady, --headf: set by compose */
 /* The title is on the same sheet (letter in the script). The words stay in the page, for a screen reader, and show as they are where there is no print or a picture is the desk; only their fill is taken away */
 .head .ink{position:absolute;inset:-8px -12px -20px;pointer-events:none}.head.set :is(.cap,.word){-webkit-text-fill-color:transparent}:root[data-pic] .head.set :is(.cap,.word){-webkit-text-fill-color:currentcolor}:root[data-pic] .head .ink{visibility:hidden}
-.word{margin:6px 0 0;white-space:nowrap;font:700 calc(82px*var(--k))/.9 var(--cl-font);letter-spacing:-.03em;user-select:none}   /* set as the title of a window is (.ttl), only larger: tighter and in small letters it looked like another typeface */
+.word{margin:4px 0 0 -.035em;white-space:nowrap;font:700 var(--headf,82px)/.9 var(--cl-font);letter-spacing:-.045em;user-select:none}   /* set as the title of a window is (.ttl), only larger: tighter and in small letters it looked like another typeface */
 .cap{font:500 12px/1 var(--cl-font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cl-ink-2)}
 .head .cap{margin:0 0 0 4px;font:500 14px/1 var(--cl-font);letter-spacing:0;text-transform:none;color:var(--desk-soft)}
 /* ── Shell ─────────────────────────────────────────────────────────────
@@ -1062,6 +1062,7 @@ button{cursor:pointer}
    data-mode="msg"   a sentence and, when the thing can be undone, Undo. */
 #w-sync{--h:calc(34px + 2*var(--wall) + var(--d));--fxl:calc(50% + var(--x) - var(--w)/2);--fxb:146px;transition:--fxb .45s cubic-bezier(.2,.85,.25,1),visibility 0s}   /* over the dock, clear of the names that come up there */
 #w-sync:not(.on){--fxb:-100px;visibility:hidden;transition:--fxb .4s cubic-bezier(.5,0,.8,.2),visibility 0s .4s}
+@media (min-width:1100px){ .desk:not(.full) #w-sync{--fxl:calc(100% - var(--toastr,40px) - var(--w))} .desk:not(.full) #w-sync.on{--fxb:26px} }   /* wide enough: beside the dock and level with it, under the right-hand window, where it covers nothing */
 #w-sync[data-mode="msg"] :is(#sy-g,#sy-n){display:none}
 /* Small, because it should not ask for much: walls two fifths as thick as a window's (they follow Edge thickness), one line, a small round key; as wide as what it says. */
 #w-sync{--wall:max(4px,calc(var(--thick)*.4 - 1.6px))}
@@ -1338,7 +1339,7 @@ button{cursor:pointer}
 @media (max-width:860px){
   .open,.face,.hdr{cursor:auto}
   .desk{display:flex;flex-direction:column;align-items:center;gap:16px;padding-block:20px 24px}
-  .head{position:relative;left:auto;top:auto;align-self:flex-start}.word{font-size:clamp(40px,13.5vw,84px)}
+  .head{position:relative;left:auto;top:auto;align-self:flex-start;min-width:0}.word{margin:6px 0 0;letter-spacing:-.03em;font-size:clamp(40px,13.5vw,84px)}
   .paper{position:fixed;height:calc(100lvh + 110px)}   /* 110px: Safari shows the page behind its own bar at the bottom too, and the sheet used to end above it with a hard edge */
    /* the stack is many screens long: the sheet stays where it is and the windows pass over it. A picture that covered it all would be a blown-up sliver of itself, and the dots would have to grow with the page */
   .win{position:relative;left:auto;top:auto;width:min(var(--w,100%),100%);height:auto;zoom:1}
@@ -1415,7 +1416,7 @@ button{cursor:pointer}
   <header class="head"><p class="cap">Translucent shell, parts under cover</p><h1 class="word">Candyglass UI</h1><nav class="outs" aria-label="About"><a href="kit/">UI kit</a><a href="https://github.com/charlie5188/candyglass">GitHub</a></nav><div class="ink" aria-hidden="true"></div></header>
 
   <!-- App: three columns that fold away as the shell narrows -->
-  <section class="win active" id="w-mail" data-keys data-min="230,240" style="--x:-566px;--y:136px;--w:752px;--h:438px;--z:1" aria-label="Mail">
+  <section class="win" id="w-mail" data-keys data-min="230,240" style="--x:-566px;--y:136px;--w:752px;--h:438px;--z:8" aria-label="Mail">
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods mail">
       <div class="hdr plate sc4" data-drag>
@@ -1453,7 +1454,7 @@ button{cursor:pointer}
     <span class="size"></span>
   </section>
 
-  <section class="win" id="w-timer" data-keys data-fixed data-min="212,0" style="--x:-372px;--y:570px;--z:3" aria-label="Timer">
+  <section class="win" id="w-timer" data-keys data-fixed data-min="212,0" style="--x:-372px;--y:570px;--z:10" aria-label="Timer">
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods egg">
       <div class="plate inv face eggs" id="egs" data-drag data-split><svg id="egp" viewBox="0 0 32 21" aria-hidden="true"><path/><path class="o"/></svg><div class="tnum" id="tnum" role="timer"></div><span class="sr" id="egsay" aria-live="polite"></span></div>
@@ -1599,7 +1600,7 @@ button{cursor:pointer}
     <div class="case"><div class="mods"><div class="plate menu" id="menu" role="menu"></div></div></div>
   </section>
 
-  <section class="win bar" id="w-skin" data-keys style="--x:0px;--y:0px;--z:9" aria-label="Theme Editor">
+  <section class="win bar active" id="w-skin" data-keys style="--x:0px;--y:0px;--z:9" aria-label="Theme Editor">
     <button class="ps" id="sk-sl" type="button"></button>
     <div class="cast"></div><div class="lens"></div><div class="dye"></div>
     <div class="case"><div class="mods parts">
@@ -2678,7 +2679,7 @@ const proof = once((css, sheet, night) => { const want = lab(toLin(chan(css))), 
   for (const [i, j] of [[0, 1], [1, 2], [0, 2]]) for (let a = 0; a < 21; a++) for (let b = 0; b < 21; b++) for (let k = 0; k < (night ? 1 : 13); k += 2) { const t = [0, 0, 0, k]; t[i] = a; t[j] = b; const c = t.map((v, n) => TONE[n][v]), bare = c.reduce((q, v) => q * (1 - v), 1);
     const [L, x, y] = lab(S.map((s, n) => c.reduce((q, v, m) => q * (1 - v * (1 - J[m][n])), 1) - bare * (1 - s))), e = (L - want[0]) ** 2 + 3 * ((x - want[1]) ** 2 + (y - want[2]) ** 2) + (k / 20) ** 2 * .004 + (a && b ? .0015 : 0); if (e < best[0]) best = [e, t]; }
   const t = best[1]; return `rgb(${[0, 1, 2].map(n => 255 * (1 - t[n] / 20) * (1 - t[3] / 20)).join(' ')})`; });
-/* The colours on the desk. The centre and size of the disc are tied to the windows: on any width the egg lies half on it. A shell without a colour (white, grey, black) gives none. seen 2: as the print of it looks from afar, for the squares of the theme change (dots shrink faster than the alpha they stand for) */
+/* The colours on the desk. The disc rises from the lower left corner, under the first things in the row. A shell without a colour (white, grey, black) gives none. seen 2: as the print of it looks from afar, for the squares of the theme change (dots shrink faster than the alpha they stand for) */
 const scene = (g, W, H, ink, shell, seen = 1) => { const small = flow.matches, R = small ? 210 : Math.max(120, Math.min(W / 2 - 80 * K, 960) / 2);
   const glow = (x, y, r, c, stops) => { const q = g.createRadialGradient(x, y, 0, x, y, r); for (const [at, a] of stops) q.addColorStop(at, `rgb(from ${c} r g b/${a ** seen})`); g.fillStyle = q; g.fillRect(0, 0, W, H); };
   if (shell) glow(W, 0, Math.max(300, W * .5), shell, [[0, .7], [.35, .4], [1, 0]]);
@@ -4427,7 +4428,7 @@ let news = 0; const unread = n => { news = n; badge('w-chat', n); }, looked = ()
 chat.addEventListener('pointerdown', () => { if (news) unread(0); }, true); document.addEventListener('visibilitychange', looked); addEventListener('scroll', looked, { passive: true });
 /* Parts takes the room beside the Theme Editor, from the top of the screen down to the dock. Moved or resized by hand, it comes back as it was left. */
 let laid = null; const lie = () => ['--x', '--y', '--w', '--h'].map(p => parts.style.getPropertyValue(p)).join();
-const layParts = () => { if (flow.matches || laid && laid !== lie()) return; const d = desk.getBoundingClientRect(), s = bench.getBoundingClientRect(), beside = !bench.hidden && s.left - 36 >= innerWidth / 2, end = beside ? s.left - 12 : innerWidth - 24;
+const layParts = () => { if (flow.matches || laid && laid !== lie()) return; const d = desk.getBoundingClientRect(), s = bench.getBoundingClientRect(), beside = !bench.hidden && s.left - 36 >= 640, end = beside ? s.left - 12 : innerWidth - 24;
   const w = Math.min(1180, beside ? end - 24 : innerWidth * .74), h = Math.min(900, $('.case', dock).getBoundingClientRect().top - 34);
   Object.entries({ '--x': 24 - d.left - mid(), '--y': 24 - d.top, '--w': w, '--h': h }).forEach(([p, v]) => parts.style.setProperty(p, Math.round(v / K) + 'px')); laid = lie(); };
 /* ── Swelling: what the dock of Mac OS X was known for from its first day. A key is the larger the nearer it is to the pointer, and pushes the others
@@ -4638,18 +4639,34 @@ const toy = (() => { const w = gwin, box = $('#gscr'), out = $('#gcv'), N = 16, 
     boot: () => { if (state === 'pause') return; lamp(true); toyPaint(); if (calm.matches) { state = 'title'; t = 0; return draw(); } state = 'boot'; t = 0; draw(); go(); },
     ready: () => { measure(); if (state === 'off') { state = 'title'; t = 0; } lamp(true); toyPaint(); draw(); }, quit: () => { state = 'off'; held.clear(); lean(); reset(); lamp(false); draw(); },
     LAB: { get s() { return { state, c: me.c, r: me.r, caught: [...caught], at: meet?.at, k: meet?.k, hp: meet?.hp, time }; }, me: () => me, meet: k => { me.next = k; me.spot = 1; }, caught: a => { caught = a; }, put: s => { state = s; draw(); } } }; })();
-/* The handheld lies in the empty strip beside the mail, where the screen is wide enough to have one (from about 1720 px), and is there from the start. Elsewhere it waits in the dock and comes up over the mail's left edge.
-   Once it has been moved it stays where it was put. */
-let handAt = null; const layHand = () => { const at = () => gwin.style.getPropertyValue('--x') + gwin.style.getPropertyValue('--y'), free = $('#w-mail').getBoundingClientRect().left / K, room = !flow.matches && free >= 268 + 26; if (handAt && handAt !== at()) return room;
-  gwin.style.setProperty('--x', Math.round((room ? (free - 268) / 2 : 20) - mid()) + 'px'); gwin.style.setProperty('--y', Math.round(Math.max(24, Math.min(136, $('.case', dock).getBoundingClientRect().top / K - 474))) + 'px'); handAt = at(); return room; };
-/* A low screen: the player and the egg come up as far as they have to, but not over the upper edge of the mail. And where the browser window is made smaller, none is left outside it. Moved by hand they stay where they were put. */
-const LOW = { 'w-music': [420, 396], 'w-timer': [570, 246] }, lowAt = {}; const layLow = () => { if (flow.matches) return;
-  for (const [id, [y, h]] of Object.entries(LOW)) { const s = $('#' + id).style, now = s.getPropertyValue('--y'); if (lowAt[id] && lowAt[id] !== now) continue; s.setProperty('--y', lowAt[id] = Math.round(Math.max(150 + y - 420, Math.min(y, innerHeight - 16 - h))) + 'px'); }
-  wins.forEach(w => { if (!w.dataset.min || w.hidden || w.classList.contains('full')) return; const over = w.getBoundingClientRect().top - (innerHeight - 64); if (over > 0) w.style.setProperty('--y', Math.round(parseFloat(w.style.getPropertyValue('--y')) - over) + 'px'); }); };
-addEventListener('resize', layLow);
+/* ── The opening picture ──
+   Arranged by hand, by the designer, on a screen of 1375 by 788, and these are the measures taken from it. (Before it, a row on one line looked like a queue, and a name as wide as the page left the windows only the lower half.)
+   Mail is the middle of it, in front, close under the name, and everything else looks out from behind it: the player at the lower left, Messenger at the upper right, the Theme Editor at the lower right, down beside the dock.
+   Only the egg lies on top, across Mail's lower edge. All of them are placed from Mail's edges, so that what overlaps, and how far, is much the same on every screen.
+   A wider screen makes Mail wider. A higher one makes Mail and Messenger taller and lets the Theme Editor and the player sink, so that more of the cartridges comes free. Where there is no room for one of them it waits in the dock.
+   A window that was moved by hand stays where it was put. */
+const laidAt = {}, DEPTH = { skin: 5, chat: 6, music: 7, mail: 8, timer: 10 };
+const compose = first => { if (flow.matches) return; const W = desk.getBoundingClientRect().width, H = innerHeight, k = W / 1375, base = $('.case', dock).getBoundingClientRect().top - 17, more = base - 677, sh = bench.offsetHeight || 509, wide = W >= 1090, full = W >= 1240;
+  const mw = Math.min(cl(560, 800 * k, 1060), W - 32 - 526), px = (W - 526 - mw) / 2, mx = px + 102, mr = mx + mw, ex = mr - 104;   // 526: how far the player and the Theme Editor stand out from behind Mail, together
+  const my = 143 + more * .25, mh = cl(320, 428 + more * .45, 560), l = px + 36, f = Math.min(94.6 * cl(.6, Math.min(k, 1 + more / 677), 1.4), wide ? 999 : (ex - 24 - l) / 6.17), top = Math.max(12, my - 21 - f * .98);   // without Mail the name ends before the Theme Editor. 6.17: the width of the name in its own size
+  const ey = full ? Math.min(256 + more * .8, H - 16 - sh) : Math.max(40, base - 3 - sh);   // where Messenger is not there to be seen over it, it stays clear of the dock
+  for (const [n, v] of [['--headx', l], ['--heady', top], ['--headf', f], ['--toastr', 30]]) desk.style.setProperty(n, v.toFixed(1) + 'px');
+  const at = { mail: { '--x': mx, '--y': my, '--w': mw, '--h': mh }, chat: { '--x': mr - 107, '--y': Math.max(10, my - 111), '--w': cl(350, 375 * k, 440), '--h': cl(330, 396 + more * .4, 480) }, music: { '--x': px, '--y': Math.min(H - 458, my + mh - 90) }, timer: { '--x': mx + mw * .353 + 4, '--y': my + mh - 160 + 13 } };   // the egg stands in a box of its own size, whatever its walls
+  const has = { mail: wide, chat: full, music: ex >= px + 238, timer: wide, game: false };
+  const xy = w => w.style.getPropertyValue('--x') + w.style.getPropertyValue('--y'), put = (n, o) => { const w = $('#w-' + n); if (!first && laidAt[n] !== xy(w)) return; for (const p in o) w.style.setProperty(p, Math.round(o[p] - (p === '--x' ? mid() : 0)) + 'px'); laidAt[n] = xy(w); };
+  for (const n in at) if (has[n]) put(n, at[n]);
+  if (first) { for (const n in DEPTH) $('#w-' + n).style.setProperty('--z', DEPTH[n]);
+    // where the others come up when they are called from the dock
+    if (!has.mail) put('mail', { '--x': Math.max(16, (W - 752) / 2), '--y': Math.max(40, (base - 438) * .55), '--w': 752, '--h': 438 }); if (!has.chat) put('chat', { '--x': (W - 400) / 2, '--y': Math.max(40, base - 460) }); if (!has.music) put('music', { '--x': l, '--y': base - 396 });
+    if (!has.timer) put('timer', { '--x': (W - 227) / 2, '--y': base - 260 }); put('game', { '--x': px + 250, '--y': Math.max(24, base - 470) });
+    for (const n in has) { const w = $('#w-' + n); w.hidden = !has[n]; if (has[n]) closed.delete(w); else if (n !== 'mail') closed.add(w); }
+    bench.classList.toggle('active', !has.mail); $('#w-mail').classList.toggle('active', has.mail); }   // the light is in the window that is in front
+  { const w = bench, now = w.getBoundingClientRect(); if (!w.hidden && !w.classList.contains('full') && (first || laidAt.skin === xy(w))) { w.style.setProperty('--x', Math.round(parseFloat(w.style.getPropertyValue('--x')) + ex + 528 - now.right) + 'px'); w.style.setProperty('--y', Math.round(parseFloat(w.style.getPropertyValue('--y')) + ey - now.top) + 'px'); laidAt.skin = xy(w); } }
+  wins.forEach(w => { if (!w.dataset.min || w.hidden || w.classList.contains('full')) return; const over = w.getBoundingClientRect().top - (innerHeight - 64); if (over > 0) w.style.setProperty('--y', Math.round(parseFloat(w.style.getPropertyValue('--y')) - over) + 'px'); }); };   // where the browser window is made smaller, none is left outside it
+addEventListener('resize', () => { if (!big) requestAnimationFrame(() => compose()); });
 /* Where the keyboard is after a window has come up. */
 const HOME = { 'w-mail': '#mlist [aria-current="true"]', 'w-music': '#mcov', 'w-timer': '#tgo', 'w-game': '#gscr', 'w-parts': '.cl-tab[aria-selected="true"]', 'w-skin': '.cl-tab[aria-selected="true"]' };
-const openApp = w => { if (w === chat) return openChat(); if (w === parts && w.hidden) layParts(); if (w === gwin && w.hidden) layHand(); wake(w); lampOn(true); const h = $(HOME[w.id], w); if (h) h.focus({ preventScroll: true }); };
+const openApp = w => { if (w === chat) return openChat(); if (w === parts && w.hidden) layParts(); wake(w); lampOn(true); const h = $(HOME[w.id], w); if (h) h.focus({ preventScroll: true }); };
 const stow = (w, quit) => w === chat ? closeChat(quit) : putAway(w, quit).then(done => { if (done) appKey(w).focus({ preventScroll: true }); });
 /* About to be put away: see "The start" in pour. A moment after the pointer comes or the key goes down, so that the key itself is seen to answer first */
 { let soon = 0; const about = (w, ms) => { clearTimeout(soon); soon = setTimeout(() => pour.ready(w), ms); };
@@ -4661,22 +4678,14 @@ dock.addEventListener('click', e => { slow = e.shiftKey ? 6 : 1; const k = e.tar
 const covered = w => { const r = w.getBoundingClientRect(), z = zed(w); return APPS.some(o => { if (o === w || !seen(o) || zed(o) < z) return false; const q = o.getBoundingClientRect(); return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 12 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 12; }); };
 /* The keyboard walked into a window that lies under another: it comes up, or one would not see where one is. */
 desk.addEventListener('focusin', e => { const w = !flow.matches && e.target.closest('.win'); if (w && APPS.includes(w) && e.target.matches(':focus-visible') && covered(w)) front(w); });
-/* Where Messenger is when the page opens: over the Theme Editor if a conversation fits in there; on a lower screen over the right half of the
-   mail, where the letter is, with the list still in view, and as narrow as the two pictures at its side allow (356): without them it could be any chat; and if it would hide the mail, it waits in the dock. */
-const layChat = () => { const d = desk.getBoundingClientRect(), s = bench.getBoundingClientRect(), room = (SLOT.getBoundingClientRect().top - 12) / K - 24, put = o => Object.entries(o).forEach(([p, v]) => chat.style.setProperty(p, Math.round(v) + 'px'));
-  if (room >= 300) put({ '--x': Math.min(190, innerWidth - 416 - mid()), '--y': 24, '--w': 400, '--h': Math.min(438, room) });
-  else if (innerWidth >= 1200) put({ '--x': s.left - 12 - d.left - mid() - 356, '--y': 112, '--w': 356, '--h': Math.min(438, ($('.case', dock).getBoundingClientRect().top - 12) / K - 112) });
-  else return false;
-  return true; };
 { let was = null; const stack = () => { if (flow.matches) { leave(); was = APPS.map(w => w.hidden); APPS.forEach(w => { w.hidden = false; }); } else if (was) { APPS.forEach((w, i) => { w.hidden = was[i]; }); was = null; } lamps(); };
-  if (flow.matches) $('.cl-tab[data-p="actions"]', parts).click(); chat.hidden = !layChat(); parts.hidden = true; layLow(); gwin.hidden = !layHand(); if (!gwin.hidden) closed.delete(gwin); if (!gwin.hidden || flow.matches) toy.ready(); stack(); flow.addEventListener('change', () => { stack(); dockArt(); if (!gwin.hidden) toy.ready(); }); }
+  if (flow.matches) $('.cl-tab[data-p="actions"]', parts).click(); parts.hidden = true; compose(true); if (flow.matches) front($('#w-mail')); if (!gwin.hidden || flow.matches) toy.ready(); stack(); flow.addEventListener('change', () => { stack(); dockArt(); if (!gwin.hidden) toy.ready(); }); }
 /* Coming on. Three things come from elsewhere or take a moment: the typefaces, the print on the desk, and the first drawing of the insides (guts, a frame after the layout). When all are there the desk is shown, whole. The typefaces are not
    waited for longer than a second and a half; without them the page is in the system's until they come. The toast comes after it: it is news, not part of the furniture. */
 { const cap = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]), ft = $('#ft'), faces = ['400 16px "Space Grotesk"', '700 16px "Space Grotesk"', '500 16px "DM Mono"'];
   const type = new Promise(ok => { if (ft.media === 'all') ok(); else { ft.addEventListener('load', ok); ft.addEventListener('error', ok); } }).then(() => Promise.all(faces.map(f => document.fonts.load(f)))).catch(() => {});
   Promise.all([cap(type, 1500), cap(printed, 2500), new Promise(ok => { requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 400); })]).then(() => flood(() => { desk.classList.remove('boot'); desk.removeAttribute('aria-busy'); $('.wait').remove(); }, true)).then(() => { if (!flow.matches) setTimeout(showToast, 500); }); }
 addEventListener('resize', () => { if (!parts.hidden && big !== parts) requestAnimationFrame(layParts); });
-addEventListener('resize', () => { if (!gwin.hidden && !flow.matches) requestAnimationFrame(layHand); });   // it stands at the left edge, which comes nearer as the browser gets narrower; one that was moved by hand stays
 /* ── The glass ─────────────────────────────────────────────────────────
    What is seen through the edge of a shell, bent where that edge rolls over. Drawn with WebGL, so it is the same in every browser, on a phone too (until v208 it was an SVG filter behind the plastic, which only Chrome runs).
 
