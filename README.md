@@ -11,7 +11,7 @@ A UI made of see-through plastic, in the spirit of the clear gadgets of around 2
 This repository holds two things:
 
 - **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
-- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with two scripts. No framework, no build step. Menus, dialogs, tabs and other parts get their behaviour, such as keyboard and focus, from [UI SDK](https://ui-sdk.dev). There is also a clear case and a printed desk, for an app that should look like the demo.
+- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with two scripts. No framework, no build step. Menus, dialogs, tabs and other parts get their behaviour, such as keyboard and focus, from [UI SDK](https://ui-sdk.dev). For an app that should look and move like the demo, there are windows of clear plastic on a desk: drag them, resize them, roll them up, or let them fill the desk.
 
 ## Use the kit
 
@@ -35,9 +35,9 @@ Copy `candyglass.css`, `ui-sdk.js`, `candyglass.js` and, if you want the ready t
 
 - [The kit page](https://charlie5188.github.io/candyglass/kit/) shows every part. Each one has a key that copies its HTML.
 - [CANDYGLASS.md](kit/CANDYGLASS.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
-- [example.html](kit/example.html) is a small page to start from.
+- [example.html](kit/example.html) is a small page to start from. [example-windows.html](kit/example-windows.html) is the same for windows on a desk.
 
-![The kit page: a team table with tabs and a search field in a clear teal case on a printed desk, beside the theme panel.](docs/kit.jpg)
+![The kit page: a team table with tabs and a search field in a clear teal window on a desk, beside the theme panel.](docs/kit.jpg)
 
 ## Themes
 
@@ -51,7 +51,13 @@ Pick a ready one with `data-cl-theme`, or set your own colours:
 }
 ```
 
-The kit works out the edges, shades, print and glow from these colours. The case and the desk have a few colours of their own, all optional. See [CANDYGLASS.md](kit/CANDYGLASS.md).
+The kit works out the edges, shades, print and glow from these colours. You can also find a look in the Theme Editor of the demo, press **Copy settings**, and hand the text to the kit:
+
+```js
+Candyglass.theme({"tint":"grape","body":"one","clarity":64,"frost":8});
+```
+
+The windows and the desk have more settings, all optional. See [CANDYGLASS.md](kit/CANDYGLASS.md).
 
 ## Browsers
 
@@ -61,7 +67,7 @@ Built and tested in Chrome and Safari 27 on a Mac. The demo is also tested in th
 
 The demo is a design study. Its mail, chats and people are made up, syncing and uploads are simulated, and nothing leaves your browser. The five songs were arranged for this page; it loads one only when you play it. In the film, the middle part shows the real page; the night and the sunlight at both ends were added to it.
 
-The kit is version 0.2, and the UI SDK in it is a beta. Names of classes and variables may still change. If you used 0.1, see ["From 0.1 to 0.2"](kit/CANDYGLASS.md#from-01-to-02).
+The kit is version 0.3, and the UI SDK in it is a beta. Names of classes and variables may still change. If you used 0.1, see ["From 0.1 to 0.2"](kit/CANDYGLASS.md#from-01-to-02). In the kit, a window does not remember its place when the page is loaded again.
 
 ## Credits and license
 

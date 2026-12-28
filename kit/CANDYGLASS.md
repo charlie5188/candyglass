@@ -1,7 +1,7 @@
 # Candyglass UI
 
 Opaque plastic for what you work with, see-through plastic for the case and for what lies on top.
-Plain HTML with classes: one stylesheet, two scripts, no framework and no build step. This is version 0.2.
+Plain HTML with classes: one stylesheet, two scripts, no framework and no build step. This is version 0.3.
 This file is written for people and for AI agents. Read "Rules" before you build a screen.
 
 ## Set up
@@ -36,15 +36,56 @@ For colours of your own, set these on `:root`, after candyglass.css. Everything 
 | `--cl-surface` | The ground of the page. Usually `light-dark(#fff, #1b1b1d)`. |
 | `--cl-key` | The keys. |
 | `--cl-key-tone` | `dark` or `light`. Only if the keys are of the other tone than the page, such as black keys on white. |
-| `--cl-shell` | The clear plastic of menu, popover, dialog and toast. |
+| `--cl-shell` | The clear plastic of menu, popover, dialog and toast, and of the case and window if they have no colour of their own. |
 | `--cl-danger` | What cannot be undone, and what went wrong. If Primary is red or pink, make it an amber such as `#f2c230`. |
 
 `cl-small` and `cl-large` change the size of a part, or of everything inside the element they stand on.
 A piece of a page with colours of its own gets the class `cl-theme` and the variables in its `style`.
 
+### Settings from the demo
+
+The Theme Editor of the [demo](https://charlie5188.github.io/candyglass/) has a key "Copy settings". The kit understands that text as it is:
+
+```html
+<script src="candyglass.js"></script>
+<script>Candyglass.theme({"tint":"grape","body":"one","clarity":64,"frost":8})</script>
+```
+
+- It sets the variables below on `<html>`, or on the element you give as a second argument. `Candyglass.theme(null)` takes them off again.
+- What the text leaves out gets the value the demo starts with.
+- To have CSS instead of a script, open the kit page, press "Paste settings" in its theme panel, and then "Copy theme".
+- Not taken over, because the kit has no such thing: the picture on the desk, the fine texture of the keys, and the sounds. The demo's "Rim" body becomes a title bar with a plastic of its own.
+
+## Desk and window
+
+For an app that should look and move like the demo: windows of clear plastic on a desk. An ordinary website does not need them. `example-windows.html` is a page to start from.
+
+```html
+<body class="cl-page cl-desk">
+  <main class="cl-case cl-window" id="mail" aria-label="Mail" data-cl-min="420,300" style="left: 80px; top: 60px; width: 720px; height: 460px">
+    <header class="cl-bar"><h1>Mail</h1> … a field, the main key … </header>
+    <div class="cl-panes" style="grid-template-columns: 150px 1fr">
+      <nav class="cl-open cl-tabs cl-vertical"> … </nav>
+      <div class="cl-plate"> … </div>
+    </div>
+  </main>
+  <section class="cl-case cl-window" id="note" aria-label="Note" data-cl-fixed hidden style="left: 700px; top: 300px; width: 280px; height: 220px"> … </section>
+  <button class="cl-button" type="button" data-cl-open="note">Show note</button>
+```
+
+- `cl-window` stands directly inside a `cl-desk`, or in any element with `position: relative`. You give it a place and a size in its `style`.
+- The script does the rest: people drag a window by any part of its plastic, pull at its edges and corners, and touch it to bring it to the front. A plate, a key or a field does not start a drag.
+- Three keys stand in the top edge: close, roll up to the title, and fill the desk. A double click on the title bar rolls up too. Esc leaves the full size.
+- `data-cl-min="420,300"` is the least width and height. `data-cl-fixed` keeps the size; the third key is then dead.
+- `data-cl-open="id"` on a button opens a window, or brings it to the front. From a script: `Candyglass.open('id')`, `Candyglass.close('id')`. Always leave a way to open a window again that can be closed.
+- Before it acts, a window sends `cl-close`, `cl-roll` or `cl-zoom`. `event.preventDefault()` stops it, for example to save first, or to shrink the window into a dock of your own.
+- `cl-panes` puts several plates side by side. `cl-open` is a part of it without a plate, such as a list of folders. It stands on the inside of the window.
+- At 860 px or less, windows are parts of the page, one below the other, without the three keys.
+- The place of a window is not kept when the page is loaded again. Keep it yourself if your app needs it.
+
 ## Desk and case
 
-For an app that should look like the demo: a case of clear plastic that lies on a printed desk. An ordinary website does not need it.
+The same shell where nothing has to move: one app that fills the page, or a panel beside it.
 
 ```html
 <body class="cl-page cl-desk">
@@ -63,12 +104,14 @@ For an app that should look like the demo: a case of clear plastic that lies on 
 - `cl-desk` is the ground. On `<body>` it stays in place while the page scrolls. It can also be a part of a page.
 - `cl-case` holds the app. You set its width and margin. Give it room on all sides, or the desk does not show.
 - `cl-bar` is the title bar. It comes first. A theme can give it a plastic of its own.
-- `cl-plate` is solid and holds what people read and work with. For several plates side by side, put them in one `div` with a grid. Only a title, tabs and a few keys may stand on the plastic itself.
+- `cl-plate` is solid and holds what people read and work with. For several plates side by side, put them in a `cl-panes`. Only a title, tabs and a few keys may stand on the plastic itself.
 - Put `cl-table-scroll` around a wide table, inside the plate.
 
-The ready themes set all of this. For a theme of your own, these are the variables. None of them is needed:
+### Plastic, inside and light
 
-| Variable | What it colours |
+The ready themes set all of this. For a theme of your own, these are the variables. None of them is needed. The easiest way to find values is the Theme Editor of the demo.
+
+| Variable | What it does |
 |---|---|
 | `--cl-case` | The plastic of the case. If you do not set it, it is `--cl-shell`. |
 | `--cl-solid` | How much colour the plastic has, from 0 (clear) to 1 (opaque). |
@@ -76,6 +119,14 @@ The ready themes set all of this. For a theme of your own, these are the variabl
 | `--cl-plate` | The plates. |
 | `--cl-board` | The inside of the case, which shows through the plastic. |
 | `--cl-desk` | The desk. |
+| `--cl-edge` | How wide the clear edge is: 28px. |
+| `--cl-frost` | How hazy the plastic is, from 0 to 1. |
+| `--cl-case-bend` | How strongly the edge bends what lies behind it. |
+| `--cl-fringe`, `--cl-fringe-from` | The thin line of colour where the edge bends something with much contrast: how strong, and from which contrast on. 0 for none. |
+| `--cl-ribs`, `--cl-rib-width`, `--cl-rib-reach` | The ribs in the plastic: how clearly they show, how thick they are, and how far they reach in. |
+| `--cl-detail`, `--cl-marks` | How clearly the board inside shows, and how much is printed on it. |
+| `--cl-vents` | The slots beside the title: `var(--cl-slots)`, `var(--cl-holes)`, `var(--cl-grip)` or `none`. |
+| `--cl-light-angle`, `--cl-light-height`, `--cl-light-spread`, `--cl-light-strength` | The lamp over the desk. |
 | `--cl-bar-tone`, `--cl-bay-tone`, `--cl-plate-tone` | `dark` or `light`: the tone of the title bar, of the plastic below it, and of the plates. Set it if it is not the tone of the page, so that text stays readable. |
 
 ## Colours to read
@@ -91,7 +142,7 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 5. **Never colour alone.** Danger always comes with its sign or with words.
 6. **Say what to do.** An error says how to put it right. An empty place says what will be there. A key says what it does: "Delete", not "OK".
 7. **Undo before asking.** If it can be undone, do it and offer Undo in a toast. Use `Candyglass.confirm` only for what cannot.
-8. **Few plates.** Space first, then a separator, then a card. No card inside a card, and one case on a screen.
+8. **Few plates.** Space first, then a separator, then a card. No card inside a card. One case on a screen, or a few windows.
 9. **Use the real element.** `button`, `a`, `input`, `details`, and the `ui-` tags as they stand in "Parts". They bring the keyboard, forms and screen readers with them. No `div` that acts as a button.
 10. **Do not restyle parts.** No own background, border, radius or shadow on a `cl-` element. Lay them out from outside.
 11. A key with only an icon needs `aria-label`, and a tooltip that shows it.
@@ -117,6 +168,7 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 | Tell about something that stays true | Alert | Toast |
 | A question that must be answered | Dialog | Popover |
 | A whole app that looks like a gadget | Case on a desk | Card |
+| Several tools in use at the same time | Windows on a desk | Dialogs |
 
 ## Script
 
@@ -150,15 +202,47 @@ The edge of clear plastic bends what lies behind it. No browser lets a page do t
 - Without WebGL, or if a person has asked for less transparency, the plastic is only coloured and hazy. Everything else works.
 - `--cl-bend` on a part says how strong the edge bends, in parts of its width: 0.53 if it is not set.
 
+## From 0.2 to 0.3
+
+The HTML is the same. Case, menu, popover, dialog and toast are drawn like the windows of the demo now, with a thicker edge, ribs and a coloured shadow, so give a case a little more room. New: windows, `cl-panes`, `cl-open`, `Candyglass.theme` and the variables under "Plastic, inside and light".
+
 ## From 0.1 to 0.2
 
 Menu, split button, select, combobox, number field, toggle, tabs, tooltip, dialog and popover are now UI SDK elements. Their HTML from 0.1 does not work any more: copy it anew from "Parts". `data-cl-tip`, `data-cl-step`, `data-cl-free`, `cl-end` and the event `cl-change` are gone. A plain `<select class="cl-select">` still works. Colours, themes and all other parts are the same.
 
 ## Parts
 
+### Window
+
+An app as in the demo. Drag it by any clear part, pull at an edge or a corner, press a key at its top edge to close it, roll it up or let it fill the desk. On a phone, windows become parts of the page, one below the other.
+
+```html
+<div class="cl-desk" style="height: 460px; border-radius: 18px">
+  <section class="cl-case cl-window" id="mail" aria-label="Mail" style="left: 5%; top: 40px; width: 76%; height: 350px" data-cl-min="420,240">
+    <header class="cl-bar"><h2>Mail</h2><button class="cl-button cl-primary" type="button">New mail</button></header>
+    <div class="cl-panes" style="grid-template-columns: 140px minmax(0, 1fr)">
+      <nav class="cl-open cl-tabs cl-vertical" aria-label="Folders">
+        <a class="cl-tab" href="#window" aria-current="page">Inbox</a>
+        <a class="cl-tab" href="#window">Starred</a>
+        <a class="cl-tab" href="#window">Sent</a>
+      </nav>
+      <div class="cl-plate">
+        <h3>Shell sample B</h3>
+        <p>The walls are 2.4 mm now, and the edge catches the light.</p>
+        <button class="cl-button" type="button" data-cl-open="note">Show note</button>
+      </div>
+    </div>
+  </section>
+  <section class="cl-case cl-window" id="note" aria-label="Note" data-cl-fixed style="left: calc(95% - 260px); top: 210px; width: 260px; height: 200px">
+    <header class="cl-bar"><h2>Note</h2></header>
+    <div class="cl-plate"><p>Ask Hana about the ribs.</p></div>
+  </section>
+</div>
+```
+
 ### Case
 
-For a whole app that should look like the demo. The case is clear, so it needs the desk behind it. What people read and work with lies on a solid plate. An ordinary website needs neither.
+The same shell where nothing has to move: one app that fills the page, or a panel beside it. It is clear, so it needs the desk behind it. What people read and work with lies on a solid plate.
 
 ```html
 <div class="cl-desk" style="padding: 44px 8%; border-radius: 18px">

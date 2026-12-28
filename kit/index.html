@@ -29,7 +29,7 @@ main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:72px}
 td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}.wearing{display:flex;justify-content:space-between;align-items:baseline}.wearing output{font-size:14px;color:var(--cl-ink-2)}
 /* A theme shows its three colours: keys, shell, Primary. */
-.swatch{position:relative;height:40px;padding:0;border:0;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(90deg,var(--cl-key) 50%,var(--cl-shell) 50%);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
+.swatch{forced-color-adjust:none;position:relative;height:40px;padding:0;border:0;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(90deg,var(--cl-key) 50%,var(--cl-shell) 50%);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
 .swatch::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:var(--cl-primary);box-shadow:0 0 0 2px var(--cl-surface)}
 .swatch[aria-pressed="true"]{outline:2px solid var(--cl-ink);outline-offset:2px}.swatch:focus-visible{outline:2px solid var(--cl-primary);outline-offset:2px}
 .colours{display:grid;gap:10px;margin:0 0 18px;font-size:14px}.colours label{display:flex;align-items:center;gap:10px;cursor:pointer}.colours span{flex:1}
@@ -52,9 +52,10 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 .ground{position:absolute;inset:0 calc(50% - 50vw) auto;height:var(--first,860px);z-index:0}
 .first{grid-column:1/3;position:relative;z-index:1;padding:44px 0 72px}.first h1{margin:0;font-size:64px;line-height:1;letter-spacing:-.035em}.first>p{margin:12px 0 0;max-width:36em;font-size:17px;font-weight:500}.first .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
-.first .cl-case{margin-top:30px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
+.windows{position:relative;height:660px;margin-top:30px}.closed{position:absolute;left:0;bottom:0;display:flex;gap:10px}.todo{display:grid;align-content:start;gap:4px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
 .wrap>nav,.wrap>main{margin-top:56px}
 @media (max-width:1180px){.first{grid-column:1/-1;padding-bottom:40px}.side{grid-column:1/-1;grid-row:auto;order:0;margin:0 0 48px}.top,.side{order:0}}
+@media (max-width:860px){.windows{height:auto}.closed{position:static}}
 @media (max-width:760px){.app .cl-bar h2{flex-basis:100%}.app .cl-bar .cl-field{flex:1 1 140px}.first h1{font-size:46px}.wrap>main{margin-top:0}}
 </style>
 </head>
@@ -75,7 +76,8 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 <div class="wrap">
 <div class="cl-desk ground" aria-hidden="true"></div>
 <section class="first" id="use"><h1>Candyglass UI</h1><p>See-through plastic for the case, opaque plastic for what you press. A stylesheet and two scripts, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/candyglass">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/candyglass/blob/main/kit/CANDYGLASS.md">Guide</a></p>
-<div class="cl-case app">
+<div class="windows"><div class="closed"><button class="cl-button" type="button" data-cl-open="w-team" hidden>Open Team</button><button class="cl-button" type="button" data-cl-open="w-todo" hidden>Open To do</button></div>
+<div class="cl-case cl-window app" id="w-team" data-cl-min="420,300" style="left:0;top:0;width:calc(100% - 64px);height:584px">
   <header class="cl-bar"><h2>Team</h2>
       <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
       <ui-dialog-trigger for="a-invite"><button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button></ui-dialog-trigger>
@@ -102,16 +104,28 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   </div>
   </ui-tabs>
 </div>
+<div class="cl-case cl-window" id="w-todo" data-cl-fixed style="left:calc(100% - 308px);top:360px;width:308px;height:284px">
+  <header class="cl-bar"><h2>To do</h2></header>
+  <div class="cl-plate todo">
+    <label class="cl-checkbox"><input type="checkbox" checked>Order shell samples</label>
+    <label class="cl-checkbox"><input type="checkbox">Call Studio Kiln</label>
+    <label class="cl-checkbox"><input type="checkbox">Invite Leo</label>
+  </div>
+</div>
+</div>
 <ui-menu id="a-menu"><ui-menu-content class="cl-menu" align="end" aria-label="Member" hidden><ui-menu-item class="cl-item" value="role"></ui-menu-item><ui-menu-item class="cl-item" value="mail">Copy email address</ui-menu-item><ui-menu-separator class="cl-separator"></ui-menu-separator><ui-menu-item class="cl-item cl-danger" value="out">Remove from team…</ui-menu-item></ui-menu-content></ui-menu>
 <ui-dialog id="a-invite"><ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop><ui-dialog-content class="cl-dialog" hidden><form id="a-form" novalidate><div class="cl-plate"><ui-dialog-title>Invite to the team</ui-dialog-title>
   <label class="cl-label" for="a-mail">Email address</label><div class="cl-field"><input id="a-mail" name="mail" type="email" required autocomplete="off" aria-errormessage="a-me"></div><p class="cl-help cl-error" id="a-me">Enter an email address, such as name@example.com.</p>
   <ui-select name="role" default-value="Member"><ui-select-label class="cl-label" style="margin-top:20px">Role</ui-select-label><ui-select-trigger><button class="cl-select" type="button"><ui-select-value></ui-select-value></button></ui-select-trigger><ui-select-content class="cl-menu" hidden><ui-select-item class="cl-item" value="Member">Member</ui-select-item><ui-select-item class="cl-item" value="Admin">Admin</ui-select-item><ui-select-item class="cl-item" value="Guest">Guest</ui-select-item></ui-select-content></ui-select>
 </div><div class="cl-actions"><ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close><button class="cl-button cl-primary" type="submit"><i class="cl-spinner"></i>Send invite</button></div></form></ui-dialog-content></ui-dialog>
+<ui-dialog id="s-paste"><ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop><ui-dialog-content class="cl-dialog" initial-focus="textarea" hidden><form id="s-form" novalidate><div class="cl-plate"><ui-dialog-title>Paste settings from the demo</ui-dialog-title>
+  <div class="cl-field"><textarea id="s-text" rows="6" spellcheck="false" aria-label="Settings" placeholder='{"tint":"teal","clarity":32, …}' aria-errormessage="s-err"></textarea></div><p class="cl-help cl-error" id="s-err">These are not settings from the demo. Press Copy settings in its Theme Editor and paste them here.</p>
+</div><div class="cl-actions"><ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close><button class="cl-button cl-primary" type="submit">Use settings</button></div></form></ui-dialog-content></ui-dialog>
 <ui-tooltip id="tips"><ui-tooltip-content class="cl-tooltip" hidden></ui-tooltip-content></ui-tooltip>
 </section>
 
 <nav aria-label="Parts"><div class="cl-tabs cl-vertical">
-<a class="cl-tab" href="#start" aria-current="page">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#layout">Desk and case</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
+<a class="cl-tab" href="#start" aria-current="page">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#layout">Desk and window</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
 </div></nav>
 
 <main>
@@ -140,6 +154,9 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 <li><i style="--c:var(--cl-surface)"></i><b>Surface</b><span>The ground of the page.</span></li>
 <li><i style="--c:var(--cl-danger)"></i><b>Danger</b><span>What cannot be undone, and what went wrong. Amber if Primary is red.</span></li>
 </ul>
+<h3 class="sub">Settings from the demo</h3>
+<p>Find a look in the Theme Editor of the <a href="https://charlie5188.github.io/candyglass/" style="color:inherit">demo</a>, press Copy settings there, and hand the text to the kit. It takes over the plastic, the colours, the light and the refraction. To turn it into CSS, press Paste settings in the theme panel of this page and then Copy theme.</p>
+<pre class="code"><code>&lt;script>Candyglass.theme({"tint":"grape","body":"one","clarity":64,"frost":8})&lt;/script></code></pre>
 <h3 class="sub">Sizes</h3>
 <div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Class</th><th class="cl-number">Text</th><th class="cl-number">Key height</th><th>For</th></tr></thead><tbody>
 <tr><th scope="row">cl-small</th><td class="cl-number">14 px</td><td class="cl-number">28 px</td><td>Tools with much on one screen</td></tr>
@@ -157,8 +174,31 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 </ol>
 </section>
 
-<section class="group" id="layout"><h2>Desk and case</h2>
-<section class="part" id="case"><header><div><h3>Case</h3><p>For a whole app that should look like the demo. The case is clear, so it needs the desk behind it. What people read and work with lies on a solid plate. An ordinary website needs neither.</p></div></header><div class="demo">
+<section class="group" id="layout"><h2>Desk and window</h2>
+<section class="part" id="window"><header><div><h3>Window</h3><p>An app as in the demo. Drag it by any clear part, pull at an edge or a corner, press a key at its top edge to close it, roll it up or let it fill the desk. On a phone, windows become parts of the page, one below the other.</p></div></header><div class="demo">
+  <div class="cl-desk" style="height: 460px; border-radius: 18px">
+    <section class="cl-case cl-window" id="mail" aria-label="Mail" style="left: 5%; top: 40px; width: 76%; height: 350px" data-cl-min="420,240">
+      <header class="cl-bar"><h2>Mail</h2><button class="cl-button cl-primary" type="button">New mail</button></header>
+      <div class="cl-panes" style="grid-template-columns: 140px minmax(0, 1fr)">
+        <nav class="cl-open cl-tabs cl-vertical" aria-label="Folders">
+          <a class="cl-tab" href="#window" aria-current="page">Inbox</a>
+          <a class="cl-tab" href="#window">Starred</a>
+          <a class="cl-tab" href="#window">Sent</a>
+        </nav>
+        <div class="cl-plate">
+          <h3>Shell sample B</h3>
+          <p>The walls are 2.4 mm now, and the edge catches the light.</p>
+          <button class="cl-button" type="button" data-cl-open="note">Show note</button>
+        </div>
+      </div>
+    </section>
+    <section class="cl-case cl-window" id="note" aria-label="Note" data-cl-fixed style="left: calc(95% - 260px); top: 210px; width: 260px; height: 200px">
+      <header class="cl-bar"><h2>Note</h2></header>
+      <div class="cl-plate"><p>Ask Hana about the ribs.</p></div>
+    </section>
+  </div>
+</div></section>
+<section class="part" id="case"><header><div><h3>Case</h3><p>The same shell where nothing has to move: one app that fills the page, or a panel beside it. It is clear, so it needs the desk behind it. What people read and work with lies on a solid plate.</p></div></header><div class="demo">
   <div class="cl-desk" style="padding: 44px 8%; border-radius: 18px">
     <div class="cl-case">
       <header class="cl-bar"><h2>Notes</h2><button class="cl-button cl-primary" type="button">New note</button></header>
@@ -496,6 +536,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
   <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
+  <div class="cl-actions" style="margin-top:8px"><ui-dialog-trigger for="s-paste" style="flex:1;display:grid"><button class="cl-button cl-ghost" type="button">Paste settings…</button></ui-dialog-trigger></div>
 </div></div></aside>
 </div>
 
@@ -524,28 +565,34 @@ for (const [demo, code] of CODE) { const b = document.createElement('button'); b
 
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
 const THEMES = [['', 'Default'], ...'bondi atomic-purple clear strawberry jewel dot-matrix ice tangerine glyph model-kit hotline lime cartridge watermelon sixteen-bit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
-const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger', 'case', 'solid', 'case-2', 'solid-2', 'plate', 'board', 'desk', 'bar-tone', 'bay-tone', 'plate-tone'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-let worn = 'bondi', look = 'light', own = {};
-const value = k => getComputedStyle(root).getPropertyValue('--cl-' + k).trim();
+const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger', 'case', 'solid', 'case-2', 'solid-2', 'plate', 'board', 'desk', 'bar-tone', 'bay-tone', 'plate-tone', 'edge', 'frost', 'case-bend', 'fringe', 'fringe-from', 'ribs', 'rib-width', 'rib-reach', 'detail', 'marks', 'vents', 'light-angle', 'light-height', 'light-spread', 'light-strength'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+let worn = 'bondi', look = 'light', own = {}, pasted = false;
+const value = k => { const v = getComputedStyle(root).getPropertyValue('--cl-' + k).trim(); return k === 'vents' ? ['slots', 'holes', 'grip'].filter(n => value(n) === v).map(n => `var(--cl-${n})`)[0] || 'none' : v; };
 const hex = k => { const e = document.createElement('i'); e.style.color = `var(--cl-${k})`; document.body.append(e); paper.fillStyle = getComputedStyle(e).color; e.remove(); paper.fillRect(0, 0, 1, 1); return '#' + [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), dark = h => { const [r, g, b] = rgb(h).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .3; };
 const red = h => { const [r, g, b] = rgb(h), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (hi !== r || d < .3) return false; const a = 60 * (g - b) / d; return a < 16 && a > -45; };   // too near to danger to be told from it
 function wear() {
   if (worn) root.dataset.clTheme = worn; else delete root.dataset.clTheme; root.style.colorScheme = look;
   for (const k of KEYS) root.style.removeProperty('--cl-' + k); for (const k in own) root.style.setProperty('--cl-' + k, own[k]);
-  if (own.case) {   // what is written on the plastic stays readable, whatever colour was picked
+  if (own.case && !pasted) {   // what is written on the plastic stays readable, whatever colour was picked
     const a = rgb(hex('case')), b = rgb(hex('board')), on = '#' + a.map((v, i) => Math.round((v + b[i]) * 127.5).toString(16).padStart(2, '0')).join('');
     for (const k of ['bar-tone', 'bay-tone']) root.style.setProperty('--cl-' + k, own[k] = dark(on) ? 'dark' : 'light');
   }
   for (const i of $$('#colours input')) { i.value = hex(i.dataset.k); i.previousElementSibling.value = i.value; }
   $$('#themes button').forEach(b => b.ariaPressed = String(b.dataset.id === worn && !Object.keys(own).length)); $('#worn').value = Object.keys(own).length ? 'Your own' : THEMES.find(t => t[0] === worn)[1];
 }
-for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.onclick = () => { worn = id; own = {}; wear(); }; $('#themes').append(tipped(b, name)); }
+for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.onclick = () => { worn = id; own = {}; pasted = false; wear(); }; $('#themes').append(tipped(b, name)); }
 $('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value; if (k === 'surface') { const other = (root.style.colorScheme = look === 'light' ? 'dark' : 'light', hex('surface')); own.surface = look === 'light' ? `light-dark(${v}, ${other})` : `light-dark(${other}, ${v})`; } else own[k] = v;
-  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
+  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; pasted = false; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
 $$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
 $$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
-$('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after candyglass.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: light dark;\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
+/* The settings of the demo become the same variables as any theme, so they can be changed further here and copied as CSS */
+$('#s-form').onsubmit = e => { e.preventDefault(); const t = $('#s-text'), bad = () => { t.ariaInvalid = 'true'; t.focus(); }; let v; try { const s = JSON.parse(t.value); if (!('tint' in s || 'clarity' in s)) return bad(); v = Candyglass.theme(s); Candyglass.theme(null); } catch { return bad(); }
+  look = v['color-scheme']; $(`[name="look"][value="${look}"]`).checked = true; worn = ''; pasted = true; own = {}; for (const k in v) if (k.startsWith('--cl-')) own[k.slice(5)] = v[k]; wear(); t.ariaInvalid = null; t.value = ''; $('#s-paste').api.close(); Candyglass.toast('Settings in use'); };
+$('#s-text').oninput = e => { e.target.ariaInvalid = null; };
+/* a window that was closed leaves a key on the desk to bring it back */
+const kept = () => $$('.closed button').forEach(b => { const off = !$("#" + b.dataset.clOpen).hidden; if (b.hidden !== off) b.hidden = off; }); new MutationObserver(kept).observe($('.windows'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+$('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after candyglass.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: ${pasted ? look : 'light dark'};\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
 wear();
 { const first = $('.first'), fit = () => $('.wrap').style.setProperty('--first', first.offsetHeight + 'px'); new ResizeObserver(fit).observe(first); }
 const spy = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) $$('.wrap>nav a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -75% 0px' }); $$('.group').forEach(g => spy.observe(g));

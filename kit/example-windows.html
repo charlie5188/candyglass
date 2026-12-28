@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-cl-theme="bondi" style="color-scheme:light dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candyglass UI: windows to start from</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="candyglass.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body class="cl-page cl-desk">
+<main class="cl-case cl-window" id="mail" aria-label="Mail" data-cl-min="480,300" style="left:6vw;top:80px;width:720px;height:440px">
+  <header class="cl-bar"><h1>Mail</h1><button class="cl-button cl-primary" type="button">New mail</button></header>
+  <div class="cl-panes" style="grid-template-columns:150px minmax(0,1fr)">
+    <nav class="cl-open cl-tabs cl-vertical" aria-label="Folders">
+      <a class="cl-tab" href="#inbox" aria-current="page">Inbox</a>
+      <a class="cl-tab" href="#starred">Starred</a>
+      <a class="cl-tab" href="#sent">Sent</a>
+    </nav>
+    <div class="cl-plate">
+      <h2>Shell sample B</h2>
+      <p>The walls are 2.4 mm now, and the edge catches the light.</p>
+      <button class="cl-button" type="button" data-cl-open="note">Show note</button>
+    </div>
+  </div>
+</main>
+<section class="cl-case cl-window" id="note" aria-label="Note" data-cl-fixed style="left:calc(6vw + 600px);top:340px;width:300px;height:220px">
+  <header class="cl-bar"><h2>Note</h2></header>
+  <div class="cl-plate"><p>Ask Hana about the ribs.</p></div>
+</section>
+<!-- A window that can be closed needs a way back. -->
+<button class="cl-button" type="button" data-cl-open="mail" style="position:absolute;left:6vw;top:24px">Mail</button>
+<script src="ui-sdk.js"></script>
+<script src="candyglass.js"></script>
+<!-- A look from the demo: press "Copy settings" in its Theme Editor and paste the text between the brackets.
+<script>Candyglass.theme({"tint":"grape","body":"one","clarity":64,"frost":8})</script> -->
+</body>
+</html>
