@@ -137,7 +137,8 @@ img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){color-scheme:dark} }
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
-html,body{height:100%}
+html,body{height:100%;margin:0}
+@media (min-width:861px){html{overflow:hidden;overscroll-behavior:none}}   /* a desk is as large as the screen and does not move: on a low screen the windows make room (layLow), the page never scrolls. A stack of windows, on a phone, does */
 body{background:var(--desk);color:var(--desk-ink);font-family:var(--cl-font);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -145,7 +146,7 @@ button{cursor:pointer}
 /* ── Desk ─────────────────────────────────────────────────────────────
    The desk is the one stacking context every shell blends into, so a .win must never create
    its own (no transform, opacity, filter, z-index or containment on .win itself). */
-.desk{position:relative;isolation:isolate;overflow:hidden;min-height:max(100%,800px);--k:1;--mx:0;--thick:19px;--cl-th:228;--cl-tc:0;--tk:1;--tl:.962;--cl-th2:228;--cl-tc2:0;--tk2:0;--tl2:.962;   /* the shell's colour, and that of its second plastic (Body: Rim, Top) */
+.desk{position:relative;isolation:isolate;overflow:clip;min-height:100%;--k:1;--mx:0;--thick:19px;--cl-th:228;--cl-tc:0;--tk:1;--tl:.962;--cl-th2:228;--cl-tc2:0;--tk2:0;--tl2:.962;   /* the shell's colour, and that of its second plastic (Body: Rim, Top) */
   /* --thick is how thick the shell is: the wall around the modules, the width of the rounded edge, and with them the corner radius and the size of the posts.
      The plastic has two properties that do not depend on each other, and a knob for each (setShell in the script):
      --clr  Clarity: how transparent it is, from solid to colourless glass, whatever its colour. Two things go as it clears, one after
@@ -207,7 +208,7 @@ button{cursor:pointer}
 /* A window behind is on standby: the board goes dark and its lamps are down to a glimmer, so you can see where you were in it but
    not take it for the window you are in. What says "on" or "how much" (Primary) stays as it is: that is still true.
    Only while the windows lie over each other; stacked in a narrow page they are all in front. */
-@media (min-width:861px){ .win[data-min]{transition:--cl-pw .3s ease-out} .win[data-min]:not(.active){--cl-pw:.22;--hk:50%;--cl-lamp0:light-dark(color-mix(in oklab,oklab(from var(--cl-accent) min(l,.7) a b) 46%,#b9b9bd),rgba(255,255,255,.42));--cl-lampg0:transparent} }
+@media (min-width:861px){ .win:is([data-min],.bar){transition:--cl-pw .3s ease-out} .win:is([data-min],.bar):not(.active){--cl-pw:.22;--hk:50%;--cl-lamp0:light-dark(color-mix(in oklab,oklab(from var(--cl-accent) min(l,.7) a b) 46%,#b9b9bd),rgba(255,255,255,.42));--cl-lampg0:transparent} }
 .win,.pop{--cl-lamp:var(--cl-lamp0);--cl-lamp-glow:var(--cl-lampg0)}
 @supports (corner-shape:squircle){.desk{--sqk0:2;--sqs:1.6}}
 .win>*,.spec,.cast::before,.cast::after,.guts s,.dye::before,.dye::after,.guts::before,.guts::after,.guts i::before,.guts i::after,.case::before,.case::after,.grip,.plate,.plate::before,.cl-row{corner-shape:superellipse(var(--sqk))}
@@ -233,7 +234,7 @@ button{cursor:pointer}
   --cl-u:color-mix(in oklab,var(--dyo) calc(var(--pgo)*100%),color-mix(in oklab,var(--vc) calc(var(--fgo)*var(--va)*100%),var(--ub)));color-scheme:var(--tone-b);
   --s-ink:color-mix(in oklab,light-dark(#000,#fff) calc(var(--cl-mid)*100%),light-dark(#151517,#f2f2ef));--s-ink2:color-mix(in oklab,var(--s-ink) min(100%,calc(var(--cl-mid)*115%)),light-dark(oklab(from var(--cl-u) .365 calc(a*.6) calc(b*.6)),oklab(from var(--cl-u) .82 calc(a*.4) calc(b*.4))));--s-ink3:color-mix(in oklab,var(--s-ink) calc(var(--cl-mid)*60%),light-dark(oklab(from var(--cl-u) .53 calc(a*.6) calc(b*.6)),oklab(from var(--cl-u) .67 calc(a*.4) calc(b*.4))));
   --s-soft:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--s-shade:light-dark(rgba(0,0,0,.17),rgba(0,0,0,.5));--s-lip:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.07))}
-.fdr b,.dial,.knb b{--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
+.cl-scrollbar b,.dial,.knb b{--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
 .knb i::after{color-scheme:var(--cl-key-tone)}
 .desk .case,.plate,.open{--cl-slot:light-dark(oklab(from var(--cl-u) calc(l - .15) calc(a*1.3) calc(b*1.3)),oklab(from var(--cl-u) calc(l*.5) calc(a*.5) calc(b*.5)));   /* a light slot that is off */
   --cl-well:light-dark(oklab(from var(--cl-u) calc(l - .135) calc(a*1.3) calc(b*1.3)),oklab(from var(--cl-u) calc(l*.35) calc(a*.4) calc(b*.4)));}
@@ -256,9 +257,8 @@ button{cursor:pointer}
 :root[data-pic] .head{color:var(--head-ink);text-shadow:0 0 .4em var(--head-sh)}:root[data-pic] .head .cap{visibility:hidden}   /* read off the part of the picture under the title (headInk in the script). The small line above it goes: no ink reads at that size on a busy photo */
 /* What makes clear plastic look clear is seeing something bent in it, and for that there has to be something to bend. The desk is a printed sheet: one large disc in Primary that comes in from the lower left corner, a breath of the shell's colour
    in the upper right, a field of crosses, and all of it, the bare paper too, in the dots of a colour print (see "The print" in the script). .paper itself is only the sheet. --mk: the shell's colour, where Primary is black or white (setMark).
-   Only the wall of a shell lets the desk through, a strip no wider than a finger, and its haze and colour take most of the contrast away: a cross faint enough for the desk was gone in there. So the crosses under a shell are drawn again,
-   much stronger, in the picture of the desk that the shells look up in (see lay in "The glass"). They come out about as faint as on the bare desk, only bent. The dots need no such help. The pattern starts from the middle of the top edge, as the windows do. */
-.paper svg{position:absolute;width:0;height:0}#plus3 path{stroke:light-dark(rgb(20 20 25/.095),rgb(255 255 255/.15))}#plus2 path{stroke:light-dark(rgb(20 20 25/calc(.32 + min(.3,var(--frs)*2.2))),rgb(255 255 255/calc(.28 + min(.3,var(--frs)*2.2))))}   /* the more haze, the stronger */
+   What a shell shows of the desk is the desk as it is: nothing is drawn stronger for it. The pattern starts from the middle of the top edge, as the windows do. */
+.paper svg{position:absolute;width:0;height:0}#plus3 path{stroke:light-dark(rgb(20 20 25/.095),rgb(255 255 255/.15))}
 .paper path{stroke-width:8}
 /* Opening. The page is a lot to draw, and it used to show all of it: first the bare parts in a heap, then shells with nothing in them, then the boards, then the print. Now there is an empty desk until the last of it is there (see "Coming on" at
    the end of the script), and then everything comes at once, with the wave a change of theme makes. If that takes longer than most openings do, a disc lies down in the middle and turns. */
@@ -607,8 +607,12 @@ button{cursor:pointer}
    with the window's name in large type on the left and the window's tools on the right. So the title sits on the same
    material as everything else in the window, instead of being printed on the clear plastic. It is where you take the
    window to move it (data-drag). */
+/* The title bar goes with the size of the controls: a key's height and 6 to 8px more, and the title at 1.3 times the text. It had one height, 46px, whatever the size, and stood too heavy
+   over small controls. The size keys in the title bar of Parts keep their own size: they would run away from under the pointer. In a narrow window it stays 46px, for the finger */
+.win{--hh:42px;--ht:20px}.win[data-size="S"]{--hh:36px;--ht:18px}.win[data-size="L"]{--hh:50px;--ht:23px}#psize{--cl-s:1;--cl-sh:.778}
+@media (max-width:860px){ .win,.win[data-size]{--hh:46px;--ht:22px} }
 .hdr{display:flex;align-items:center;gap:12px;min-width:0;padding:0 20px 0 8px;margin-bottom:10px;cursor:grab}   /* more room under the nameplate than between modules: it is a band of its own, not one more module in the stack */
-.hd{display:flex;align-items:center;gap:13px;height:46px;padding:0 14px;user-select:none}
+.hd{display:flex;align-items:center;gap:13px;height:var(--hh);padding:0 14px;user-select:none}
 /* Window keys. Three keys that are the shell itself: the far edge of the shell is cut into three slabs, like the keys along
    the edge of a tape deck or the side keys of a phone, which are the body's own edge. A key is as deep as the wall, but
    never deeper than 20px (in a very thick wall they became blocks), as wide as a thumb, and all of it answers. It has no material of its own: what shows is the shell, a groove round the slab with a
@@ -640,7 +644,7 @@ button{cursor:pointer}
 .kh b:first-child{border-bottom-left-radius:5px}.kh b:last-child{border-bottom-right-radius:5px}
 .kh b:nth-child(1){--cl-kc:oklch(66% .13 28);--cl-kv:oklch(66% .21 26)}.kh b:nth-child(2){--cl-kc:oklch(80% .11 86);--cl-kv:oklch(83% .17 85)}.kh b:nth-child(3){--cl-kc:oklch(70% .11 150);--cl-kv:oklch(74% .19 147)}
 .kh b{transition:--cl-kc .3s ease-out}
-@media (min-width:861px){ .win[data-min]:not(.active) .kh:not(:hover) b{--cl-kc:oklch(from var(--cl-ink) .66 0 h/.5)} }   /* a window that is not in front: the colour goes out of its keys, as on a Mac, and comes back while the pointer is on them, because they still work */
+@media (min-width:861px){ .win:is([data-min],.bar):not(.active) .kh:not(:hover) b{--cl-kc:oklch(from var(--cl-ink) .66 0 h/.5)} }   /* a window that is not in front: the colour goes out of its keys, as on a Mac, and comes back while the pointer is on them, because they still work */
 .kh b::after{content:"";position:absolute;left:.8px;right:.8px;top:0;height:2.5px;transition:height .1s ease-out;pointer-events:none;   /* the coloured edge: flush with the key's own edge, inside its groove */
   background:linear-gradient(color-mix(in oklab,var(--cl-kc) 78%,#fff),var(--cl-kc))}
 .kh:hover b:not([aria-disabled]){--cl-kc:var(--cl-kv);transition-duration:.1s}.kh b:not([aria-disabled]):hover{--k-ch:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.3));background:linear-gradient(light-dark(rgb(255 255 255/.58),rgb(255 255 255/.32)),light-dark(rgb(255 255 255/.24),rgb(255 255 255/.16)))}.kh b:not([aria-disabled]):hover::after{height:4px}
@@ -653,7 +657,7 @@ button{cursor:pointer}
 .kh .kf{fill:light-dark(rgb(255 255 255/.12),rgb(255 255 255/.03));transition:fill .22s}.kh b:not([aria-disabled]):hover .kf{fill:light-dark(rgb(255 255 255/.42),rgb(255 255 255/.22));transition-duration:.1s}.kh b:not([aria-disabled]):hover .ke{stroke-width:8}
 .kh .kc{stroke:var(--k-ch);stroke-width:4}.kh .kg{stroke:var(--k-gr);stroke-width:2;filter:blur(.45px)}.kh .kl{stroke:var(--k-sh);stroke-width:5;filter:blur(1.2px);transition:stroke .09s}.kh .ke{stroke:color-mix(in oklab,var(--cl-kc) 90%,#fff);stroke-width:5}
 .kh b.dn .kc{stroke:transparent}.kh b.dn .kl{stroke:light-dark(rgb(from var(--k-dk) r g b/.36),rgb(from var(--k-dk) r g b/.7))}
-.ttl{margin:0;font:700 22px/1 var(--cl-font);letter-spacing:-.03em;white-space:nowrap}
+.ttl{margin:0;font:700 var(--ht)/1 var(--cl-font);letter-spacing:-.03em;white-space:nowrap}
 /* Vents: moulded into the header, in the empty space right of the title, like the speaker grille on a handheld. Drawn as a
    pattern of dark recesses, each with a light lip on its lower edge, so they read as cut into the surface on a white plate, a
    black one, or (Top) the coloured plastic itself. Slots: slanted capsules. Holes: a staggered field of drilled holes. Grip: see below. */
@@ -666,7 +670,7 @@ button{cursor:pointer}
 [data-vents="grip"] .hd::after{display:block;height:20px;border-radius:3px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0H4L2 2Z' fill='%23fff' fill-opacity='.3'/%3E%3Cpath d='M0 4H4L2 2Z' fill='%23000' fill-opacity='.4'/%3E%3Cpath d='M0 0V4L2 2Z' fill='%23000' fill-opacity='.14'/%3E%3Cpath d='M4 0V4L2 2Z' fill='%23fff' fill-opacity='.08'/%3E%3C/svg%3E");background-size:4px 4px;background-repeat:round round;box-shadow:inset 0 1px 1.5px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.22)}
 @container (max-width:470px){ .hd::after{width:60px} }
 @container (max-width:380px){ .hd::after{display:none!important} }
-.tools{display:flex;align-items:center;gap:6px;height:46px;padding:0 2px;min-width:0;margin-left:auto;font-size:14px}   /* a low band: the header is a label for the window, not a toolbar of its own */
+.tools{display:flex;align-items:center;gap:6px;height:var(--hh);padding:0 2px;min-width:0;margin-left:auto;font-size:14px}   /* a low band: the header is a label for the window, not a toolbar of its own */
 .scroll{flex:1;min-height:0;margin:0;padding:0;list-style:none;overflow:hidden auto;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 /* Where a list goes under the edge of its module. It is cut along the module's own inner line (the lid, 3px in), corners included: a
@@ -676,16 +680,9 @@ button{cursor:pointer}
 .list .scroll,.kit{border-radius:calc((var(--cl-pr) - 3px)*(1.4375 - .4375*var(--sqk)))}
 /* The scroll bar is a fader: a slot milled into the module and a ribbed rubber cap that rides in it. The cap is as long as the
    share of the content in view, and can be dragged; a click in the slot goes one page. The scroller keeps scrolling natively
-   (wheel, touch, keys): only its own bar is hidden. Each .fdr is made and placed by bars in the script. */
+   (wheel, touch, keys): only its own bar is hidden. Each .cl-scrollbar is made and placed by bars in the script. */
 .list .scroll.ov,.kit.ov{padding-right:29px}.read .scroll.ov{padding-right:10px}   /* the cap has about 10px of bare module on either side: the content stops 32px short of the edge */
-.fdr{position:absolute;z-index:2;right:9px;width:14px;touch-action:none;cursor:pointer}
-.fdr::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;translate:-50% 0;border-radius:99px;background:var(--cl-track);box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}   /* a shallow slot: dark enough to read as cut in, not a black line beside the text */
-.fdr[hidden]{display:none}
-.fdr b{position:absolute;left:1px;right:1px;top:0;height:var(--cl-th);translate:0 var(--ty);border-radius:4px;cursor:grab;
-  background:linear-gradient(var(--cl-cap-ln),var(--cl-cap-ln)) 50% 50%/8px 1.5px no-repeat,repeating-linear-gradient(var(--cl-rib-a) 0 1px,var(--cl-rib-b) 1px 2px,transparent 2px 4px) 50% 50%/8px 22px no-repeat,linear-gradient(90deg,var(--cl-key-a),var(--cl-key-b));   /* a fader cap: a white line across the middle to read its place by, ribs either side of it for the thumb */
-  box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 3px 4px -1px var(--cl-key-drop);transition:filter .12s,box-shadow .12s}
-.fdr b:hover{filter:brightness(1.1)}
-.fdr.drag b{cursor:grabbing;filter:brightness(1.1);box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 1px 2px -1px var(--cl-key-drop)}   /* held: pressed a little closer to the module */
+.cl-scrollbar{right:9px}   /* the look of it is the kit's */
 .empty{margin:0;padding:26px 12px;text-align:center;color:var(--cl-ink-2)}
 /* Mail */
 .mail{grid-template-rows:auto minmax(0,1fr)}
@@ -813,7 +810,7 @@ button{cursor:pointer}
 .tbtn .cl-primary{flex:1}
 /* Music: covers in a row, the one in front flat, the others turned towards it, and their reflection in the dark face they stand on */
 .covers{min-height:84px;touch-action:pan-y}.covers:active{cursor:grabbing}
-.cf{--c:min(42cqw,52cqh);position:absolute;inset:4px;overflow:hidden;border-radius:calc(var(--cl-pr) - 4px);perspective:420px;perspective-origin:50% 42%;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.cf{--c:min(42cqw,52cqh);position:absolute;inset:4px;border-radius:calc(var(--cl-pr) - 4px);perspective:420px;perspective-origin:50% 42%;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .cv{position:absolute;left:calc(50% - var(--c)/2);top:9px;width:var(--c);height:var(--c);cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1);-webkit-box-reflect:below 1px linear-gradient(transparent 76%,rgba(0,0,0,.2))}
 .drag .cv{transition:none}
 .cv svg{display:block;width:100%;height:100%;border-radius:2px}
@@ -877,10 +874,10 @@ button{cursor:pointer}
 .pillrow .mono{font:500 10px/1 var(--cl-font-mono);color:var(--cl-ink-2)}
 /* The settings are a window like any other: nameplate, tabs, a module. Only its place is its own: it hangs from the bottom right corner
    (--x and --y move it from there), and the corner is the screen's, not the desk's: on a low screen the desk goes on below, and the settings would be cut off there.
-   It lies over every window and never takes the front from them: what you tune is the window behind.
+   It comes to the front and lights up like the others when it is touched.
    --up: how far it hangs above the lower edge of the screen. Where the dock in the middle would reach under it (below 1420px), it hangs above the dock,
    as far as the screen is high enough for that. */
-@media (min-width:861px){#w-mail,#w-music,#w-timer,#w-game,#w-chat,#w-parts{left:calc(max(50%,606px) + var(--x))}}   /* 606: MID in the script */
+@media (min-width:861px){:is(#w-mail,#w-music,#w-timer,#w-game,#w-chat,#w-parts):not(.full){left:calc(max(50%,606px) + var(--x))}}   /* 606: MID in the script. Not for a window that fills the screen: named by id, this won over .win.full, and it stood as far to the right as it had been before */
 .win.bar{--iv:calc(1/var(--k));--w:calc(528px*var(--iv));--up:16px;left:auto;right:calc(max(16px,env(safe-area-inset-right,0px)) - var(--x));top:auto;bottom:calc(max(0px,100% - 100vh/var(--k)) + var(--up) + env(safe-area-inset-bottom,0px) - var(--y));max-width:calc(100% - 32px)}
 @media (min-width:861px) and (max-width:1471px){ .win.bar{--up:clamp(16px,calc((100vh - 528px)/var(--k)),96px)} }
 .win.bar .case{container-type:inline-size}
@@ -901,7 +898,7 @@ button{cursor:pointer}
    One's own has a paper label with its name on it by hand. It can be thrown away again; the key for that comes with the pointer. */
 .skin>#sk-p-presets{display:flex;flex-direction:column;align-items:flex-end;gap:8px;height:0;min-height:100%}
 .pres{align-self:stretch;margin:-5px;padding:5px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:11px}.pres.ov{padding-right:20px}
-#skin:not(:has(#sk-p-presets.on))~.fdr{display:none}
+#skin:not(:has(#sk-p-presets.on))~.cl-scrollbar{display:none}
 .psf{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px}#sk-nm{flex:1;min-width:0;font:600 1.08em/1.4 var(--cl-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.psf .cl-button{flex:none}
 .pst{position:relative}
 .ps{--rr:8px;--cl-th:8px;position:relative;display:block;width:100%;height:clamp(34px,14.5cqw,calc(47px*var(--iv)));padding:0;border:0;border-radius:var(--rr);background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1135,8 +1132,8 @@ button{cursor:pointer}
 .pics .cl-avatar{--cl-az:min(68px,50cqh - 6px)}.pics{padding:3px 0}
 .pics #cme{background:oklab(from var(--cl-accent) clamp(.5,l,.72) a b);fill:#fff}
 .cty{height:16px;padding:0 6px;font:400 13px/16px var(--cl-font);color:var(--cl-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cform{display:flex;align-items:center;gap:7px;font-size:14px}.cform .cl-button{flex:none}
-@container (max-width:290px){.talk{grid-template-columns:minmax(0,1fr)}.pics{display:none}}
+.cform{margin:0;display:flex;align-items:center;gap:7px;font-size:14px}.cform .cl-button{flex:none}
+@container (max-width:250px){.talk{grid-template-columns:minmax(0,1fr)}.pics{display:none}}
 /* ── Tabs. Pages are picked the way a hi-fi amplifier picks its source: the names are printed on the clear shell just above
    the module, each with a small light slot under it and the slot under the page shown is lit; under, so
    the light sits next to the page it opens. Nothing
@@ -2816,7 +2813,7 @@ let inked; const printed = new Promise(ok => { inked = ok; });
 /* ── Move and resize. Position and size are left/top/width/height, never transform (see .desk). ── */
 let zTop = 10;
 wins.forEach(w => {
-  w.addEventListener('pointerdown', e => { if (w.id === 'w-pop' || w.id === 'w-sync' || w.id === 'w-dlg' || w.id === 'w-dock') return; if (w === bench) return raise(w); if (!w.classList.contains('active') && !e.target.closest('button,input,label,.fdr')) lampOn(true);   // its power comes on; if a key was pressed, the key is what you hear
+  w.addEventListener('pointerdown', e => { if (w.id === 'w-pop' || w.id === 'w-sync' || w.id === 'w-dlg' || w.id === 'w-dock') return; if (!w.classList.contains('active') && !e.target.closest('button,input,label,.cl-scrollbar')) lampOn(true);   // its power comes on; if a key was pressed, the key is what you hear
     front(w); }, true);
   const track = (e, cls, move, slop = 0, end = () => {}) => { const t = e.currentTarget; let on = false; const hold = () => { on = true; t.setPointerCapture(e.pointerId); w.classList.add(cls); }; if (!slop) hold(); e.preventDefault();
     const sx = e.clientX, sy = e.clientY, eat = ev => ev.stopPropagation(), mv = ev => { if (ev.pointerId !== e.pointerId) return; if (!on) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < slop) return; hold(); } move((ev.clientX - sx) / K, (ev.clientY - sy) / K); };   // slop: how far the pointer goes before it counts as a drag; the move is still measured from the press, so the spot that was grabbed stays under the pointer even in a quick flick
@@ -2825,7 +2822,7 @@ wins.forEach(w => {
     ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => addEventListener(n, i ? up : mv)); };   // the pointer is only held once it is a drag: held from the start, a plain click would go to the shell and never reach the pet
   const num = p => parseFloat(w.style.getPropertyValue(p));
   $('.case', w).addEventListener('pointerdown', e => {   // grab the clear plastic (walls, seams, bays) or a module marked data-drag
-    if (flow.matches || w === big || w.id === 'w-dock' || w.id === 'w-sync' || e.target.closest('button,input,label,.grip,.scroll,.fdr')) return;
+    if (flow.matches || w === big || w.id === 'w-dock' || w.id === 'w-sync' || e.target.closest('button,input,label,.grip,.scroll,.cl-scrollbar')) return;
     if (e.target.closest('.plate') && !e.target.closest('[data-drag]')) return;
     const ox = num('--x'), oy = num('--y');
     const whole = (o, d) => o + Math.round(d * K) / K + 'px';   // by whole pixels: at a part of a pixel Safari draws every blurred layer of the shell anew, and the drag ran at 12 frames a second
@@ -2956,8 +2953,13 @@ function guts(w) {
       const v = ps.flatMap(p => hz ? [p.y - half, p.y + p.h + half] : [p.x - half, p.x + p.w + half]).filter(v => v - lo >= 16 && hi - v >= 16 && !ps.some(p => hz ? p.y < v - 1 && p.y + p.h > v + 1 : p.x < v - 1 && p.x + p.w > v + 1)).sort((a, b) => a - b)[0];
       if (v !== undefined) return hz ? (carve({ ...r, h: v - lo }), carve({ ...r, y: v, h: hi - v })) : (carve({ ...r, w: v - lo }), carve({ ...r, x: v, w: hi - v })); }
     under.push(r); };
-  const tile = (r, sd) => { const rn = rnd32(sd), long = r.w >= r.h, L = long ? r.w : r.h, lim = 64 + rn() * 84, cut = Math.round(38 + rn() * 86);   // lim and cut are in pixels, not fractions: that is what keeps plates still on resize
-    if (L >= 70 && L > lim && L - cut >= 30) { tile(long ? { ...r, w: cut } : { ...r, h: cut }, sd * 31 + 1 | 0); tile(long ? { ...r, x: r.x + cut, w: r.w - cut } : { ...r, y: r.y + cut, h: r.h - cut }, sd * 31 + 2 | 0); }
+  /* No seam runs under a word, a field or a row of keys: it steps aside to the nearest gap between them, and where there is none the plate stays whole */
+  const free = (r, long, cut) => { const L = long ? r.w : r.h, o = long ? r.x : r.y, gaps = []; let at = -99;
+    for (const [a, b] of quiet.filter(q => long ? q.y < r.y + r.h && q.y + q.h > r.y : q.x < r.x + r.w && q.x + q.w > r.x).map(q => long ? [q.x - o, q.x + q.w - o] : [q.y - o, q.y + q.h - o]).sort((a, b) => a[0] - b[0])) { if (a > at) gaps.push([at, a]); at = Math.max(at, b); } gaps.push([at, L + 99]);
+    return gaps.map(([a, b]) => Math.round(b - a < 16 ? (a + b) / 2 : cl(a + 8, cut, b - 8))).filter(v => v >= 30 && L - v >= 30).sort((a, b) => Math.abs(a - cut) - Math.abs(b - cut))[0]; };
+  const tile = (r, sd) => { const rn = rnd32(sd), long = r.w >= r.h, L = long ? r.w : r.h, lim = 64 + rn() * 84; let cut = Math.round(38 + rn() * 86);   // lim and cut are in pixels, not fractions: that is what keeps plates still on resize
+    if (L >= 70 && L > lim && L - cut >= 30) { cut = free(r, long, cut); if (!cut) { leaves.push({ ...r, rn }); return; }
+       tile(long ? { ...r, w: cut } : { ...r, h: cut }, sd * 31 + 1 | 0); tile(long ? { ...r, x: r.x + cut, w: r.w - cut } : { ...r, y: r.y + cut, h: r.h - cut }, sd * 31 + 2 | 0); }
     else leaves.push({ ...r, rn }); };
   const all = { x: 0, y: 0, w: W, h: Hf }; w.id === 'w-dock' ? under.push(all) : carve(all);   // the dock has one plate: cut up, its seams ran between the keys without rhyme
   clear.forEach((r, i) => tile(r, seed + i * 7919));
@@ -3216,7 +3218,7 @@ desk.addEventListener('touchstart', e => $$('.read .scroll,.log .scroll').forEac
   draw(); }
 
 /* ── Parts ── */
-$('#psize').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const box = $('#w-parts .tabbed'); box.style.setProperty('--cl-s', b.dataset.s); box.style.setProperty('--cl-sh', b.dataset.h); washTo(box); } });   // --cl-s: every control inside, the tabs too; a menu takes the size of the key that opens it (openMenu). A dialog and a toast are not controls and have one size
+$('#psize').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const box = $('#w-parts .tabbed'); box.style.setProperty('--cl-s', b.dataset.s); box.style.setProperty('--cl-sh', b.dataset.h); parts.dataset.size = b.textContent; guts(parts); washTo(box); } });   // --cl-s: every control inside, the tabs too; a menu takes the size of the key that opens it (openMenu). A dialog and a toast are not controls and have one size
 /* The dial. The scale is printed round a drum of which the window shows AMAX degrees either side of the needle, DA degrees to a
    unit. A mark at angle a from the needle is drawn at R·sin(a) and loses light and weight with cos(a): that is all the drum is.
    The drum is ribbed from edge to edge, one rib to a unit: a groove half way between two units and, on the flank that faces the
@@ -3271,14 +3273,14 @@ document.addEventListener('touchmove', e => { if (!grab) return; const f = e.tou
 ['touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { if (grab && grab.on) grab.el.dispatchEvent(new Event('change', { bubbles: true })); grab = null; }));
 
 /* ── Scroll bars ──
-   Every scroller gets a fader on its module (.fdr), in place of its own bar. They are measured again when something scrolls, changes its size, or is
+   Every scroller gets a fader on its module (.cl-scrollbar), in place of its own bar. They are measured again when something scrolls, changes its size, or is
    added or taken away; never while the page is still. Prototype: a slow look every now and then catches what those three do not see. */
 const SB = new WeakMap(), seenBy = new WeakSet(); let barsAt = 0;
 const barsSoon = () => { barsAt = barsAt || requestAnimationFrame(bars); };
 const bars = () => barsNow()();
 function barsNow() { barsAt = 0; const todo = [];   // first everything is read, then written: turn about, the page was laid out anew for every list in it
   $$('.scroll').forEach(el => { let sb = SB.get(el);
-    if (!sb) { sb = document.createElement('i'); sb.className = 'fdr'; sb.setAttribute('aria-hidden', 'true'); sb.innerHTML = '<b></b>'; sb.host = el; el.closest('.plate').append(sb); SB.set(el, sb);
+    if (!sb) { sb = document.createElement('i'); sb.className = 'cl-scrollbar'; sb.setAttribute('aria-hidden', 'true'); sb.innerHTML = '<b></b>'; sb.host = el; el.closest('.plate').append(sb); SB.set(el, sb);
       sb.addEventListener('wheel', e => { el.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false }); }
     for (const x of [el, ...el.children]) if (!seenBy.has(x)) { seenBy.add(x); sized(x, barsNow); }
     const max = el.scrollHeight - el.clientHeight, track = el.offsetHeight - 28, need = max > 1 && track >= 44;   // the slot stops short of the corners, where the screws are
@@ -3288,17 +3290,17 @@ function barsNow() { barsAt = 0; const todo = [];   // first everything is read,
     const key = need ? [top, track, sh, at].join() : '';
     if (key === sb.key) return; sb.key = key; sb.hidden = !need; if (!need) return;
     const th = Math.min(track, Math.max(28, track * ch / sh));
-    sb.style.top = top + 14 + 'px'; sb.style.height = track + 'px'; sb.style.setProperty('--cl-th', th + 'px'); sb.style.setProperty('--ty', (track - th) * at / max + 'px'); }); });
+    sb.style.top = top + 14 + 'px'; sb.style.height = track + 'px'; sb.style.setProperty('--cl-long', th + 'px'); sb.style.setProperty('--cl-down', (track - th) * at / max + 'px'); }); });
   return () => { todo.forEach(f => f());
-  $$('.fdr').forEach(sb => { if (!sb.host.isConnected) sb.remove(); }); };   // the reading pane is drawn again for every message
+  $$('.cl-scrollbar').forEach(sb => { if (!sb.host.isConnected) sb.remove(); }); };   // the reading pane is drawn again for every message
 }
 bars(); addEventListener('scroll', barsSoon, { capture: true, passive: true }); new MutationObserver(ms => ms.some(m => !m.target.closest('.guts,.kh')) && barsSoon()).observe(document.body, { childList: true, subtree: true }); setInterval(() => document.hidden || barsSoon(), 800);
-document.addEventListener('pointerdown', e => { const sb = e.target.closest('.fdr'); if (!sb) return; e.preventDefault(); const el = sb.host, cap = sb.firstChild;
+document.addEventListener('pointerdown', e => { const sb = e.target.closest('.cl-scrollbar'); if (!sb) return; e.preventDefault(); const el = sb.host, cap = sb.firstChild;
   if (e.target !== cap) { el.scrollBy({ top: (e.clientY < cap.getBoundingClientRect().top ? -.9 : .9) * el.clientHeight, behavior: 'smooth' }); return; }
-  cap.setPointerCapture(e.pointerId); sb.classList.add('drag');
+  cap.setPointerCapture(e.pointerId); sb.classList.add('cl-drag');
   const y = e.clientY, s0 = el.scrollTop, room = (sb.getBoundingClientRect().height - cap.getBoundingClientRect().height) || 1, max = el.scrollHeight - el.clientHeight;
   const mv = ev => { el.scrollTop = s0 + (ev.clientY - y) / room * max; };
-  const up = () => { sb.classList.remove('drag'); cap.removeEventListener('pointermove', mv); cap.removeEventListener('pointerup', up); cap.removeEventListener('pointercancel', up); };
+  const up = () => { sb.classList.remove('cl-drag'); cap.removeEventListener('pointermove', mv); cap.removeEventListener('pointerup', up); cap.removeEventListener('pointercancel', up); };
   cap.addEventListener('pointermove', mv); cap.addEventListener('pointerup', up); cap.addEventListener('pointercancel', up); });
 
 /* ── Window keys: the press, and the sounds ──
@@ -3409,8 +3411,8 @@ $('#k-snd').addEventListener('change', e => { mute = !e.target.checked; if (!mut
 let byHand = 0; const wound = new WeakMap(), hand = () => { byHand = performance.now(); };
 ['wheel', 'touchmove'].forEach(t => addEventListener(t, hand, { passive: true, capture: true }));
 addEventListener('keydown', e => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) hand(); }, true);
-addEventListener('pointermove', () => { if ($('.fdr.drag')) hand(); }, true);
-addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.fdr')) byHand = performance.now() + 350; }, true);   // a press on the slot scrolls a page, smoothly
+addEventListener('pointermove', () => { if ($('.cl-scrollbar.cl-drag')) hand(); }, true);
+addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.cl-scrollbar')) byHand = performance.now() + 350; }, true);   // a press on the slot scrolls a page, smoothly
 document.addEventListener('scroll', e => { const el = e.target; if (!el.matches || !el.matches('.scroll')) return; const now = performance.now(), w = wound.get(el) || { y: 0, d: 0, t: 0 }, y = el.scrollTop, max = el.scrollHeight - el.clientHeight, dy = Math.abs(y - w.y); w.y = y; wound.set(el, w);
   if (now - byHand > 260) { w.d = 0; return; } w.d += dy; const end = y < 1 || y > max - 1;
   if (end && dy && !w.end) stop(); else if (!end && w.d >= 24 && now - w.t > 42) { w.d = 0; w.t = now; ratchet(); } w.end = end; }, true);
@@ -3941,13 +3943,14 @@ $('#skin').addEventListener('click', e => {
   if (b && b.parentNode.id === 'sk-vt') desk.dataset.vents = b.dataset.v;
 });
 let soften = () => {};
-const setShell = () => { setDye(); const v = 1 - clear(kv('clarity')).white, v2 = 1 - clear(kv('clarity2')).white, f = kv('frost') / 100, a = f * f, g = .8 + .9 * f, px = 1 / (window.devicePixelRatio || 1);
+const setShell = () => { setDye(); const v = 1 - clear(kv('clarity')).white, v2 = 1 - clear(kv('clarity2')).white, f = kv('frost') / 100, a = f * f, etch = cl(0, (f - .34) / .4, 1) * (document.documentElement.dataset.body === 'top' ? (v + v2) / 2 : v), g = .8 + .9 * (f - Math.max(0, f - .34) * etch), px = 1 / (window.devicePixelRatio || 1);
   setTones(); reprint(); skin.setProperty('--clr', v); skin.setProperty('--clr2', v2); for (const [k, x] of [['--sol', clear(kv('clarity')).solid], ['--sol2', clear(kv('clarity2')).solid], ['--tp', clear(kv('clarity')).top]]) skin.setProperty(k, x.toFixed(3)); skin.setProperty('--frs', a.toFixed(4)); skin.setProperty('--frg', f); skin.setProperty('--pf', a > .13 ? `blur(${(a * 3).toFixed(2)}px)` : 'none');   // --pf: how far the parts are softened. Below that it cannot be seen, and a filter costs
   /* Frost. f is the knob, a (its square) how far the surface blurs and scatters what is under it, g the size of one grain in px
-     (.8 … 1.7: a heavier frost is a coarser one). Clarity plays no part here.
+     (.8 … 1.7: a heavier frost is a coarser one). On clear plastic a heavy frost is etched glass: all of it goes into the haze, and the grain stays fine and faint (etch).
+     Coarse and strong, as on a solid shell, it lay on the pale plastics like dirt.
      A screen cannot draw a grain smaller than one of its own pixels: many grains inside one pixel average out. So below
      that size the grain stops shrinking and gets fainter instead (--gc), which is what a finer finish looks like. */
-  skin.setProperty('--gs', Math.max(g, px).toFixed(3)); skin.setProperty('--gc', Math.min(1, g / px).toFixed(3));
+  skin.setProperty('--gs', Math.max(g, px).toFixed(3)); skin.setProperty('--gc', (Math.min(1, g / px) * (1 - .72 * etch)).toFixed(3));
   /* Refraction shows more the clearer the plastic is: in milky plastic it drowns. The Refract knob scales it. */
   const seen = document.documentElement.dataset.body === 'top' ? (v + v2) / 2 : v;   // one bend runs round the whole outline; in Top half of it is the second plastic's
   lens.rf = (.3 + .7 * seen) * kv('refract') / 40; lens.haze = a * 12;   /* --haze */
@@ -4044,22 +4047,24 @@ const restyle = s => { apply(s); keep(); requestAnimationFrame(() => tide || win
    PRESETS come with the page. Each brings back a real thing people know (named beside it), and most of those were see-through, which is what this skin is
    called after. The names only hint at it: they are colours and features, not brands. No Primary is in more than three. `set` is only what differs
    from SET. Save always adds a new one and never writes over the one it started from, so a try costs nothing; it is named after its plastics,
-   because the picture is what it is found by. Prototype shortcut: one's own are kept in this browser only. */
+   because the picture is what it is found by.
+   The order is for someone who presses them one after the other: each differs from the one before in colour, in finish and in how light it is, and the first five
+   show the range (two-colour, frosted pink, a dark page with coloured edges, etched white, clear over a green board). Bondi is first because it is what the page opens in. Prototype shortcut: one's own are kept in this browser only. */
 const PRESETS = [{ id: 'teal', name: 'Bondi', set: {} },   // iMac G3, 1998
-  { id: 'grape', name: 'Atomic Purple', set: { tint: 'grape', body: 'one', clarity: 64, frost: 8, edge: 26, modules: 'none', accent: '#35d0c0', refract: 70, contrast: 95, ribOpacity: 50 } },   // Game Boy Color
-  { id: 'clear', name: 'Clear', set: { tint: 'clear', body: 'one', clarity: 96, frost: 4, edge: 32, modules: 'none', board: '#15402d', accent: '#f2c230', refract: 90, contrast: 90, ribOpacity: 50, strength: 60 } },   // the see-through Game Boy, its green board showing
-  { id: 'strawberry', name: 'Strawberry', set: { tint: '#f0569a', body: 'rim', clarity: 68, frost: 10, edge: 42, secondary: '#f6f6f4', accent: '#e0357c', refract: 80, contrast: 60, ribOpacity: 45 } },   // iMac G3, 1999
-  { id: 'night', name: 'Jewel', set: { tint: 'smoke', body: 'one', clarity: 72, frost: 8, edge: 26, modules: 'none', accent: '#9be22d', desk: '#202023', vents: 'none', contrast: 90, ribOpacity: 45, refract: 70 } },   // the first Xbox: black, with one green light
-  { id: 'dmg', name: 'Dot Matrix', set: { tint: '#dbd8ce', body: 'one', clarity: 0, frost: 70, edge: 38, modules: '#474753', accent: '#c22a72' } },   // Game Boy, 1989: grey, a slate bezel, maroon keys, slanted slots
-  { id: 'ice', name: 'Ice', set: { tint: 'clear', body: 'one', clarity: 88, frost: 6, edge: 44, secondary: '#f6f6f4', accent: '#2f6fed', refract: 95, strength: 60, desk: '#d5dfe8' } },   // the clear edition of a robot kit, box-fresh
-  { id: 'tangerine', name: 'Tangerine', set: { tint: 'tangerine', clarity: 68, frost: 10, edge: 14, secondary: '#ece4d0', accent: '#2f6fed', vents: 'holes', refract: 60, contrast: 75 } },   // iMac G3, 1999
-  { id: 'glyph', name: 'Glyph', set: { tint: 'clear', body: 'one', clarity: 100, frost: 0, edge: 12, secondary: '#f6f6f4', modules: 'none', accent: '#e5383b', vents: 'holes', refract: 60, contrast: 100, ribOpacity: 60 } },   // Nothing: clear over white parts, one red dot
-  { id: 'kit', name: 'Model Kit', set: { tint: 'clear', body: 'one', clarity: 94, frost: 4, edge: 30, secondary: '#f0a800', modules: '#f6f6f4', board: '#2450b8', accent: '#e5383b', refract: 90, contrast: 80, ribOpacity: 55, strength: 60 } },   // Gundam: white armour, blue, red, a yellow crest, cast in clear plastic
-  { id: 'hotline', name: 'Hotline', set: { tint: '#2a52d8', body: 'one', clarity: 62, frost: 8, secondary: '#e4e6ea', modules: '#1b2f52', board: '#1b2f52', desk: '#12161f', refract: 70, contrast: 90, ribOpacity: 45 } },   // the first Walkman: blue, silver, an orange HOT LINE key
-  { id: 'lime', name: 'Lime', set: { tint: 'lime', body: 'one', clarity: 60, frost: 10, edge: 34, secondary: '#f6f6f4', accent: '#1b1b1d', refract: 70, contrast: 70, ribOpacity: 45 } },   // iMac G3, 1999
-  { id: 'cartridge', name: 'Cartridge', set: { tint: '#a81e2d', tint2: '#efe4cb', clarity: 8, clarity2: 6, frost: 60, edge: 20, secondary: '#1b1b1d', modules: '#ece4d0', accent: '#e5383b', vents: 'grip' } },   // Famicom: maroon on cream
-  { id: 'watermelon', name: 'Watermelon', set: { tint: '#e02234', body: 'one', clarity: 58, frost: 8, edge: 24, modules: 'none', accent: '#f6f6f4', refract: 70, contrast: 90, ribOpacity: 45 } },   // Nintendo 64
-  { id: 'sixteen', name: 'Sixteen Bit', set: { tint: '#d6d4dc', body: 'one', clarity: 0, frost: 60, edge: 26, secondary: '#c3b8ee', modules: '#ecebf0', accent: '#5a45b0', vents: 'grip', desk: '#a9a7b5' } }];   // Super Nintendo: two lavender keys, two purple ones
+  { id: 'strawberry', name: 'Strawberry', set: { tint: '#f0569a', body: 'rim', clarity: 74, frost: 52, edge: 42, secondary: '#f6f6f4', accent: '#e0357c', refract: 80, contrast: 60, ribOpacity: 45, fringe: 40, fringeFrom: 45 } },   // iMac G3, 1999
+  { id: 'night', name: 'Jewel', set: { tint: 'smoke', body: 'one', clarity: 82, frost: 0, edge: 26, modules: 'none', accent: '#9be22d', desk: '#202023', vents: 'none', contrast: 90, ribOpacity: 45, refract: 95, fringe: 100, fringeFrom: 25 } },   // the first Xbox: black, with one green light
+  { id: 'ice', name: 'Ice', set: { tint: 'clear', body: 'one', clarity: 94, frost: 78, edge: 44, secondary: '#f6f6f4', accent: '#2f6fed', refract: 95, strength: 60, desk: '#d5dfe8', fringe: 60, fringeFrom: 20 } },   // the clear edition of a robot kit, box-fresh
+  { id: 'clear', name: 'Clear', set: { tint: 'clear', body: 'one', clarity: 96, frost: 0, edge: 32, modules: 'none', board: '#15402d', accent: '#f2c230', refract: 90, contrast: 90, ribOpacity: 50, strength: 60, fringe: 70, fringeFrom: 40 } },   // the see-through Game Boy, its green board showing
+  { id: 'tangerine', name: 'Tangerine', set: { tint: 'tangerine', clarity: 68, frost: 38, edge: 14, secondary: '#ece4d0', accent: '#2f6fed', vents: 'holes', refract: 60, contrast: 75, fringe: 15 } },   // iMac G3, 1999
+  { id: 'grape', name: 'Atomic Purple', set: { tint: 'grape', body: 'one', clarity: 64, frost: 0, edge: 26, modules: 'none', accent: '#35d0c0', refract: 70, contrast: 95, ribOpacity: 50, fringe: 35, fringeFrom: 60 } },   // Game Boy Color
+  { id: 'dmg', name: 'Dot Matrix', set: { tint: '#dbd8ce', body: 'one', clarity: 0, frost: 70, edge: 38, modules: '#474753', accent: '#c22a72', fringe: 0 } },   // Game Boy, 1989: grey, a slate bezel, maroon keys, slanted slots
+  { id: 'watermelon', name: 'Watermelon', set: { tint: '#e02234', body: 'one', clarity: 66, frost: 0, edge: 24, modules: 'none', accent: '#f6f6f4', refract: 85, contrast: 90, ribOpacity: 45, fringe: 20, fringeFrom: 70 } },   // Nintendo 64
+  { id: 'lime', name: 'Lime', set: { tint: 'lime', body: 'one', clarity: 70, frost: 62, edge: 34, secondary: '#f6f6f4', accent: '#1b1b1d', refract: 70, contrast: 70, ribOpacity: 45, fringe: 0 } },   // iMac G3, 1999
+  { id: 'cartridge', name: 'Cartridge', set: { tint: '#a81e2d', tint2: '#efe4cb', clarity: 8, clarity2: 6, frost: 60, edge: 20, secondary: '#1b1b1d', modules: '#ece4d0', accent: '#e5383b', vents: 'grip', fringe: 0 } },   // Famicom: maroon on cream
+  { id: 'hotline', name: 'Hotline', set: { tint: '#2a52d8', body: 'one', clarity: 62, frost: 42, secondary: '#e4e6ea', modules: '#1b2f52', board: '#1b2f52', desk: '#12161f', refract: 70, contrast: 90, ribOpacity: 45, fringe: 0 } },   // the first Walkman: blue, silver, an orange HOT LINE key
+  { id: 'glyph', name: 'Glyph', set: { tint: 'clear', body: 'one', clarity: 100, frost: 0, edge: 12, secondary: '#f6f6f4', modules: 'none', accent: '#e5383b', vents: 'holes', refract: 60, contrast: 100, ribOpacity: 60, fringe: 0 } },   // Nothing: clear over white parts, one red dot
+  { id: 'sixteen', name: 'Sixteen Bit', set: { tint: '#d6d4dc', body: 'one', clarity: 0, frost: 60, edge: 26, secondary: '#c3b8ee', modules: '#ecebf0', accent: '#5a45b0', vents: 'grip', desk: '#a9a7b5', fringe: 0 } },   // Super Nintendo: two lavender keys, two purple ones
+  { id: 'kit', name: 'Model Kit', set: { tint: 'clear', body: 'one', clarity: 94, frost: 0, edge: 30, secondary: '#f0a800', modules: '#f6f6f4', board: '#2450b8', accent: '#e5383b', refract: 90, contrast: 80, ribOpacity: 55, strength: 60, fringe: 55, fringeFrom: 55 } }];   // Gundam: white armour, blue, red, a yellow crest, cast in clear plastic
 const MINE = 'clear-module-presets', FROM = 'clear-module-preset', full = p => ({ ...SET, ...p.set }), worth = () => { const s = state(); if (s.desk === 'picture') s.desk = plain; return s; };
 let mine = [].concat(stored(MINE, [])).filter(p => p && p.id && p.name && p.set).map(p => ({ id: String(p.id), name: String(p.name), set: known(p.set) })), from = stored(FROM, 'teal');   // from: the preset the theme on screen was made from
 const all = () => [...PRESETS, ...mine], worn = () => { const s = worth(), is = p => { const f = full(p); return Object.keys(SET).every(k => f[k] === s[k]); }; return all().find(p => p.id === from && is(p)) || all().find(is); };
@@ -4155,9 +4160,27 @@ const cover = (t, V, first, { cv, g, W, H, c, cols, n, when, pull, tone, rgb, ho
       const j = i * 4, sp = tone[i], up = Math.min(1, u / V.rise), on = Math.min(1, Math.max(0, (u - V.rise) / V.settle)), mix = sp < 3 ? 1 : .28, sh = (sp - 6) * 2.4, z = c * (1 - up) * .32, ch = k => { const l = 255 + (hot[k] - 255) * mix; return Math.round(l + (rgb[j + k] + sh - l) * on); };
       g.globalAlpha = up * off; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`; g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }
     if (left) requestAnimationFrame(draw); else { mist = null; cv.remove(); if (hush) hush.off(); done(); } })(); }).then(() => gone); };
-/* The change itself stops the page for a moment, longer on a slow machine: all of it is worked out and painted anew, and nothing can move meanwhile. It used to come first, right at the click, and looked like a hitch. Now the light is drawn in first (inhale), on the page as it is;
-   the stop falls between that and the wave, where a breath is held anyway. What can be made ahead is made while the cartridge flies (warm). breath: ends the drawing in at once and puts the theme on without a wave */
-let breath = null; const dab = small(c2.createImageData(1, 1)).getContext('2d', { willReadFrequently: true }), dye = f => { dab.fillStyle = f || '#fff'; dab.fillRect(0, 0, 1, 1); return dab.getImageData(0, 0, 1, 1).data; };
+/* The change itself stops the page for a moment, longer on a slow machine: all of it is worked out and painted anew, and no script can draw meanwhile. It used to come first, right at the click, and looked like a hitch; then between the drawing in and the
+   wave, where the light, drawn together, stood still just before it burst. So now the light is drawn by a thread of its own (diver), which goes on while the page stands: it keeps running into the slot, round after round, until the page says go, and nothing on the screen ever stops.
+   The page starts on its change a little before the first round is over (lead: as long as it took the last time), so that mostly there is only one. What can be made ahead is made while the cartridge flies (warm).
+   Only Chromium shows what such a thread draws while the page is busy. Elsewhere the page draws the light itself and the stop falls behind it. breath: ends the drawing in at once and puts the theme on without a wave.
+   foam: the squares at a moment. Before the wave is let go (no rgb) they are only light, there is no new desk to show yet. It has to stand by itself, because its text is handed to the thread. */
+const foam = (g, { W, H, c, cols, n, when, stay, pull, tone, hot, V }) => { const [r0, g0, b0] = hot, light = `rgb(${r0} ${g0} ${b0})`, pale = `rgb(${hot.map(k => Math.round(255 + (k - 255) * .28))})`, box = (i, z) => g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z);
+  return (now, rgb) => { g.clearRect(0, 0, W, H); const round = V.draw * .62;
+    for (let i = 0; i < n; i++) { let u = now - when[i];
+      if (u <= 0) { let w = pull[i] < 0 ? 0 : 1 - Math.abs(now - pull[i]) / 55; if (now > pull[i] + 55 && pull[i] >= 0) w = (1 - Math.abs((now - pull[i] + 55) % round - 55) / 55) * (rgb ? Math.max(0, 1 - (now - V.draw) / 140) : 1); if (w > 0) { g.globalAlpha = .62 * w; g.fillStyle = tone[i] < 6 ? light : '#fff'; box(i, 0); } continue; }
+      const up = Math.min(1, u / V.rise), z = c * (1 - up) * .32;
+      if (!rgb) { const over = now - V.draw; g.globalAlpha = over > 0 ? up * (1 - .3 * Math.min(1, over / 120) * (.5 + .5 * Math.sin(over / 70 + tone[i]))) : up; g.fillStyle = tone[i] < 3 ? light : pale; box(i, z); continue; }   // kept waiting, the swell glimmers
+      if (u >= stay[i] + V.fade) continue;
+      const j = i * 4, on = Math.min(1, Math.max(0, (u - V.rise) / V.settle)), mix = tone[i] < 3 ? 1 : .28, sh = (tone[i] - 6) * 2.4, ch = k => { const l = 255 + (hot[k] - 255) * mix; return Math.round(l + (rgb[j + k] + sh - l) * on); };
+      g.globalAlpha = u > stay[i] ? 1 - (u - stay[i]) / V.fade : up; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`; box(i, z); } }; };
+const settled = (when, V) => { for (let i = 0; i < when.length; i++) if (when[i] < V.draw) when[i] = Math.max(when[i], V.draw - V.rise); return when; };   // at the start of the wave all of the swell takes the new colours at once
+const clockNow = () => performance.timeOrigin + performance.now();   // the same in both threads
+const diver = (() => { if (!CHROME || !window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
+  try { const w = new Worker(URL.createObjectURL(new Blob([`const foam=${foam},settled=${settled},clockNow=${clockNow};let id=0,S,paint,t0,go,rgb;
+onmessage=({data:d})=>{if(d.S){S=d.S;d.cv.width=S.W;d.cv.height=S.H;paint=foam(d.cv.getContext('2d'),S);t0=d.t0;go=0;rgb=null;const me=++id;(function f(){if(me!==id)return;const t=clockNow();if(go&&t>=go){paint(S.V.draw+t-go,rgb);if(S.V.draw+t-go>S.end+S.V.fade)return;}else paint(Math.max(0,t-t0),null);requestAnimationFrame(f)})();}
+else if(d.go){rgb=d.rgb;settled(S.when,S.V);go=d.go;}else id++;};postMessage(1);`], { type: 'text/javascript' }))); w.up = false; w.onmessage = () => { w.up = true; }; w.onerror = () => { w.up = false; }; return w; } catch { return null; } })();   // a page may be forbidden to start one: then it is as in the other browsers
+let lead = 110; let breath = null; const dab = small(c2.createImageData(1, 1)).getContext('2d', { willReadFrequently: true }), dye = f => { dab.fillStyle = f || '#fff'; dab.fillRect(0, 0, 1, 1); return dab.getImageData(0, 0, 1, 1).data; };
 const warm = p => { const s = full(p), L = lightOf(k => s[k]), was = parseFloat(kv('edge')), now = Math.min(s.edge, innerWidth * .08), old = Math.min(was, innerWidth * .08); wins.forEach(w => { if (!w._sh || w.hidden) return; const [W, H, R0, b, n] = w._sh, R = Math.min(R0, W / 2, H / 2), b2 = Math.max(2, (w._wall || b + 1) * now / old - 1), rim = Math.ceil(Math.max(R, b2)) + 1; mold(Math.min(Math.round(W), 2 * rim + 2), Math.min(Math.round(H), 2 * rim + 2), R, b2, n, L); }); };
 const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, hold: 70, spread: 90, fade: 90 } : WAVE;
   if (breath) breath();
@@ -4166,8 +4189,8 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
   { const f = document.activeElement; if (f && f.matches(WRITE)) f.blur(); getSelection().removeAllRanges(); }
   const W = innerWidth, H = innerHeight, c = Math.max(18, Math.round(Math.hypot(W, H) / 64)), cols = Math.ceil(W / c), rows = Math.ceil(H / c), n = cols * rows, root = document.documentElement;
   const s = SLOT.getBoundingClientRect(), off = first && (s.top > H || s.left > W || !s.width), x0 = off ? W / 2 : s.left + s.width / 2, y0 = off ? 0 : s.top + 12, draw0 = V.draw, far = Math.hypot(Math.max(x0, W - x0), Math.max(y0, H - y0));
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), when = new Float32Array(n), stay = new Float32Array(n), pull = new Float32Array(n), tone = Uint8Array.from({ length: n }, () => Math.random() * 13), turn = Math.random() * 6.3; let end = 0, rgb, hot, run, hush;
-  cv.className = 'tide'; cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas'), when = new Float32Array(n), stay = new Float32Array(n), pull = new Float32Array(n), tone = Uint8Array.from({ length: n }, () => Math.random() * 13), turn = Math.random() * 6.3; let end = 0, rgb, hot, run, hush, clip, asked = 0;
+  cv.className = 'tide'; const deep = !first && diver && diver.up, g = deep ? null : cv.getContext('2d'); if (!deep) { cv.width = W; cv.height = H; }
   for (let i = 0; i < n; i++) {
     const dx = (i % cols + .5) * c - x0, dy = ((i / cols | 0) + .5) * c - y0, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) / far;
     const b = Math.min(1, Math.max(0, (d - SWELL) / .42)), torn = b * b * (3 - 2 * b), r = Math.random(), q = Math.random();
@@ -4176,33 +4199,26 @@ const flood = (fn, first) => { const V = first ? { ...WAVE, draw: 0, run: 340, h
     when[i] = e < SWELL ? draw0 * (Math.max(0, e) / SWELL) ** .6 : draw0 + V.run * (1 - (1 - Math.min(1, (e - SWELL) / (1 - SWELL))) ** .44);
     pull[i] = !first && d < REACH && r < .55 ? V.draw * (1 - d / REACH) ** .55 : -1e4;
     stay[i] = V.rise + V.hold + q * V.spread * (1 + .6 * torn); end = Math.max(end, when[i] + stay[i] + V.fade); }
-  const soft = !CHROME; let covered = null, t; const light = i => tone[i] < 6 ? `rgb(${hot[0]} ${hot[1]} ${hot[2]})` : '#fff', drawn = now => { for (let i = 0; i < n; i++) { const w = 1 - Math.abs(now - pull[i]) / 55; if (w > 0 && now < when[i]) { g.globalAlpha = .62 * w; g.fillStyle = light(i); g.fillRect(i % cols * c, (i / cols | 0) * c, c, c); } } };
-  const inhale = () => new Promise(ok => { hot = dye(SLOT.style.getPropertyValue('--q')); hush = flaps(when, cols, end); hush.from(0, V.draw); document.body.append(cv); let t0 = 0; breath = () => { breath = null; hush.off(); cv.remove(); fn(); ok(false); };
-    requestAnimationFrame(function draw(ms) { if (!breath) return; t0 = t0 || ms; const now = Math.min(V.draw, ms - t0); g.clearRect(0, 0, W, H); drawn(now);
-      for (let i = 0; i < n; i++) { const u = (now - when[i]) / V.rise; if (u <= 0) continue; const up = Math.min(1, u), z = c * (1 - up) * .32; g.globalAlpha = up; g.fillStyle = `rgb(${[0, 1, 2].map(k => Math.round(255 + (hot[k] - 255) * (tone[i] < 3 ? 1 : .28)))})`; g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }   // the swell is only light yet: the new desk is not there to show
-      if (now < V.draw) return requestAnimationFrame(draw); breath = null; for (let i = 0; i < n; i++) if (when[i] < V.draw) when[i] = Math.max(when[i], V.draw - V.rise); ok(true); }); });
-  const turnOver = () => { getSelection().removeAllRanges(); t = tide = document.startViewTransition(() => { root.classList.add('still'); root.classList.toggle('soft', soft); window.GLASS?.hush(true); fn(); ground(); wins.forEach(guts); window.GLASS?.fresh(); rgb = coarse(cols, rows, c);
-    hot = dye(SLOT.style.getPropertyValue('--q')); document.body.append(cv); deepen(); if (first) return Promise.race([dockArt.done, new Promise(ok => setTimeout(ok, 150))]); });   // the page stands still until this is through. Later on nobody waits for the icons of the dock: they are drawn long before the wave gets there
+  const soft = !CHROME, S = () => ({ W, H, c, cols, n, when, stay, pull, tone, hot, end, V }); let covered = null, t;
+  /* one outline a frame: in each row the squares that are through, neighbours joined */
+  const outlines = () => { const N = Math.ceil(end / 1000 * 60); clip = []; for (let k = 0; k <= N; k++) { const now = k / N * end - V.rise; let p = '';
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) if (when[r * cols + q] <= now) { const a = q; while (q < cols && when[r * cols + q] <= now) q++; p += `M${a * c} ${r * c}H${q * c}V${(r + 1) * c}H${a * c}Z`; }
+    clip.push({ clipPath: `path("${p || 'M0 0H1V1H0Z'}")`, easing: 'steps(1,end)' }); } };
+  const inhale = () => new Promise(ok => { hot = [...dye(SLOT.style.getPropertyValue('--q'))].slice(0, 3); hush = flaps(when, cols, end); hush.from(0, V.draw); document.body.append(cv); let t0 = 0, wait = 0; breath = () => { breath = null; clearTimeout(wait); if (deep) diver.postMessage({}); hush.off(); cv.remove(); fn(); ok(false); };
+    if (deep) { const off = cv.transferControlToOffscreen(); diver.postMessage({ cv: off, S: S(), t0: clockNow() }, [off]); settled(when, V); outlines(); wait = setTimeout(() => { breath = null; ok(true); }, Math.max(0, V.draw - lead)); return; }
+    const paint = foam(g, S()); requestAnimationFrame(function draw(ms) { if (!breath) return; t0 = t0 || ms; const now = Math.min(V.draw, ms - t0); paint(now); if (now < V.draw) return requestAnimationFrame(draw); breath = null; settled(when, V); ok(true); }); });
+  const turnOver = () => { getSelection().removeAllRanges(); asked = performance.now(); t = tide = document.startViewTransition(() => { root.classList.add('still'); root.classList.toggle('soft', soft); window.GLASS?.hush(true); fn(); ground(); wins.forEach(guts); window.GLASS?.fresh(); rgb = coarse(cols, rows, c);
+    hot = [...dye(SLOT.style.getPropertyValue('--q'))].slice(0, 3); if (!deep) document.body.append(cv); deepen(); if (first) return Promise.race([dockArt.done, new Promise(ok => setTimeout(ok, 150))]); });   // the page stands still until this is through. Later on nobody waits for the icons of the dock: they are drawn long before the wave gets there
   t.ready.then(() => { requestAnimationFrame(() => { if (first) root.classList.remove('still'); if (tide === t) window.GLASS?.hush(false, first ? 0 : 6); }); if (soft) { covered = cover(t, V, first, { cv, g, W, H, c, cols, n, when, pull, tone, rgb, hot, end, hush }); if (hush) hush.from(V.draw); return; }
-    /* one outline a frame: in each row the squares that are through, neighbours joined */
-    const N = Math.ceil(end / 1000 * 60), clip = [];
-    for (let k = 0; k <= N; k++) { const now = k / N * end - V.rise; let p = '';
-      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) if (when[r * cols + q] <= now) { const a = q; while (q < cols && when[r * cols + q] <= now) q++; p += `M${a * c} ${r * c}H${q * c}V${(r + 1) * c}H${a * c}Z`; }
-      clip.push({ clipPath: `path("${p || 'M0 0Z'}")`, easing: 'steps(1,end)' }); }
-    run = root.animate(clip, { duration: end, fill: 'both', pseudoElement: '::view-transition-new(root)' }); if (first) run.pause(); else run.currentTime = V.draw; let clock = 0, last = 0, lost = 0; if (hush) hush.from(V.draw);
+    if (!clip) outlines();
+    run = root.animate(clip, { duration: end, fill: 'both', pseudoElement: '::view-transition-new(root)' }); run.pause(); run.currentTime = first ? 0 : V.draw;
+    if (deep) { requestAnimationFrame(() => requestAnimationFrame(() => { if (tide !== t) return; run.play(); diver.postMessage({ go: clockNow(), rgb }); hush.from(V.draw); lead = Math.min(220, Math.max(60, performance.now() - asked)); })); return; }   // let go only when the new desk has been drawn for the first time: that takes a moment too, and the first of the wave was lost in it
+    if (!first) { run.play(); if (hush) hush.from(V.draw); } let clock = 0, last = 0, lost = 0; const paint = foam(g, S());
     (function draw(ms) { if (tide !== t) return;
       /* The finished desk takes a moment to draw for the first time. With a clock of its own running meanwhile, the first wave came out with a jump over half the desk; it goes by the pictures shown instead, two sixtieths of a second at most for each. Where every picture is slow (Safari) it may fall behind by .4 s and no more. */
       if (first) { if (ms && last) { const d = ms - last, s = lost < 400 ? Math.min(34, d) : d; lost += d - s; clock += s; } last = ms || 0; if (clock >= end) { run.finish(); return; } run.currentTime = clock; }
-      const now = first ? clock : run.currentTime || 0; g.clearRect(0, 0, W, H);
-      for (let i = 0; i < n; i++) { const u = now - when[i];
-        if (u <= 0) { const w = 1 - Math.abs(now - pull[i]) / 55; if (w > 0) { g.globalAlpha = .62 * w; g.fillStyle = tone[i] < 6 ? `rgb(${hot[0]} ${hot[1]} ${hot[2]})` : '#fff'; g.fillRect(i % cols * c, (i / cols | 0) * c, c, c); } continue; }
-        if (u >= stay[i] + V.fade) continue;
-        const j = i * 4, sp = tone[i], up = Math.min(1, u / V.rise), on = Math.min(1, Math.max(0, (u - V.rise) / V.settle)), mix = sp < 3 ? 1 : .28, sh = (sp - 6) * 2.4, z = c * (1 - up) * .32;
-        const ch = k => { const l = 255 + (hot[k] - 255) * mix; return Math.round(l + (rgb[j + k] + sh - l) * on); };
-        g.globalAlpha = u > stay[i] ? 1 - (u - stay[i]) / V.fade : up; g.fillStyle = `rgb(${ch(0)} ${ch(1)} ${ch(2)})`;
-        g.fillRect(i % cols * c + z, (i / cols | 0) * c + z, c - 2 * z, c - 2 * z); }
-      requestAnimationFrame(draw); })(); }).catch(() => root.classList.remove('still'));
-  return t.finished.catch(() => {}).then(() => covered).then(() => { if (tide === t || !tide) { root.classList.remove('still'); window.GLASS?.hush(false); } root.classList.remove('soft'); cv.remove(); if (run) run.cancel(); if (hush) hush.off(); if (tide === t) { tide = null; } }); };
+      paint(first ? clock : run.currentTime || 0, rgb); requestAnimationFrame(draw); })(); }).catch(() => root.classList.remove('still'));
+  return t.finished.catch(() => {}).then(() => covered).then(() => { if (tide === t || !tide) { root.classList.remove('still'); window.GLASS?.hush(false); } root.classList.remove('soft'); if (deep) diver.postMessage({}); cv.remove(); if (run) run.cancel(); if (hush) hush.off(); if (tide === t) { tide = null; } }); };
   return first ? turnOver() : inhale().then(on => on && turnOver()); };
 /* While the front is on its way the page under it cannot be pressed. So a press ends it, and lands on what lies there. */
 let through = false; for (const k of ['keydown', 'pagehide']) addEventListener(k, () => { if (breath) breath(); }, true); addEventListener('focusin', e => { if (breath && e.target.matches && e.target.matches(WRITE)) breath(); if (tide && e.target.matches && e.target.matches(WRITE)) tide.skipTransition(); });
@@ -4239,7 +4255,7 @@ drawMail(); drawTimer(); drawSync();
    The picture has to be the window exactly, or there is a jump where one takes the place of the other. Three things a copy does not have by itself: the typefaces (see words); what is seen through the edge of the shell (its sheet, .bent, goes along as a picture); and the state of a
    field that has the focus. The shadow is the window's own as long as it is near its place, and the picture only has one on the way.
    Held Shift makes it slow, as on the Mac: there it was put in for showing the effect off, and here it is how one looks at it.
-   Prototype: only in Chromium, the others do not let a page be read back from a picture; elsewhere, and if anything goes wrong, the window shrinks as a whole. */
+   Only Chromium lets a page be read back from such a picture; for the others the painter of the glass draws the window (drawn). If anything goes wrong, the window shrinks as a whole. */
 let slow = 1; const pour = (() => {
   let css, cssOf = -1, gl, cv, prog, tex, U, off = false;
   /* The words. A picture may load nothing, so in it they would stand in another typeface, be wider or narrower and break elsewhere. So they are taken out of the copy, where each line leaves a gap of its exact width, and
@@ -4268,7 +4284,7 @@ let slow = 1; const pour = (() => {
   const write = (g, all) => { const D = devicePixelRatio || 1, px = v => Math.floor(v * D + .5) / D; for (const a of all) { g.save(); g.beginPath(); g.rect(a.l, a.t, a.r - a.l, a.b - a.t); g.clip(); g.globalAlpha = a.o * (a.dim ?? 1); g.font = a.font; g.letterSpacing = a.gap; const m = g.measureText('x'), up = px(m.fontBoundingBoxAscent), down = px(m.fontBoundingBoxDescent);
       const put = colour => { g.fillStyle = colour;
         if (a.fade) { const [t, b, f, e] = a.fade, h = b - t, clear = `rgb(from ${colour} r g b / 0)`, s = g.createLinearGradient(0, t, 0, b); s.addColorStop(0, f ? clear : colour); s.addColorStop(f / h, colour); s.addColorStop(1 - e / h, colour); s.addColorStop(1, e ? clear : colour); g.fillStyle = s; }
-        a.ls.forEach((q, i) => { if (a.clamp && i >= a.clamp) return; const y = px(a.mid ? (q.y + q.b - up - down) / 2 : px(a.at) + q.y - a.at) + up, many = '…', end = a.dots && q.r > a.dots + .5 ? a.dots : a.clamp && i === a.clamp - 1 && a.ls.length > a.clamp ? a.r : 0, dot = end && g.measureText(many).width;
+        a.ls.forEach((q, i) => { if (a.clamp && i >= a.clamp) return; const y = px(a.mid ? (q.y + q.b - up - down) / 2 : px(a.at) + q.y - a.at) + up, many = '\u2026', end = a.dots && q.r > a.dots + .5 ? a.dots : a.clamp && i === a.clamp - 1 && a.ls.length > a.clamp ? a.r : 0, dot = end && g.measureText(many).width;
           for (const [k, [t0, x0, r0]] of q.w.entries()) { let t = t0, x = a.side ? a.side - g.measureText(t).width / 2 : x0; if (!end || r0 + dot <= end && k < q.w.length - 1) { g.fillText(t, x, y); continue; }
             while (t && x + g.measureText(t).width + dot > end + .1) t = t.slice(0, -1); if (t) { g.fillText(t, x, y); x += g.measureText(t).width; } else if (x + dot > end + .1 && k) x = q.w[k - 1][2]; g.fillText(many, x, y); break; } }); };
       if (a.shade !== 'none') for (const s of a.shade.split(/,(?![^(]*\))/).reverse()) { const v = /^\s*(.*?\)) (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/.exec(s); if (!v) continue; g.save(); g.translate(v[2] * a.z, v[3] * a.z); if (+v[4]) g.filter = `blur(${v[4] * a.z / 2}px)`; put(v[1]); g.restore(); }
@@ -4279,8 +4295,11 @@ let slow = 1; const pour = (() => {
     a.forEach((e, i) => { if (!e.matches('.scroll .plate,.kit .grp') || !e.offsetHeight) return; const q = e.getBoundingClientRect(), s = e.closest('.scroll').getBoundingClientRect(); if (q.bottom < s.top - 40 || q.top > s.bottom + 40) { b[i].style.cssText += `;box-sizing:border-box;height:${e.offsetHeight}px;min-height:0`; b[i].dataset.out = ''; } });   // scrolled out of sight: only its place is kept (hollow)
     { const s = $('#gcv', el); if (s) { const m = document.createElement('img'); m.className = 'gcv'; m.style.cssText = s.style.cssText; m.src = s.toDataURL(); $('#gcv', c).replaceWith(m); } } { const s = $('.bent', el), m = document.createElement('img'); if (s && s.width) { m.className = 'bent'; m.src = s.toDataURL('image/jpeg', .92); $('.bent', c).replaceWith(m); } } $$('canvas', c).forEach(k => k.remove()); return c; };
   const hollow = c => $$('[data-out]', c).forEach(e => e.replaceChildren());   // after words(), which goes through both, the window and its copy, step by step
-  const photo = async w => { const b = $('.case', w).getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, root = document.documentElement, d = desk.getBoundingClientRect(), z = zed(w), top = w === bench ? Math.min(b.top, SLOT.getBoundingClientRect().top) : b.top;   // the cartridge stands out of the Theme Editor's top edge and goes along
-    if (cssOf !== sand.turn) { cssOf = sand.turn; css = $$('style', document).map(s => s.textContent).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:focus-within/g, '[data-fw]').replace(/:indeterminate/g, '[data-mid]'); css = encodeURIComponent(mid(css)); }
+  /* All rules of the page, those of the kit as well: a picture may load nothing, so what stands in a file of its own is fetched once and written into it */
+  let kit; const sheets = () => kit ||= Promise.all($$('link[rel="stylesheet"]', document).filter(l => new URL(l.href, location).origin === location.origin).map(l => fetch(l.href).then(r => { if (!r.ok) throw Error(r.status); return r.text(); })));
+  const photo = async w => { if (!CHROME) return drawn(w); const far = await sheets();
+     const b = $('.case', w).getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, root = document.documentElement, d = desk.getBoundingClientRect(), z = zed(w), top = w === bench ? Math.min(b.top, SLOT.getBoundingClientRect().top) : b.top;   // the cartridge stands out of the Theme Editor's top edge and goes along
+    if (cssOf !== sand.turn) { cssOf = sand.turn; css = [...far, ...$$('style', document).map(s => s.textContent)].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:focus-within/g, '[data-fw]').replace(/:indeterminate/g, '[data-mid]'); css = encodeURIComponent(mid(css)); }
     const floor = desk.cloneNode(false), me = twin(w), text = words(w, me), fx = $('#fx').cloneNode(true); hollow(me); floor.append(me);
     const X = new XMLSerializer(), own = root.getAttributeNames().filter(n => /^(data-|style$|class$)/.test(n)).map(n => `${n}="${mid(root.getAttribute(n).replace(/--grain:[^;]*;?/, ''))}"`).join(' '), on = getComputedStyle(document.body);
     const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" ${own}><style>`, tail = ` *{animation:none!important;transition:none!important}input{-webkit-text-fill-color:transparent}</style><foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;overflow:hidden;color:${on.color};font:${mid(on.font)}">${X.serializeToString(fx)}<div style="width:${d.width}px;height:${d.height}px;margin:${d.top}px 0 0 ${d.left}px">${X.serializeToString(floor)}</div></div></foreignObject></svg>`;   // as large as the page, so that every rule about the width of the screen holds in there too
@@ -4289,6 +4308,9 @@ let slow = 1; const pour = (() => {
     const cut = new Path2D(outline(b.left, b.top, b.width, b.height, parseFloat(getComputedStyle($('.case', w)).borderTopLeftRadius) * K || 0, parseFloat(getComputedStyle(w).getPropertyValue('--sqk')) || 1)); if (top < b.top) { const s = SLOT.getBoundingClientRect(); cut.roundRect(s.left, s.top, s.width, s.height, 6 * K); }
     g.save(); g.clip(cut); g.drawImage(im, 0, 0, W, H); c.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; desk.append(c); write(g, text); c.remove(); const sp = $('.spec', w); if (sp && sp.width) g.drawImage(sp, b.left, b.top, b.width, b.height); g.restore();
     return { c, x: b.left, y: top, w: b.width, h: b.bottom - top }; };
+  /* The same from the painter of the glass, for Safari. It is not the browser's own picture: a letter or a light can be a hair off, so it is laid over the window and taken away softly (see tip) */
+  const drawn = async w => { const G = window.GLASS; if (!G) throw Error('no painter'); const b = $('.case', w).getBoundingClientRect(), s = w === bench && SLOT.getBoundingClientRect(), top = s ? Math.min(b.top, s.top) : b.top, h = b.bottom - top, k = Math.min(2, devicePixelRatio || 1, Math.sqrt(9e6 / (b.width * h))), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(b.width * k); c.height = Math.round(h * k); g.setTransform(k, 0, 0, k, -b.left * k, -top * k);
+    const cut = new Path2D(outline(b.left, b.top, b.width, b.height, parseFloat(getComputedStyle($('.case', w)).borderTopLeftRadius) * K || 0, parseFloat(getComputedStyle(w).getPropertyValue('--sqk')) || 1)); if (s && top < b.top) cut.roundRect(s.left, s.top, s.width, s.height, 6 * K); g.clip(cut); g.drawImage(await G.still(w, b.left, top, b.width, h, k), b.left, top, b.width, h); return { c, x: b.left, y: top, w: b.width, h }; };
   const begin = () => { if (prog) return true; cv = document.createElement('canvas'); cv.className = 'pour'; cv.setAttribute('aria-hidden', 'true'); gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
@@ -4319,7 +4341,7 @@ let slow = 1; const pour = (() => {
   /* Resolves to true when it is done, to false when it cannot be done here: then nothing has been touched. on: out of the dock. */
   /* Setting up takes a tenth of a second the first time, so it is done while nothing goes on, and in two steps: the graphics card is given its program,
      and only later asked for it. In the first press it would be a wait, and on the way over the dock a jolt in its swelling. */
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); setTimeout(() => { if (CHROME) idle(() => { if (!begin()) off = true; else setTimeout(() => idle(() => { if (!start()) off = true; }), 900); }); }, 1200);
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); setTimeout(() => idle(() => { if (!begin()) off = true; else setTimeout(() => idle(() => { if (!start()) off = true; }), 900); }), 1200);
   /* The start. Making the picture keeps the page busy for a moment, and then the graphics card, which has to paint it; the flight used to begin in between, stood still after its first step and came to again a quarter
      of the way on. Three things against it:
      – the picture is made as soon as one is about to press: when the pointer rests on the amber key, or at the latest when the key goes down (ready). It is good for a second, as long as the window stands where it stood, in front or behind as it was
@@ -4328,10 +4350,10 @@ let slow = 1; const pour = (() => {
   let stock = null, up = null; const box = w => { const q = w.getBoundingClientRect(); return [q.left, q.top, q.width, q.height, w.classList.contains('active'), zed(w)].join(); }, fresh = s => performance.now() - s.at < 1200 && s.box === box(s.w);
   const fill = p => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.c); gl.generateMipmap(gl.TEXTURE_2D); up = p; };
   const settled = () => new Promise(ok => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); (function ask() { if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < 700) return setTimeout(ask, 3); gl.deleteSync(s); ok(); })(); });
-  const ready = w => { if (off || busy || trips || calm.matches || flow.matches || w.hidden || w._going || !CHROME || stock && stock.w === w && fresh(stock)) return;
+  const ready = w => { if (off || busy || trips || calm.matches || flow.matches || w.hidden || w._going || stock && stock.w === w && fresh(stock)) return;
     const s = stock = { w, at: performance.now(), box: box(w) }; s.p = (async () => { if (!start()) return null; const p = await photo(w); if (stock === s && !busy) fill(p); return p; })().catch(() => null); setTimeout(() => { if (stock === s) stock = up = null; }, 1600); };
-  let trips = 0; const go = async (...a) => { if (off || !CHROME) return false; trips++; try { return await tip(...a); } finally { trips--; } };
-  const tip = async (w, on, key) => { if (off || !CHROME) return false; if (busy) busy();
+  let trips = 0; const go = async (...a) => { if (off) return false; trips++; try { return await tip(...a); } finally { trips--; } };
+  const tip = async (w, on, key) => { if (off) return false; if (busy) busy();
     const kids = [...w.children], hide = () => kids.map(c => c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' })), veil = on ? hide() : [], shade = $('.cast', w).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: 'both' }); shade.pause(); veil.push(shade); shade.currentTime = on ? 1000 : 0;   // out of the dock: not seen until its picture has arrived
     try { if (!start()) { off = true; veil.forEach(a => a.cancel()); return false; }
       if (on) { await new Promise(r => requestAnimationFrame(() => setTimeout(r))); bars(); }   // one frame later it has the focus, and what is measured (the slab of a segmented control, the scroll bars) lies where it belongs: all that has to be in the picture
@@ -4368,8 +4390,8 @@ const sip = on => play((c, o, t) => burst(c, o, t, .05, on ? .2 : .1, [['bandpas
    A press on a picture opens its window; brings it to the front when something lies over it; minimises it when it is the front one. The number on a
    picture is what waits to be read.
    The Theme Editor is one of them, and lies before or behind the others like any: the window touched last is on top. It used to stay above them all, and on
-   a small screen it covered what one wanted to use. Only one thing is its own: it never takes the power (.active) from the window in use, because
-   that is the one being tuned.
+   a small screen it covered what one wanted to use. It takes the power (.active)
+   and makes the same click too; that it did not was meant to keep the window being tuned lit, but it only looked broken.
    Messenger is open from the start, wherever the screen has room for it. Parts is not: it is where you look a component up, or see the
    whole set in the theme you are making, so it opens large, but stops short of the Theme Editor, and both can be used at once.
    In a narrow window there is no dock: there all windows stand in one stack, open, and have no keys. */
@@ -4390,16 +4412,16 @@ const fade = (list, on) => calm.matches ? Promise.resolve() : Promise.all(list.f
 const morph = (w, r0) => { if (calm.matches || flow.matches) return; const r1 = w.getBoundingClientRect(), sx = r0.width / r1.width, sy = r0.height / r1.height;
   [...w.children].forEach(c => { const r = c.getBoundingClientRect(); c.animate([{ transformOrigin: '0 0', translate: `${(r0.left + (r.left - r1.left) * sx - r.left) / K}px ${(r0.top + (r.top - r1.top) * sy - r.top) / K}px`, scale: `${sx} ${sy}` }, { transformOrigin: '0 0', translate: '0 0', scale: '1 1' }], { duration: 320, easing: 'cubic-bezier(.3,.8,.25,1)' }); }); };
 const fullKey = (w, on) => { const k = $('.kh b:nth-child(3)', w); k.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); };
-const enter = w => { if (flow.matches || big === w || w._going || 'fixed' in w.dataset) return; if (big) leave(); w.classList.remove('over'); if (w === bench) raise(w); const r0 = w.getBoundingClientRect(), gone = aside().filter(o => o !== w); big = w; if (w !== bench) front(w); fullKey(w, true);
+const enter = w => { if (flow.matches || big === w || w._going || 'fixed' in w.dataset) return; if (big) leave(); w.classList.remove('over'); const r0 = w.getBoundingClientRect(), gone = aside().filter(o => o !== w); big = w; front(w); fullKey(w, true);
   fade(gone, false).then(() => { if (big === w) desk.classList.add('full'); gone.forEach(o => [...o.children].forEach(c => c.getAnimations().forEach(a => a instanceof CSSAnimation || a instanceof CSSTransition || a.cancel()))); });
   desk.style.setProperty('--at', scrollY + 'px'); w.classList.add('full'); guts(w); morph(w, r0); };
 const leave = still => { const w = big; if (!w) return; const r0 = w.getBoundingClientRect(); big = null; fullKey(w, false); desk.classList.remove('full'); fade(APPS.filter(o => o !== w && !o.hidden && !o.classList.contains('over')), true); APPS.forEach(o => o.classList.remove('over'));
   if (still) return; w.classList.remove('full'); guts(w); morph(w, r0); };   // still: it is on its way out itself, and keeps its size until it is gone
 addEventListener('keydown', e => { if (e.key === 'Escape' && big && !e.defaultPrevented) { e.preventDefault(); leave(); } });
-const wake = w => { const was = w.hidden, away = !was && !seen(w); w.hidden = false; closed.delete(w); w === bench ? raise(w) : front(w); if (big && big !== w) w.classList.add('over'); lamps(); if (away) fade([w], true); if (was) { guts(w); if (w === gwin) toy.wait(); travel(w, true).catch(() => {}).then(() => { if (w === gwin) toy.boot(); }); } return was; };
+const wake = w => { const was = w.hidden, away = !was && !seen(w); w.hidden = false; closed.delete(w); front(w); if (big && big !== w) w.classList.add('over'); lamps(); if (away) fade([w], true); if (was) { guts(w); if (w === gwin) toy.wait(); travel(w, true).catch(() => {}).then(() => { if (w === gwin) toy.boot(); }); } return was; };
 const putAway = (w, quit) => { if (w.hidden || flow.matches || w._going) return Promise.resolve(false); w._going = true; if (big === w) leave(true); if (quit) { closed.add(w); if (halt[w.id]) halt[w.id](); lamps(); }
-  return travel(w, false, quit ? w : undefined).catch(() => {}).then(() => { w._going = false; if (w._back) { w._back = false; const r0 = w.getBoundingClientRect(); if (w.classList.contains('full')) { w.classList.remove('full'); guts(w); morph(w, r0); } if (w !== bench) front(w); lamps(); return false; } w.hidden = true; w.classList.remove('full', 'over'); w.getAnimations({ subtree: true }).forEach(a => a.cancel()); lamps(); if (w === bench) return true;
-    const next = [...wins].filter(o => o.dataset.min && !o.hidden).sort((p, q) => zed(q) - zed(p))[0]; wins.forEach(o => o.classList.toggle('active', o === next)); return true; }); };
+  return travel(w, false, quit ? w : undefined).catch(() => {}).then(() => { w._going = false; if (w._back) { w._back = false; const r0 = w.getBoundingClientRect(); if (w.classList.contains('full')) { w.classList.remove('full'); guts(w); morph(w, r0); } front(w); lamps(); return false; } w.hidden = true; w.classList.remove('full', 'over'); w.getAnimations({ subtree: true }).forEach(a => a.cancel()); lamps();
+    const next = [...wins].filter(o => (o.dataset.min || o === bench) && !o.hidden).sort((p, q) => zed(q) - zed(p))[0]; wins.forEach(o => o.classList.toggle('active', o === next)); return true; }); };
 /* Unread: what June wrote while the conversation could not be seen. */
 let news = 0; const unread = n => { news = n; badge('w-chat', n); }, looked = () => { if (news && inSight()) unread(0); };
 chat.addEventListener('pointerdown', () => { if (news) unread(0); }, true); document.addEventListener('visibilitychange', looked); addEventListener('scroll', looked, { passive: true });
@@ -4620,6 +4642,11 @@ const toy = (() => { const w = gwin, box = $('#gscr'), out = $('#gcv'), N = 16, 
    Once it has been moved it stays where it was put. */
 let handAt = null; const layHand = () => { const at = () => gwin.style.getPropertyValue('--x') + gwin.style.getPropertyValue('--y'), free = $('#w-mail').getBoundingClientRect().left / K, room = !flow.matches && free >= 268 + 26; if (handAt && handAt !== at()) return room;
   gwin.style.setProperty('--x', Math.round((room ? (free - 268) / 2 : 20) - mid()) + 'px'); gwin.style.setProperty('--y', Math.round(Math.max(24, Math.min(136, $('.case', dock).getBoundingClientRect().top / K - 474))) + 'px'); handAt = at(); return room; };
+/* A low screen: the player and the egg come up as far as they have to, but not over the upper edge of the mail. And where the browser window is made smaller, none is left outside it. Moved by hand they stay where they were put. */
+const LOW = { 'w-music': [420, 396], 'w-timer': [570, 246] }, lowAt = {}; const layLow = () => { if (flow.matches) return;
+  for (const [id, [y, h]] of Object.entries(LOW)) { const s = $('#' + id).style, now = s.getPropertyValue('--y'); if (lowAt[id] && lowAt[id] !== now) continue; s.setProperty('--y', lowAt[id] = Math.round(Math.max(150 + y - 420, Math.min(y, innerHeight - 16 - h))) + 'px'); }
+  wins.forEach(w => { if (!w.dataset.min || w.hidden || w.classList.contains('full')) return; const over = w.getBoundingClientRect().top - (innerHeight - 64); if (over > 0) w.style.setProperty('--y', Math.round(parseFloat(w.style.getPropertyValue('--y')) - over) + 'px'); }); };
+addEventListener('resize', layLow);
 /* Where the keyboard is after a window has come up. */
 const HOME = { 'w-mail': '#mlist [aria-current="true"]', 'w-music': '#mcov', 'w-timer': '#tgo', 'w-game': '#gscr', 'w-parts': '.cl-tab[aria-selected="true"]', 'w-skin': '.cl-tab[aria-selected="true"]' };
 const openApp = w => { if (w === chat) return openChat(); if (w === parts && w.hidden) layParts(); if (w === gwin && w.hidden) layHand(); wake(w); lampOn(true); const h = $(HOME[w.id], w); if (h) h.focus({ preventScroll: true }); };
@@ -4627,22 +4654,22 @@ const stow = (w, quit) => w === chat ? closeChat(quit) : putAway(w, quit).then(d
 /* About to be put away: see "The start" in pour. A moment after the pointer comes or the key goes down, so that the key itself is seen to answer first */
 { let soon = 0; const about = (w, ms) => { clearTimeout(soon); soon = setTimeout(() => pour.ready(w), ms); };
   APPS.forEach(w => { const b = $('.kh b:nth-child(2)', w); if (!b) return; b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') about(w, 80); }); b.addEventListener('pointerleave', () => clearTimeout(soon)); b.addEventListener('pointerdown', () => about(w, 34)); });
-  dock.addEventListener('pointerdown', e => { const k = e.target.closest('[data-app]') || atKey, w = k && document.getElementById(k.dataset.app); if (w && seen(w) && (w === bench || w.classList.contains('active'))) about(w, 34); }); }
+  dock.addEventListener('pointerdown', e => { const k = e.target.closest('[data-app]') || atKey, w = k && document.getElementById(k.dataset.app); if (w && seen(w) && w.classList.contains('active')) about(w, 34); }); }
 APPS.forEach(w => $$('.kh b', w).forEach((b, i) => b.addEventListener('click', e => { if (b.off) return;   /* let go beside the key: thought better of it */ slow = e.shiftKey ? 6 : 1; i < 2 ? stow(w, !i) : big === w ? leave() : enter(w); })));
-dock.addEventListener('click', e => { slow = e.shiftKey ? 6 : 1; const k = e.target.closest('[data-app]') || atKey; if (!k) return; const w = document.getElementById(k.dataset.app); if (w._going && pour.turn(w)) { w._back = !w._back; return; } seen(w) && (w === bench || w.classList.contains('active')) && !covered(w) ? stow(w) : openApp(w); });
+dock.addEventListener('click', e => { slow = e.shiftKey ? 6 : 1; const k = e.target.closest('[data-app]') || atKey; if (!k) return; const w = document.getElementById(k.dataset.app); if (w._going && pour.turn(w)) { w._back = !w._back; return; } seen(w) && w.classList.contains('active') && !covered(w) ? stow(w) : openApp(w); });
 /* Does another window lie over this one? Asked of the places on the screen and not of the order alone: brought in front of something it does not touch, nothing would be seen to happen. */
 const covered = w => { const r = w.getBoundingClientRect(), z = zed(w); return APPS.some(o => { if (o === w || !seen(o) || zed(o) < z) return false; const q = o.getBoundingClientRect(); return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 12 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 12; }); };
 /* The keyboard walked into a window that lies under another: it comes up, or one would not see where one is. */
-desk.addEventListener('focusin', e => { const w = !flow.matches && e.target.closest('.win'); if (w && APPS.includes(w) && e.target.matches(':focus-visible') && covered(w)) w === bench ? raise(w) : front(w); });
+desk.addEventListener('focusin', e => { const w = !flow.matches && e.target.closest('.win'); if (w && APPS.includes(w) && e.target.matches(':focus-visible') && covered(w)) front(w); });
 /* Where Messenger is when the page opens: over the Theme Editor if a conversation fits in there; on a lower screen over the right half of the
-   mail, where the letter is, with the list still in view; and if it would hide the mail, it waits in the dock. */
+   mail, where the letter is, with the list still in view, and as narrow as the two pictures at its side allow (356): without them it could be any chat; and if it would hide the mail, it waits in the dock. */
 const layChat = () => { const d = desk.getBoundingClientRect(), s = bench.getBoundingClientRect(), room = (SLOT.getBoundingClientRect().top - 12) / K - 24, put = o => Object.entries(o).forEach(([p, v]) => chat.style.setProperty(p, Math.round(v) + 'px'));
   if (room >= 300) put({ '--x': Math.min(190, innerWidth - 416 - mid()), '--y': 24, '--w': 400, '--h': Math.min(438, room) });
-  else if (innerWidth >= 1200) put({ '--x': s.left - 14 - d.left - mid() - 300, '--y': 112, '--w': 300, '--h': Math.min(438, ($('.case', dock).getBoundingClientRect().top - 12) / K - 112) });
+  else if (innerWidth >= 1200) put({ '--x': s.left - 12 - d.left - mid() - 356, '--y': 112, '--w': 356, '--h': Math.min(438, ($('.case', dock).getBoundingClientRect().top - 12) / K - 112) });
   else return false;
   return true; };
 { let was = null; const stack = () => { if (flow.matches) { leave(); was = APPS.map(w => w.hidden); APPS.forEach(w => { w.hidden = false; }); } else if (was) { APPS.forEach((w, i) => { w.hidden = was[i]; }); was = null; } lamps(); };
-  if (flow.matches) $('.cl-tab[data-p="actions"]', parts).click(); chat.hidden = !layChat(); parts.hidden = true; gwin.hidden = !layHand(); if (!gwin.hidden) closed.delete(gwin); if (!gwin.hidden || flow.matches) toy.ready(); stack(); flow.addEventListener('change', () => { stack(); dockArt(); if (!gwin.hidden) toy.ready(); }); }
+  if (flow.matches) $('.cl-tab[data-p="actions"]', parts).click(); chat.hidden = !layChat(); parts.hidden = true; layLow(); gwin.hidden = !layHand(); if (!gwin.hidden) closed.delete(gwin); if (!gwin.hidden || flow.matches) toy.ready(); stack(); flow.addEventListener('change', () => { stack(); dockArt(); if (!gwin.hidden) toy.ready(); }); }
 /* Coming on. Three things come from elsewhere or take a moment: the typefaces, the print on the desk, and the first drawing of the insides (guts, a frame after the layout). When all are there the desk is shown, whole. The typefaces are not
    waited for longer than a second and a half; without them the page is in the system's until they come. The toast comes after it: it is news, not part of the furniture. */
 { const cap = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(ok, ms))]), ft = $('#ft'), faces = ['400 16px "Space Grotesk"', '700 16px "Space Grotesk"', '500 16px "DM Mono"'];
@@ -4692,12 +4719,12 @@ c*=1.-g.a*dim(side(q,b,Q[i]),D[i].z)*(1.-g.rgb);return c*(1.-s.a*dim(side(q,vec4
        the bevelled edge of a thick clear block does it: the outline looks out furthest, over the desk around the shell, and the look comes back quickly toward the board. The ring then holds a strip two or three times its own width, squeezed.
        Dispersion: red is bent a little less and blue a little more, and only where light meets dark (E: from what difference on). What counts there is the picture a few px wide (K): on polished plastic every
        letter and every dot of the print is as dark as the title, and all of them came apart into colours */
-    bend = make(HEAD + CAST + `uniform sampler2D ${LIST.map(i => 'F' + i).join()};uniform vec4 B,A;uniform vec3 F,L;uniform vec3 Z;uniform float S,E,V,X,K;uniform int N;
-vec2 U,Y;vec3 face(int i,vec2 u){vec2 z=1./W[i].zw;${LIST.map(i => `if(i==${i})return textureGrad(F${i},u,U*z,Y*z).rgb;`).join('')}return vec3(0.);}
-vec3 at(vec2 p){vec3 c=textureGrad(T,(p-vec2(Z.z,0.))/Z.xy,U/Z.xy,Y/Z.xy).rgb;for(int i=0;i<N;i++){c=shade(c,p,i);float m=smoothstep(X,-X,side(p,W[i],Q[i]));if(m>0.)c=mix(c,face(i,clamp((p-W[i].xy)/W[i].zw,0.,1.)),m);}return mix(c,A.rgb,A.a);}
+    bend = make(HEAD + CAST + `uniform sampler2D ${LIST.map(i => 'F' + i).join()};uniform vec4 B,A;uniform vec3 F,L;uniform vec3 Z;uniform float S,E,V,X,K;uniform int N;uniform vec2 J;
+vec2 U,Y,O;vec3 face(int i,vec2 u){vec2 z=1./W[i].zw;${LIST.map(i => `if(i==${i})return textureGrad(F${i},u,U*z,Y*z).rgb;`).join('')}return vec3(0.);}
+vec3 at(vec2 p){vec3 c=textureGrad(T,(p-vec2(Z.z,0.))/Z.xy,U/Z.xy,Y/Z.xy).rgb;for(int i=0;i<N;i++){c=shade(c,p,i);bool j=i==int(J.x);vec2 r=j?mix(O,p,J.y):p,u=U,y=Y;if(j){U=mix(vec2(1./S,0.),U,J.y);Y=mix(vec2(0.,1./S),Y,J.y);}float m=smoothstep(X,-X,side(r,W[i],Q[i]));if(m>0.)c=mix(c,face(i,clamp((r-W[i].xy)/W[i].zw,0.,1.)),m);U=u;Y=y;}return mix(c,A.rgb,A.a);}
 void main(){vec2 p=vec2(gl_FragCoord.x,V>0.?gl_FragCoord.y:B.w*S-gl_FragCoord.y)/S,h=B.zw*.5,e=min(p,B.zw-p),s=sign(p-h),q=F.x-e,w;float d;
 if(q.x>0.&&q.y>0.){vec2 a=q/F.x,k=pow(a,vec2(F.z));float m=k.x+k.y,f=pow(m,1./F.z);w=k/a*pow(m,1./F.z-1.);float l=max(length(w),1e-4);d=(1.-f)*F.x/l;w/=l;}else if(e.x<e.y){d=e.x;w=vec2(1.,0.);}else{d=e.y;w=vec2(0.,1.);}
-float t=clamp(1.-d/F.y,0.,1.);vec2 g=B.xy+p,m=w*s*L.x*t*t;vec3 c;U=dFdx(g+m);Y=dFdy(g+m);
+float t=clamp(1.-d/F.y,0.,1.);vec2 g=B.xy+p,m=w*s*L.x*t*t;vec3 c;O=g;U=dFdx(g+m);Y=dFdy(g+m);
 c=at(g+m);if(L.y>0.&&t>0.){vec2 a=g+m*(1.-L.y),b=g+m*(1.+L.y);vec3 r=at(a),u=at(b),v=r-u;if(E>0.){if(K>0.){U=vec2(K,0.);Y=vec2(0.,K);v=at(a)-at(b);}v=clamp((abs(v)-E)/.2,0.,1.);v*=v*(3.-2.*v);}else v=vec3(1.);c=vec3(mix(c.r,r.r,v.r),c.g,mix(c.b,u.b,v.b));}
 o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell that is clear all through (dock, toast). Its flat face shows the page itself, only its edge is drawn here
     /* A window as another one sees it from above: its sheet, its own shadow on it, the board (H), the colour (I), and what is on it (M) */
@@ -4708,7 +4735,7 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
   try { boot(); } catch (e) { console.warn(e); return null; }
   const mist = (from, by, to, s) => { room(by, to.w, from.h); gl.useProgram(soften.p); gl.uniform1f(soften.u.S, Math.max(s, .01)); for (const [a, b, x] of [[from, by, 1], [by, to, 0]]) { onto(b); gl.uniform2f(soften.u.O, b.w, b.h); look(0, a); gl.uniform2f(soften.u.D, x, 1 - x); draw(); } onto(null); };
 
-  /* ── The desk as one picture: the sheet, the print, the title and the crosses, which are drawn stronger under plastic: as faint as on the bare desk they would hardly be seen bent ── */
+  /* ── The desk as one picture: the sheet, the print and the title, just as they are ── */
   const flatDesk = document.createElement('canvas'), g = flatDesk.getContext('2d'), html = document.documentElement; let W = 0, H = 0, print = 0, soft = -1, stale = true, fine = 1, pic = null;
   const lay = () => { const P = $('.paper'), r = P.getBoundingClientRect(), own = html.hasAttribute('data-pic'); if (!r.width || !own && !inker) return false;
     if (own) { const u = /url\(["']?(.*?)["']?\)/s.exec(P.style.getPropertyValue('--pic'))?.[1]; if (!u) return false; if (!pic || pic.u !== u) { pic = new Image(); pic.u = u; pic.onload = () => { stale = true; kick(); }; pic.src = u; } if (!pic.complete || !pic.naturalWidth) return false; }
@@ -4718,7 +4745,6 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
     else { const cs = getComputedStyle(P).backgroundImage.match(/(?:rgb|okl\w+|color)a?\([^)]*\)/g), s = g.createRadialGradient(0, 0, 0, 0, 0, 1), q = inker.canvasElement.getBoundingClientRect();
       g.save(); g.transform(1.3 * W, 0, 0, H, W / 2, 0); s.addColorStop(.3, cs[0]); s.addColorStop(1, cs[1]); g.fillStyle = s; g.fillRect(-9, -9, 18, 18); g.restore(); inker.render(performance.now()); g.drawImage(inker.canvasElement, q.left - r.left, q.top - r.top, q.width, q.height); }
     if (title && !flow.matches) { const q = title.canvasElement.getBoundingClientRect(); title.render(performance.now()); if (q.width) g.drawImage(title.canvasElement, q.left - r.left, q.top - r.top, q.width, q.height); }
-    if (!own && !flow.matches) { g.strokeStyle = getComputedStyle($('#plus2 path')).stroke; g.lineWidth = 8; g.beginPath(); for (let y = 42; y < H + 42; y += 84) for (let x = W / 2 % 84 - 42; x < W + 42; x += 84) { g.moveTo(x - 17, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y + 17); } g.stroke(); }   // where they are printed (see ground)
     send(raw, flatDesk); return true; };
   const haze = () => { const f = soft > HAZY ? 1 : fine; room(bed, Math.round(W * f), Math.round(H * f)); const own = html.hasAttribute('data-pic'); mist(raw, half, bed, (own || !flow.matches ? soft : Math.hypot(soft, .8)) * fine); mips(bed, own ? 8 : 1); };   // the print is made of dots: squeezed only across, their rows ran together into coloured stripes. So where it is squeezed it is softened both ways, and on a phone, whose edge squeezes most, a little everywhere. Nothing else on the desk is that fine
 
@@ -4822,13 +4848,13 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
   const frame = (p, m, r, w, h) => { if (upright(m)) { p.translate(r.left, r.top); p.scale(m.a, m.d); } else { p.translate(r.left + r.width / 2, r.top + r.height / 2); p.transform(m.a, m.b, m.c, m.d, 0, 0); p.translate(-w / 2, -h / 2); } };
   const special = cs => { const q = cs.maskImage || cs.webkitMaskImage, b = /^blur\(([\d.]+)px\)/.exec(cs.filter); return { mask: q && q !== 'none', blur: b ? +b[1] : 0 }; };
   /* ::before and ::after have no box one can ask for. Placed freely, the style says where they are. In the flow they stand before the first or behind the last thing in there */
-  const extra = (p, e, cs, q, m, r, w, h) => { const c = getComputedStyle(e, q); if (c.content === 'none' || c.content === 'normal' || c.display === 'none' || c.visibility !== 'visible' || !+c.opacity) return; const free = c.position === 'absolute' || c.position === 'fixed', b = c.boxSizing === 'border-box', sum = (...k) => k.reduce((s, n) => s + (px(c[n]) || 0), 0), txt = /^"(.+)"$/s.exec(c.content)?.[1];
+  let asSeen = false; const extra = (p, e, cs, q, m, r, w, h) => { const c = getComputedStyle(e, q); if (c.content === 'none' || c.content === 'normal' || c.display === 'none' || c.visibility !== 'visible' || !+c.opacity) return; const free = c.position === 'absolute' || c.position === 'fixed', b = c.boxSizing === 'border-box', sum = (...k) => k.reduce((s, n) => s + (px(c[n]) || 0), 0), txt = /^"(.+)"$/s.exec(c.content)?.[1];
     let W = px(c.width), H = px(c.height); if (!b) { W += sum('paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'); H += sum('paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'); } if (txt && !(W > 0)) W = H = 1; if (!(W > 0 && H > 0)) return; let x = 0, y = 0;
     if (free) { let host = e, hs = cs, ox = 0, oy = 0; while (host && hs.position === 'static' && hs.transform === 'none' && host.parentElement) { host = host.parentElement; hs = getComputedStyle(host); } let bw = w, bh = h; if (host !== e) { const z = host.getBoundingClientRect(); ox = (z.left - r.left) / m.a; oy = (z.top - r.top) / m.d; bw = z.width / m.a; bh = z.height / m.d; } const bl = px(hs.borderLeftWidth) || 0, bt = px(hs.borderTopWidth) || 0; x = ox + (isNaN(px(c.left)) ? isNaN(px(c.right)) ? px(cs.paddingLeft) || 0 : bw - bl - W - px(c.right) : bl + px(c.left)) + (px(c.marginLeft) || 0); y = oy + (isNaN(px(c.top)) ? isNaN(px(c.bottom)) ? px(cs.paddingTop) || 0 : bh - bt - H - px(c.bottom) : bt + px(c.top)) + (px(c.marginTop) || 0); }
     else { const row = /flex/.test(cs.display) ? /^row/.test(cs.flexDirection) : /inline/.test(c.display), first = q === '::before' && !(+c.order > 0), L = (px(cs.paddingLeft) || 0) + (px(cs.borderLeftWidth) || 0), T = (px(cs.paddingTop) || 0) + (px(cs.borderTopWidth) || 0), RR = px(cs.paddingRight) || 0, BB = px(cs.paddingBottom) || 0; let z = null; if (!first && e.childNodes.length) { span.selectNodeContents(e); z = span.getBoundingClientRect(); } const mid = (A, s, a, z2) => /center|baseline/.test(A) ? s + (z2 - s - a) / 2 : /end/.test(A) ? z2 - a : s, own = c.alignSelf !== 'auto' ? c.alignSelf : cs.alignItems;
       if (row) { x = (first ? L : z && z.width ? (z.right - r.left) / m.a + (px(cs.columnGap) || 0) : L) + (px(c.marginLeft) || 0); y = mid(/flex/.test(cs.display) ? own : 'center', T, H, h - BB) + ((px(c.marginTop) || 0) - (px(c.marginBottom) || 0)) / 2; if (first && /flex/.test(cs.display) && /center/.test(cs.justifyContent)) { span.selectNodeContents(e); const a = span.getBoundingClientRect(); if (a.width) x = (a.left - r.left) / m.a - (px(cs.columnGap) || 0) - (px(c.marginRight) || 0) - W; } }
       else { y = (first ? T : z && z.height ? (z.bottom - r.top) / m.d + (px(cs.rowGap) || 0) : T) + (px(c.marginTop) || 0); x = mid(/flex/.test(cs.display) ? own : /grid/.test(cs.display) ? cs.justifyItems : 'start', L, W, w - RR) + (px(c.marginLeft) || 0); } if (c.position === 'relative') { x += px(c.left) || 0; y += px(c.top) || 0; } }
-    p.save(); frame(p, m, r, w, h); p.globalAlpha *= +c.opacity; p.translate(x, y); if (c.translate !== 'none') { const [a, d = '0'] = parts(c.translate, ' '); p.translate(len(a, W), len(d, H)); } const lin = turnOf(c), t = /^matrix\(([^)]*)\)/.exec(c.transform)?.[1].split(',').map(Number); if (lin) { const [ox, oy] = c.transformOrigin.split(' ').map(px); p.translate(ox, oy); if (t) p.translate(t[4], t[5]); p.transform(lin.a, lin.b, lin.c, lin.d, 0, 0); p.translate(-ox, -oy); } else if (t) p.translate(t[4], t[5]);
+    p.save(); frame(p, m, r, w, h); p.globalAlpha *= +c.opacity; if (asSeen && !CHROME && /^blur\(0?\.\d+px\)/.test(c.filter)) p.globalAlpha *= .45;   /* Safari works such a blur out at half the fineness: the hair lines round the window's keys come out at about half their strength */ p.translate(x, y); if (c.translate !== 'none') { const [a, d = '0'] = parts(c.translate, ' '); p.translate(len(a, W), len(d, H)); } const lin = turnOf(c), t = /^matrix\(([^)]*)\)/.exec(c.transform)?.[1].split(',').map(Number); if (lin) { const [ox, oy] = c.transformOrigin.split(' ').map(px); p.translate(ox, oy); if (t) p.translate(t[4], t[5]); p.transform(lin.a, lin.b, lin.c, lin.d, 0, 0); p.translate(-ox, -oy); } else if (t) p.translate(t[4], t[5]);
     const S = Math.hypot(m.a, m.b) * Q, z = special(c), body = g => { box(g, c, W, H, S); if (txt) { const [up, down] = pen(g, c, 1); g.fillText(cased(c, txt), sum('paddingLeft', 'borderLeftWidth'), sum('paddingTop', 'borderTopWidth') + (H - sum('paddingTop', 'paddingBottom') + up - down) / 2); } };
     if (z.mask || z.blur) { const o = z.blur * 3 + (z.mask ? 0 : 30); apart(p, [-o, -o, W + o, H + o], g => { g.globalAlpha = p.globalAlpha; body(g); }, (g, ...a) => { if (z.mask) masked(c, W, H, S)(g, ...a); if (z.blur) blurred(z.blur * S)(g, ...a); }); } else body(p); p.restore(); };
   const rank = c => { const z = px(c.zIndex); return z ? z : c.position !== 'static' || c.transform !== 'none' || c.translate !== 'none' || c.rotate !== 'none' || c.scale !== 'none' || c.opacity < 1 ? .5 : 0; };   // the order in which a page paints what lies in one part: first what is put behind, then what stands in the flow, then what is placed freely, then what is lifted
@@ -4845,7 +4871,7 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
     const own = turnOf(cs); if (own) m = times(m, own); if (Math.abs(m.a * m.d - m.b * m.c) < 1e-4) return; const flat = upright(m), w = flat ? r.width / m.a : e.offsetWidth || px(cs.width), h = flat ? r.height / m.d : e.offsetHeight || px(cs.height), S = Math.hypot(m.a, m.b) * Q, seen = cs.visibility === 'visible' && r.width > 0 && r.height > 0, was = p.globalAlpha, z = special(cs);
     const all = p => { const a = p.globalAlpha; if (seen) { p.save(); frame(p, m, r, w, h); box(p, cs, w, h, S); const [t, rr, b, l] = EDGES.map(k => (px(cs['padding' + k]) || 0) + (px(cs['border' + k + 'Width']) || 0));
         if (n === 'canvas' || n === 'img') { try { p.save(); p.clip(form(corners(cs, w, h), 0, 0, w, h)); p.drawImage(e, l, t, w - l - rr, h - t - b); p.restore(); } catch {} }
-        else if (n === 'svg') { if (cs.borderTopLeftRadius !== '0px') p.clip(form(corners(cs, w, h), 0, 0, w, h)); const u = e.querySelector('use'), from = u ? document.querySelector(u.getAttribute('href')) : e, bx = from?.viewBox?.baseVal; if (u) { if (from) { const f = bx && bx.width ? Math.min((w - l - rr) / bx.width, (h - t - b) / bx.height) : 1; p.translate(l + (w - l - rr - (bx?.width || w) * f) / 2, t + (h - t - b - (bx?.height || h) * f) / 2); p.scale(f, f); if (bx) p.translate(-bx.x, -bx.y); line(p, from, { color: cs.color, fill: cs.fill, stroke: cs.stroke, 'stroke-width': cs.strokeWidth, 'stroke-linecap': cs.strokeLinecap, 'stroke-linejoin': cs.strokeLinejoin }, true); } } else { p.translate(l, t); line(p, e, cs, false, true); } }
+        else if (n === 'svg') { if (cs.borderTopLeftRadius !== '0px') p.clip(form(corners(cs, w, h), 0, 0, w, h)); const u = e.querySelector('use'), from = u ? document.querySelector(u.getAttribute('href')) : e, bx = from?.viewBox?.baseVal; if (u) { if (from) { const f = bx && bx.width ? Math.min((w - l - rr) / bx.width, (h - t - b) / bx.height) : 1; p.translate(l + (w - l - rr - (bx?.width || w) * f) / 2, t + (h - t - b - (bx?.height || h) * f) / 2); p.scale(f, f); if (bx) p.translate(-bx.x, -bx.y); line(p, from, { color: cs.color, fill: cs.fill, stroke: cs.stroke, 'stroke-width': cs.strokeWidth, 'stroke-linecap': cs.strokeLinecap, 'stroke-linejoin': cs.strokeLinejoin }, true); } } else { p.translate(l, t); const hole = e.querySelector('clipPath rect'); if (hole && e.closest('.guts')) { const a = n => +hole.getAttribute(n), q = new Path2D(); q.roundRect(a('x'), a('y'), a('width'), a('height'), a('rx')); p.clip(q); } line(p, e, cs, false, true); } }
         else if (n === 'input' && e.type === 'range') rail(p, e, cs, w, h, S);
         else if (n === 'input' && /^(text|search|)$/.test(e.type) || n === 'textarea') { const s = e.value || e.placeholder, ph = e.value ? cs : getComputedStyle(e, '::placeholder'); if (s) { const [up, down] = pen(p, cs, 1), H = px(cs.lineHeight) || (up + down) * 1.2, room = w - l - rr; p.fillStyle = ph.color; p.save(); p.beginPath(); p.rect(0, 0, w, h); p.clip(); p.globalAlpha = a * (e.value ? 1 : +ph.opacity || 1); if (n === 'input') p.fillText(s, l, (h + up - down) / 2); else { let y = t + (H + up - down) / 2, row = ''; const put = () => { p.fillText(row, l, y); y += H; row = ''; }; for (const q of s.split(/(\n| )/)) { if (q === '\n') put(); else if (row && p.measureText(row + q).width > room) { put(); row = q === ' ' ? '' : q; } else row += q; } if (row) put(); } p.restore(); } } p.restore(); p.globalAlpha = a; }
       if (n === 'svg' || n === 'canvas' || n === 'input' && !/^(checkbox|radio)$/.test(e.type) || n === 'textarea' || n === 'img') return; let cut = false, V = v; if (seen && (cs.overflowX !== 'visible' || /strict|content|paint/.test(cs.contain)) || cs.clipPath !== 'none') { cut = true; p.save(); if (/inset\(50%/.test(cs.clipPath)) { p.restore(); return; } const T = p.getTransform(); frame(p, m, r, w, h); p.clip(form(corners(cs, w, h), 0, 0, w, h)); p.setTransform(T); V = [Math.max(v[0], r.left), Math.max(v[1], r.top), Math.min(v[2], r.right), Math.min(v[3], r.bottom)]; }
@@ -4868,6 +4894,13 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
     board.save(); board.scale(k, k); line(board, $('.mould', w), cs); board.restore(); board.restore(); twice(board, [milk, flesh, fat], [milk2, flesh2, fat2]);
     ink.fillStyle = '#fff'; ink.fillRect(0, 0, cw, ch); twice(ink, [dye], [dye2]); ink.save(); ink.clip(whole); ink.strokeStyle = top ? dark2 : dark; ink.lineWidth = b * .35 * k; ink.shadowColor = ink.strokeStyle; ink.shadowBlur = b * .3 * k * Q; ink.stroke(whole); ink.restore(); }
     if (all === 2) return; on.save(); on.clip(whole); on.translate(-r.left, -r.top); walk(on, $('.case', w), { a: k, b: 0, c: 0, d: k }, view, undefined, true);   /* true: also when it is hidden just now. A window all under another one is (.gone), and its picture has to be there the moment it comes out */ on.restore(); };
+  /* The window as one sees it, for its way into the dock where the browser gives no picture of a page (see pour). Unlike a portrait it is seen as it is, not through a wall: so every layer of the shell is laid down by itself and the way the page lays it, as fine as the screen. Not its shadow */
+  const still_ = (w, x, y, W0, H0, D) => { const c = slate(W0 * D, H0 * D), was = Q; Q = D; asSeen = true; c.canvas.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; desk.append(c.canvas);   /* on the page it smooths its letters as the page does */ const M = { a: K, b: 0, c: 0, d: K }, v = [x - 40, y - 40, x + W0 + 40, y + H0 + 40], at = g => g.setTransform(c.canvas.width / W0, 0, 0, c.canvas.height / H0, -x * c.canvas.width / W0, -y * c.canvas.height / H0);
+    try { at(c); for (const e of w.children) { if (e.matches('.cast,.lens,.size')) continue; const cs = getComputedStyle(e); if (cs.display === 'none') continue; const mode = cs.mixBlendMode;
+      if (mode === 'normal') { c.globalAlpha = +cs.opacity; walk(c, e, M, v, cs, true); c.globalAlpha = 1; continue; }
+      const g = slate(c.canvas.width, c.canvas.height); at(g); walk(g, e, M, v, cs, true); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = +cs.opacity; c.globalCompositeOperation = mode; c.drawImage(g.canvas, 0, 0); c.restore(); g.canvas.width = g.canvas.height = 1; } } finally { Q = was; asSeen = false; c.canvas.remove(); } return c.canvas; };
+  /* A picture in a background (the grain) is fetched when it is first met, and left out until it is there: then once more */
+  const stillAll = async (...a) => { const c = still_(...a), wait = [...pictures.values()].filter(i => !i.complete); if (!wait.length) return c; await Promise.all(wait.map(i => i.decode().catch(() => {}))); return still_(...a); };
   let cutA, cutB, cutC, made = 0, bits = 0;
   /* The same piece as a part of the textures. A little more is painted than is kept, or the haze would thin out at the seams */
   const bake = (o, X, Y, X1, Y1, all) => { const t = o.w._por, pad = Math.ceil(soft * Q * 2.6) + 1, A = Math.max(0, X - pad), B = Math.max(0, Y - pad), w = Math.min(t.w, X1 + pad) - A, h = Math.min(t.h, Y1 + pad) - B; if (X1 <= X || Y1 <= Y) return; piece(o, A, B, w, h, all); cutA = cutA || tex(); cutB = cutB || tex(); cutC = cutC || tex();
@@ -4909,6 +4942,8 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
   /* The ring: how far in the board begins, and a bit more for its round corners. A shell without a board is drawn whole */
   const strips = (o, cw, ch) => { const s = o.w._berth, [, , R, b] = o.w._sh, S = ch / o.H, m = o.clear ? b : s ? Math.max(s.x, s.b) + soft : 0, e = m ? Math.ceil(((m + .3 * R) * o.k + 3) * S) : 1e5; return 2 * e >= Math.min(cw, ch) ? [[0, 0, cw, ch]] : [[0, 0, cw, e], [0, ch - e, cw, e], [0, e, e, ch - 2 * e], [cw - e, e, e, ch - 2 * e]]; };
   const sheet = (o, flip, cw, ch, cut) => { const [, , R, b, n] = o.w._sh, u = bend.u; gl.useProgram(bend.p); gl.uniform4f(u.B, o.x, o.y, o.W, o.H); gl.uniform3f(u.F, Math.min(R * o.k, o.W / 2, o.H / 2), b * o.k, n); gl.uniform3f(u.L, o.far, lens.sp, !flip && o.clear ? 1 : 0); gl.uniform3f(u.Z, W, H, o.shift); gl.uniform1f(u.S, ch / o.H); gl.uniform1f(u.E, lens.sill || 0); gl.uniform1f(u.K, soft < 1.2 ? 4 : 0); gl.uniform1f(u.V, flip ? 1 : 0); gl.uniform1f(u.X, Math.max(soft, .5)); gl.uniform1i(u.N, o.below.length);
+    /* The cartridge stands in the shell itself, not on the desk far below: what is near is moved less. With the full bend a strong Refract looked right over it, and it seemed cut off at the edge. J: which layer it is, and how much of the bend it gets */
+    const c0 = o.below.findIndex(q => q.host === o.w); gl.uniform2f(u.J, c0, c0 < 0 ? 1 : Math.min(1, Math.max(6, o.y - o.below[c0].y - 2) / (o.far || 1)));
     gl.uniform4f(u.A, 20 / 255, 20 / 255, 22 / 255, o.w.id === 'w-dlg' && film.classList.contains('on') ? .32 : 0); put(u, o.below); look(0, bed); o.below.forEach((q, i) => look(i + 1, q.w._por.F)); const list = strips(o, cw, ch); gl.enable(gl.SCISSOR_TEST); for (let [x, y, w, h] of list) { if (cut) { const a = Math.max(x, cut[0]), b = Math.max(y, cut[1]); w = Math.min(x + w, cut[2]) - a; h = Math.min(y + h, cut[3]) - b; x = a; y = b; if (w <= 0 || h <= 0) continue; } gl.scissor(x, flip ? y : ch - y - h, w, h); draw(); } gl.disable(gl.SCISSOR_TEST); return list; };
   let mute = false, slice = 0; const paint = () => { if (mute) return; const now = [inker?.canvasElement.width, inker?.canvasElement.height, title?.canvasElement.width, titled, pressed, html.hasAttribute('data-pic'), window.devicePixelRatio] + ''; if (dead) return; const clock = performance.now(); if (iced && clock - lately < 60) return; lately = clock;   // while a slider of the Theme Editor moves, all shells change at once: sixteen times a second is enough for what is seen through them
     if (now !== seenAs) { seenAs = now; stale = true; }   // the print finds its size, and the title its typeface, a moment after they are made
@@ -4916,11 +4951,11 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
    
     const P = $('.paper').getBoundingClientRect(), go = ahead(), shift = Math.round((P.width - W) / 2), all = []; for (const w of wins) { if (w.hidden || !w._sh || w.getAttribute('aria-hidden') === 'true' || flow.matches && w.matches('.afx')) continue; const r = $('.case', w).getBoundingClientRect(); if (!r.width || r.bottom < -80 + go || r.top > innerHeight + 80 + go) continue;
       const k = r.width / (w._sh[0] || 1); all.push({ w, r, x: r.left - P.left, y: r.top - P.top - (w.matches('.afx') ? 0 : go), W: r.width, H: r.height, z: zed(w), i: ORDER.get(w), k, shift, clear: w.matches('.afx'), far: Math.min(48, w._sh[3] * .72 * Math.sqrt(lens.rf)) * k }); }
-    /* The cartridge stands out of the upper edge of the Theme Editor and belongs to no window's portrait. It has one of its own, right below that window: nothing is seen through it, and it has no sheet */
+    /* The cartridge stands out of the upper edge of the Theme Editor and belongs to no window's portrait. It has one of its own, right below that window: nothing is seen through it, and it has no sheet. The edge it stands in shows it like anything else that lies behind */
     const ed = !flow.matches && all.find(o => o.w === bench); if (ed && !hid(bench)) { const r = SLOT.getBoundingClientRect(); if (r.width && +getComputedStyle(SLOT).opacity > .5) { SLOT._sh = [r.width / ed.k, r.height / ed.k, 11, 1, 2]; all.push({ w: SLOT, host: bench, r, x: r.left - P.left, y: r.top - P.top, W: r.width, H: r.height, z: ed.z, i: ed.i - .5, k: ed.k, shift, far: 0, fall: { D: [0, 0, 1, 1], P: [0, 0, 1e5, 0], G1: [0, 0, 0, 0], G2: [0, 0, 0, 0], S1: [0, 0, 0, 0], S2: [0, 0, 0, 0] } }); } }
     all.sort((a, b) => a.z - b.z || a.i - b.i);
     /* the dock and the toast never count as lying under something: they keep clear of each other, and the dock is another size in every picture while the pointer is on it */
-    stack = all; owed = 0; const till = slice ? clock + slice : 1 / 0; all.forEach((o, at) => { const { w } = o, m = o.far * (1 + lens.sp) + 4, over = q => q.x - 70 < o.x + o.W + m && q.x + q.W + 70 > o.x - m && q.y - 70 < o.y + o.H + m && q.y + q.H + 70 > o.y - m; o.below = o.host || flow.matches && !w.matches('.pop,.dlg') ? [] : all.slice(0, at).filter(q => !q.clear && q.host !== w && over(q) && !(q.host || q.w)._going && !(hid(q.w) && !(fit(q.w) || later()))).slice(-MANY); if (performance.now() > till) { draws++; return; } const cw = Math.max(1, Math.round(o.W * Q)), ch = Math.max(1, Math.round(o.H * Q));
+    stack = all; owed = 0; const till = slice ? clock + slice : 1 / 0; all.forEach((o, at) => { const { w } = o, m = o.far * (1 + lens.sp) + 4, over = q => q.x - 70 < o.x + o.W + m && q.x + q.W + 70 > o.x - m && q.y - 70 < o.y + o.H + m && q.y + q.H + 70 > o.y - m; o.below = o.host || flow.matches && !w.matches('.pop,.dlg') ? [] : all.slice(0, at).filter(q => !q.clear && over(q) && !(q.host || q.w)._going && !(hid(q.w) && !(fit(q.w) || later()))).slice(-MANY); if (performance.now() > till) { draws++; return; } const cw = Math.max(1, Math.round(o.W * Q)), ch = Math.max(1, Math.round(o.H * Q));
       o.key = [print, n1(o.x), n1(o.y), n1(o.W), n1(o.H), w._sh.slice(2), o.far, lens.sp, lens.sill, shift, w.id === 'w-dlg' && film.classList.contains('on'), w._bits] + '';
       for (const q of o.below) { q.w._under = performance.now(); const t = q.w._por, is = Math.max(1, Math.round(q.W * Q)), hi = Math.max(1, Math.round(q.H * Q)); const off = t && (t.w !== is || t.h !== hi), hold = off && !t.lost && t.theme === theme && q.w.matches('.sizing') && clock - t.when < 120; if (!hold && (!t || t.lost || off || t.theme !== theme)) renew(q); /* hold: while its size is dragged the last picture is stretched, and a new one made now and then */ if (!q.fall) { const f = q.w._fall, key = [theme, q.w.className, q.k] + ''; if (f && f.key === key && performance.now() - f.at > 320) q.fall = f; else q.fall = q.w._fall = { ...fall(q), key, at: f && f.key === key ? f.at : performance.now() }; }
         if (hold) continue; const f = q.w._por, key = [q.key, q.done, f.at, q.fall.D, q.fall.G1] + '', cuts = need(o, q); if (f.key !== key) { f.key = key; f.n++; compose(q); } else if (cuts.length) { f.n++; compose(q, cuts); } }
@@ -4965,7 +5000,7 @@ o=vec4(clamp(c,0.,1.),1.)*(L.z>0.?smoothstep(0.,.3,t):1.);}`);   // L.z: a shell
   new ResizeObserver(() => requestAnimationFrame(kick)).observe($('.paper')); printed.then(() => setTimeout(kick, 60)); document.fonts.ready.then(() => setTimeout(kick, 200));
   /* A phone takes the drawing board away from a page that has been out of sight. Until it is back the browser blurs */
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; desk.classList.remove('webgl'); }); cv.addEventListener('webglcontextrestored', () => { boot(); cutA = cutB = cutC = null; wins.forEach(w => { if (w._por) w._por.lost = true; w._seen = ''; }); dead = false; stale = true; kick(); });
-  return { hush: (on, ms = 0) => { mute = on; slice = ms; if (!on) kick(); }, fresh: () => { theme++; stale = true; wins.forEach(w => { w._seen = ''; }); kick(); }, tint, worn: (w, all) => { const t = w._por; if (t) { t.worn = all || t.worn === true ? true : 2; wake(w); } }, kick, soon, get draws() { return draws; }, get made() { return made; }, get bits() { return bits; }, get spent() { return spent; }, moved: e => { hot.set(e, performance.now() + 200); wake(e.closest('.win')); }, flatDesk }; })();
+  return { still: stillAll, hush: (on, ms = 0) => { mute = on; slice = ms; if (!on) kick(); }, fresh: () => { theme++; stale = true; wins.forEach(w => { w._seen = ''; }); kick(); }, tint, worn: (w, all) => { const t = w._por; if (t) { t.worn = all || t.worn === true ? true : 2; wake(w); } }, kick, soon, get draws() { return draws; }, get made() { return made; }, get bits() { return bits; }, get spent() { return spent; }, moved: e => { hot.set(e, performance.now() + 200); wake(e.closest('.win')); }, flatDesk }; })();
 if (glass) glass.fresh();
 window.GLASS = glass;
 })();

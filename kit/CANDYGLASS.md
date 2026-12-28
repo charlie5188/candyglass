@@ -26,7 +26,7 @@ This file is written for people and for AI agents. Read "Rules" before you build
 ## Theme
 
 Fifteen themes are ready in themes.css. Name one with `data-cl-theme` on `<html>`, or on any part of a page:
-`bondi`, `atomic-purple`, `clear`, `strawberry`, `jewel`, `dot-matrix`, `ice`, `tangerine`, `glyph`, `model-kit`, `hotline`, `lime`, `cartridge`, `watermelon`, `sixteen-bit`.
+`bondi`, `strawberry`, `jewel`, `ice`, `clear`, `tangerine`, `atomic-purple`, `dot-matrix`, `watermelon`, `lime`, `cartridge`, `hotline`, `glyph`, `sixteen-bit`, `model-kit`.
 
 For colours of your own, set these on `:root`, after candyglass.css. Everything else is worked out from them. Do not edit candyglass.css.
 
@@ -105,7 +105,8 @@ The same shell where nothing has to move: one app that fills the page, or a pane
 - `cl-case` holds the app. You set its width and margin. Give it room on all sides, or the desk does not show.
 - `cl-bar` is the title bar. It comes first. A theme can give it a plastic of its own.
 - `cl-plate` is solid and holds what people read and work with. For several plates side by side, put them in a `cl-panes`. Only a title, tabs and a few keys may stand on the plastic itself.
-- Put `cl-table-scroll` around a wide table, inside the plate.
+- Put `cl-table-scroll` around a wide table, inside the plate. When the table does not fit, it scrolls sideways and gets the scroll bar of the kit along its foot.
+- Put `cl-scroll` on a list or a text that may get longer than its place, and give it a height. It gets the scroll bar of the kit. A plate of a window, a popover or a dialog has it by itself.
 
 ### Plastic, inside and light
 
@@ -445,8 +446,6 @@ One of two to four, all in view. For how something is shown, not for going to an
 </div>
 ```
 
-Plain buttons work too: put `<button type="button" aria-pressed="true">` in place of each label, use `role="group"` on the outside, and move `aria-pressed` in your own script.
-
 ### Slider
 
 A rough amount between two ends. For an exact number, use a text field.
@@ -505,7 +504,7 @@ Things most people skip. Each opens by itself. Give them the same name if only o
 
 ### Table
 
-Things with the same facts, to compare. Numbers to the right. On a narrow screen it scrolls sideways in its own frame.
+Things with the same facts, to compare. Numbers to the right. Where it does not fit, it scrolls sideways in its own frame, with the scroll bar along its foot.
 
 ```html
 <div class="cl-table-scroll">
@@ -529,6 +528,22 @@ Things to go through one by one. The lamp shows the open one, the dot what is ne
   <li><button class="cl-row" type="button" aria-current="true"><b>Hana Mori</b><time>09:41</time><span>Shell sample B is in</span></button></li>
   <li><button class="cl-row cl-unread" type="button"><b>Studio Kiln</b><time>08:15</time><span>Quote for 40 clear housings</span></button></li>
   <li><button class="cl-row" type="button"><b>Build bot</b><time>Tue</time><span>Nightly 2318 passed</span></button></li>
+</ul>
+```
+
+### Scroll bar
+
+For a list or a text that is longer than its place. Drag the cap, or press beside it to go one page. The plates of a window, a popover and a dialog have it by themselves.
+
+```html
+<ul class="cl-list cl-scroll" style="max-height:200px">
+  <li><button class="cl-row" type="button" aria-current="true"><b>Hana Mori</b><time>09:41</time><span>Shell sample B is in</span></button></li>
+  <li><button class="cl-row" type="button"><b>Studio Kiln</b><time>08:15</time><span>Quote for 40 clear housings</span></button></li>
+  <li><button class="cl-row" type="button"><b>Build bot</b><time>Tue</time><span>Nightly 2318 passed</span></button></li>
+  <li><button class="cl-row" type="button"><b>Aoki Rental</b><time>Mon</time><span>Your booking for 12 December</span></button></li>
+  <li><button class="cl-row" type="button"><b>June Park</b><time>Mon</time><span>Photos from the workshop</span></button></li>
+  <li><button class="cl-row" type="button"><b>Tomas Lind</b><time>Sun</time><span>Notes on the ribs</span></button></li>
+  <li><button class="cl-row" type="button"><b>Leo Brandt</b><time>Sat</time><span>Keys, second round</span></button></li>
 </ul>
 ```
 

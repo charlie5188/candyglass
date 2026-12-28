@@ -412,7 +412,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 </section>
 
 <section class="group" id="display"><h2>Display</h2>
-<section class="part" id="table"><header><div><h3>Table</h3><p>Things with the same facts, to compare. Numbers to the right. On a narrow screen it scrolls sideways in its own frame.</p></div></header><div class="demo cl-table-scroll">
+<section class="part" id="table"><header><div><h3>Table</h3><p>Things with the same facts, to compare. Numbers to the right. Where it does not fit, it scrolls sideways in its own frame, with the scroll bar along its foot.</p></div></header><div class="demo cl-table-scroll">
   <table class="cl-table">
     <thead><tr><th>Part</th><th>Material</th><th class="cl-number">Walls</th><th class="cl-number">Price</th></tr></thead>
     <tbody>
@@ -427,6 +427,17 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
     <li><button class="cl-row" type="button" aria-current="true"><b>Hana Mori</b><time>09:41</time><span>Shell sample B is in</span></button></li>
     <li><button class="cl-row cl-unread" type="button"><b>Studio Kiln</b><time>08:15</time><span>Quote for 40 clear housings</span></button></li>
     <li><button class="cl-row" type="button"><b>Build bot</b><time>Tue</time><span>Nightly 2318 passed</span></button></li>
+  </ul>
+</div></section>
+<section class="part" id="scroll"><header><div><h3>Scroll bar</h3><p>For a list or a text that is longer than its place. Drag the cap, or press beside it to go one page. The plates of a window, a popover and a dialog have it by themselves.</p></div></header><div class="demo narrow">
+  <ul class="cl-list cl-scroll" style="max-height:200px">
+    <li><button class="cl-row" type="button" aria-current="true"><b>Hana Mori</b><time>09:41</time><span>Shell sample B is in</span></button></li>
+    <li><button class="cl-row" type="button"><b>Studio Kiln</b><time>08:15</time><span>Quote for 40 clear housings</span></button></li>
+    <li><button class="cl-row" type="button"><b>Build bot</b><time>Tue</time><span>Nightly 2318 passed</span></button></li>
+    <li><button class="cl-row" type="button"><b>Aoki Rental</b><time>Mon</time><span>Your booking for 12 December</span></button></li>
+    <li><button class="cl-row" type="button"><b>June Park</b><time>Mon</time><span>Photos from the workshop</span></button></li>
+    <li><button class="cl-row" type="button"><b>Tomas Lind</b><time>Sun</time><span>Notes on the ribs</span></button></li>
+    <li><button class="cl-row" type="button"><b>Leo Brandt</b><time>Sat</time><span>Keys, second round</span></button></li>
   </ul>
 </div></section>
 <section class="part" id="card"><header><div><h3>Card</h3><p>An opaque plate for things that belong together. Not for every section: most need only space around them.</p></div></header><div class="demo">
@@ -564,7 +575,7 @@ $('#tips').addEventListener('payloadchange', e => { $('#tips ui-tooltip-content'
 for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; const words = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${words}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(tipped(b, words)); }
 
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
-const THEMES = [['', 'Default'], ...'bondi atomic-purple clear strawberry jewel dot-matrix ice tangerine glyph model-kit hotline lime cartridge watermelon sixteen-bit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
+const THEMES = [['', 'Default'], ...'bondi strawberry jewel ice clear tangerine atomic-purple dot-matrix watermelon lime cartridge hotline glyph sixteen-bit model-kit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
 const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger', 'case', 'solid', 'case-2', 'solid-2', 'plate', 'board', 'desk', 'bar-tone', 'bay-tone', 'plate-tone', 'edge', 'frost', 'case-bend', 'fringe', 'fringe-from', 'ribs', 'rib-width', 'rib-reach', 'detail', 'marks', 'vents', 'light-angle', 'light-height', 'light-spread', 'light-strength'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 let worn = 'bondi', look = 'light', own = {}, pasted = false;
 const value = k => { const v = getComputedStyle(root).getPropertyValue('--cl-' + k).trim(); return k === 'vents' ? ['slots', 'holes', 'grip'].filter(n => value(n) === v).map(n => `var(--cl-${n})`)[0] || 'none' : v; };

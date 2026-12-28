@@ -16,7 +16,7 @@
 @property --cl-sky{syntax:'<color>';inherits:true;initial-value:#fff}
 @property --cl-wall{syntax:'<length>';inherits:true;initial-value:0px}
 @property --cl-wall-haze{syntax:'<number>';inherits:true;initial-value:0}
-@property --cl-through{syntax:'<color>';inherits:false;initial-value:transparent}
+
 @property --cl-under{syntax:'<color>';inherits:true;initial-value:#ebebed}
 @property --cl-page{syntax:'<color>';inherits:true;initial-value:#fff}
 @property --cl-key-lip{syntax:'<color>';inherits:true;initial-value:transparent}
@@ -188,7 +188,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-split>.cl-button:last-child,.cl-split>:last-child .cl-button{border-top-left-radius:.22em;border-bottom-left-radius:.22em;width:2.2em}
 .cl-split>:last-child .cl-icon{transition:rotate .18s}
 .cl-split .cl-button>span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-.cl-field textarea{display:block;box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:6.2em;max-height:13em;padding:.72em .95em .95em;border:0;outline:0;resize:none;background:none;font:500 1em/1.5 var(--cl-font);color:var(--cl-ink);caret-color:var(--cl-mark);field-sizing:content;scrollbar-width:none}
+.cl-field textarea{scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent;display:block;box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:6.2em;max-height:13em;padding:.72em .95em .95em;border:0;outline:0;resize:none;background:none;font:500 1em/1.5 var(--cl-font);color:var(--cl-ink);caret-color:var(--cl-mark);field-sizing:content;scrollbar-width:none}
 .cl-field textarea::placeholder{color:var(--cl-hint);font-weight:400;opacity:1}
 .cl-separator{display:block;flex:none;height:1px;background:var(--cl-line);box-shadow:0 1px 0 var(--cl-lt)}
 .cl-separator.cl-vertical{width:1px;height:auto;align-self:stretch;box-shadow:1px 0 0 var(--cl-lt)}
@@ -253,7 +253,7 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
   select.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));padding-right:.8em}
   select.cl-select::picker-icon{content:"";width:1.1em;height:1.1em;background:currentColor;transition:rotate .15s;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") 50%/contain no-repeat}
   .cl-select:open::picker-icon{rotate:180deg}
-  .cl-select::picker(select){color-scheme:var(--cl-plate-tone,light);min-width:calc(anchor-size(self-inline) + 14px);max-height:min(340px,60vh);margin:6px 0 6px -7px;padding:5px;overflow:auto;scrollbar-width:thin;border:7px solid transparent;border-radius:16px;color:var(--cl-ink);
+  .cl-select::picker(select){color-scheme:var(--cl-plate-tone,light);min-width:calc(anchor-size(self-inline) + 14px);max-height:min(340px,60vh);margin:6px 0 6px -7px;padding:5px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent;border:7px solid transparent;border-radius:16px;color:var(--cl-ink);
     /* the browser owns this list, so nothing can be drawn in it: its wall is a frame in the colour of the plastic, with the light on it */
     background:linear-gradient(var(--cl-plate) 0 0) padding-box,linear-gradient(160deg,rgb(255 255 255/.42),transparent 40%) border-box,linear-gradient(oklab(from var(--cl-case,var(--cl-shell)) l a b/.9) 0 0) border-box;box-shadow:var(--cl-cast);backdrop-filter:blur(12px);
     opacity:0;scale:1.045;transition:opacity .1s,scale .22s cubic-bezier(.2,.8,.25,1),overlay .1s allow-discrete,display .1s allow-discrete}
@@ -412,13 +412,13 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 .cl-row time,.cl-row .cl-meta{grid-column:3;font:500 .8em/1 var(--cl-font-mono);color:var(--cl-ink-2)}
 .cl-row span:not(.cl-meta){grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-row{color:var(--cl-ink)}
-.cl-table-scroll{position:relative;overflow-x:auto;scrollbar-width:thin}
+.cl-table-scroll{position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
 .cl-table{width:100%;margin:0;border:0;border-collapse:separate;border-spacing:0;background:none;font:400 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink);text-align:left}
 .cl-table :is(th,td){padding:.7em calc(var(--cl-text)*.86);border:0;background:none;text-align:inherit;vertical-align:middle}
 .cl-table thead th{padding-block:calc(var(--cl-text)*.45);font:500 calc(var(--cl-text)*.8)/1.43 var(--cl-font);color:var(--cl-ink-2);white-space:nowrap;border-bottom:1px solid var(--cl-line);box-shadow:0 1px 0 var(--cl-lt)}
 .cl-table tbody th{font-weight:600}
 .cl-table tbody tr+tr>*{border-top:1px solid var(--cl-soft)}
-.cl-table .cl-number{text-align:right;font-variant-numeric:tabular-nums}
+.cl-table .cl-number{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cl-table tbody tr:is(:has(a,button,input)):hover>*{background:var(--cl-soft)}
 .cl-table tbody tr[aria-selected="true"]{--cl-lk:1;background:linear-gradient(var(--cl-lamp) 0 0) 0 50%/3px 20px no-repeat,radial-gradient(30px 34px at 5px 50%,var(--cl-g1),transparent),radial-gradient(82% 135% at 0 50%,var(--cl-g2),var(--cl-g3) 48%,transparent),linear-gradient(var(--cl-g4) 0 0)}   /* as in a list, and on the row itself, so that no cell cuts the light off */
 
@@ -491,7 +491,7 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::after{position:fixed}   /* the desk stays where it is and the case passes over it */
 @media (pointer:coarse){body.cl-desk::after{position:absolute}}   /* a phone scrolls first and tells the script afterwards: what is seen through the wall would lag behind. So there the desk goes along */
 .cl-desk::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.cl-desk::after{--cl-through:light-dark(rgb(20 20 25/.42),rgb(255 255 255/.4));background:light-dark(rgb(20 20 25/.085),rgb(255 255 255/.085));mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cpath d='M25 42h34M42 25v34' stroke='%23000' stroke-width='8'/%3E%3C/svg%3E") 0 0/84px}
+.cl-desk::after{background:light-dark(rgb(20 20 25/.085),rgb(255 255 255/.085));mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cpath d='M25 42h34M42 25v34' stroke='%23000' stroke-width='8'/%3E%3C/svg%3E") 0 0/84px}
 .cl-case{--cl-wall:var(--cl-edge);--cl-R:calc((var(--cl-wall) + 9px)*var(--cl-round));--cl-round:1;--cl-foot:calc(var(--cl-wall)*.2);--cl-pr:max(6px,calc(var(--cl-R) - var(--cl-wall)));--cl-haze:2px;--cl-bend:var(--cl-case-bend,.53);--cl-wall-haze:calc(var(--cl-frost)*var(--cl-frost)*12);--cl-surface:var(--cl-board);
   --cl-d0:var(--cl-board);--cl-d1:var(--cl-case,var(--cl-shell));--cl-d2:var(--cl-case-2,var(--cl-case,var(--cl-shell)));--cl-d3:var(--cl-primary);
   position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;margin:0;padding:var(--cl-wall) var(--cl-wall) calc(var(--cl-wall) + var(--cl-foot));border-radius:var(--cl-R);color-scheme:var(--cl-bay-tone,var(--cl-plate-tone,inherit));color:var(--cl-ink);font:400 var(--cl-text)/1.5 var(--cl-font)}
@@ -509,7 +509,7 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-power{background:radial-gradient(75% 66% at 50% 104%,color-mix(in srgb,var(--cl-lit) calc(45%*var(--cl-pow)),transparent),color-mix(in srgb,var(--cl-lit) calc(23%*var(--cl-pow)*var(--cl-pow)*1.5),transparent) 52%,transparent);transition:opacity .4s ease-out}
 .cl-lit{transition:opacity .3s}.cl-lit>i{position:absolute;border-radius:9px;background:color-mix(in oklab,var(--cl-lit) 60%,#fff);box-shadow:0 0 4px color-mix(in srgb,var(--cl-lit) 70%,transparent)}
 .cl-window:not([data-cl-front])>.cl-glass>:is(.cl-power,.cl-lit){opacity:0}
-.cl-bar{--cl-surface:var(--cl-case,var(--cl-shell));display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;min-height:46px;margin:0;padding:4px 8px 4px 14px;container:cl-bar/inline-size;color-scheme:var(--cl-bar-tone,inherit);color:var(--cl-ink)}
+.cl-bar{--cl-surface:var(--cl-case,var(--cl-shell));display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:calc(var(--cl-text)*3.4 - 12px);margin:0;padding:3px 8px 3px 14px;container:cl-bar/inline-size;color-scheme:var(--cl-bar-tone,inherit);color:var(--cl-ink)}
 .cl-bar>:is(h1,h2,h3){display:flex;align-items:center;gap:20px;flex:1 1 auto;white-space:nowrap;margin:0;padding:0;font:700 calc(var(--cl-text)*1.31)/1.3 var(--cl-font);letter-spacing:-.015em;color:var(--cl-ink)}
 .cl-bar>:is(h1,h2,h3)::after{content:"";flex:0 1 126px;height:22px;background:var(--cl-vents) left center/auto round;opacity:.9}   /* vents, cut into the bar beside the title */
 @container cl-bar (max-width:470px){.cl-bar>:is(h1,h2,h3)::after{flex-basis:60px}}@container cl-bar (max-width:340px){.cl-bar>:is(h1,h2,h3)::after{display:none}}
@@ -520,8 +520,29 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-panes{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-height:0}   /* plates side by side. Set grid-template-columns for other widths */
 .cl-open{min-width:0;padding:8px 6px 8px 8px}
 .cl-case .cl-plate>:first-child{margin-top:0}.cl-case .cl-plate>:last-child{margin-bottom:0}
-.cl-case>[data-slot="tabs"],.cl-case>ui-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.cl-case>*>.cl-tabs:not(.cl-vertical){margin:0;padding:0 0 3px 1px}.cl-case .cl-plate>.cl-tabpanel{margin:0;padding:0;border:0;background:none}
+.cl-case>[data-slot="tabs"],.cl-case>ui-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.cl-window>:is([data-slot="tabs"],ui-tabs){grid-template-rows:auto minmax(0,1fr)}.cl-case>*>.cl-tabs:not(.cl-vertical){margin:0;padding:0 0 3px 1px}.cl-case .cl-plate>.cl-tabpanel{margin:0;padding:0;border:0;background:none}
 @media (max-width:560px){.cl-case{--cl-wall:min(var(--cl-edge),16px)}.cl-case .cl-plate{padding:12px 14px 16px}}
+/* ── Scroll bar ── A fader: a slot milled into the plate and a ribbed cap that rides in it. The cap is as long as the share of the content in view; it can be dragged, and a press in the slot goes one page.
+   .cl-scroll makes a list or a text scroll. What scrolls gets the bar from the script, beside it and not in it, so it still scrolls the way the browser does (wheel, touch, keys). The plates of a window, a popover and a dialog get it by themselves.
+   Without the script it is the browser's own thin bar. --cl-rail: how far the bar stands in from the edge. Text goes under the edge softly, over 12px, on the side where there is more.
+   A table too wide for its place has the same fader lying along its foot */
+.cl-scroll{--cl-rail:0px;--cl-ft:0px;--cl-fb:0px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
+:is(.cl-window,.cl-popover,.cl-dialog) .cl-plate,.cl-plate.cl-scroll{--cl-rail:9px;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
+[data-cl-rail]{scrollbar-width:none!important}[data-cl-rail]::-webkit-scrollbar{display:none}
+[data-cl-rail="on"]:not(.cl-table-scroll){padding-right:calc(var(--cl-rail) + 23px)!important}   /* the content stops 9px short of the cap */
+.cl-scroll:not(.cl-plate)[data-cl-rail="on"]{-webkit-mask:linear-gradient(transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent);mask:linear-gradient(transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent)}
+.cl-scrollbar{position:absolute;z-index:2;width:14px;margin:0;touch-action:none;cursor:pointer}.cl-scrollbar[hidden]{display:none}
+.cl-scrollbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;translate:-50% 0;border-radius:99px;background:var(--cl-track);box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}
+.cl-scrollbar b{position:absolute;left:1px;right:1px;top:0;height:var(--cl-long,28px);translate:0 var(--cl-down,0px);border-radius:4px;cursor:grab;
+  background:linear-gradient(var(--cl-cap-ln),var(--cl-cap-ln)) 50% 50%/8px 1.5px no-repeat,repeating-linear-gradient(var(--cl-rib-a) 0 1px,var(--cl-rib-b) 1px 2px,transparent 2px 4px) 50% 50%/8px 22px no-repeat,linear-gradient(90deg,var(--cl-key-a),var(--cl-key-b));   /* a white line across the cap to read its place by, ribs either side of it for the thumb */
+  box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 3px 4px -1px var(--cl-key-drop);transition:filter .12s,box-shadow .12s}
+.cl-table-scroll{--cl-rail:0px;--cl-ft:0px;--cl-fb:0px}.cl-table-scroll[data-cl-rail="on"]{padding-bottom:calc(var(--cl-rail) + 22px)!important;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent)}
+.cl-scrollbar.cl-across{width:auto;height:14px}.cl-across::before{inset:50% 0 auto;width:auto;height:4px;translate:0 -50%}
+.cl-scrollbar.cl-across b{inset:1px auto 1px 0;width:var(--cl-long,28px);height:auto;translate:var(--cl-down,0px) 0;
+  background:linear-gradient(var(--cl-cap-ln),var(--cl-cap-ln)) 50% 50%/1.5px 8px no-repeat,repeating-linear-gradient(90deg,var(--cl-rib-a) 0 1px,var(--cl-rib-b) 1px 2px,transparent 2px 4px) 50% 50%/22px 8px no-repeat,linear-gradient(var(--cl-key-a),var(--cl-key-b))}
+.cl-scrollbar b:hover{filter:brightness(1.1)}
+.cl-scrollbar.cl-drag b{cursor:grabbing;filter:brightness(1.1);box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 1px 2px -1px var(--cl-key-drop)}
+
 /* A window. Its place and size stand in its style: left, top, width, height. A plate that is too long scrolls in itself. */
 .cl-window{position:absolute;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch;touch-action:none}.cl-window:not(:has(>.cl-bar)){grid-template-rows:none}
 .cl-window :is(.cl-plate,.cl-open){overflow:auto;overscroll-behavior:contain;touch-action:auto}.cl-window .cl-open.cl-tabs.cl-vertical{margin:-13px 0 -13px -20px;padding:21px 6px 13px 28px}   /* the light of a tab reaches 13px past it: with less room than that round the list, the light itself could be scrolled to, and was cut off at the left */
@@ -552,7 +573,7 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-menu{--cl-wall:7px;--cl-surface:var(--cl-plate);color-scheme:var(--cl-plate-tone,inherit);position:fixed;box-sizing:border-box;display:grid;gap:1px;min-width:max(12em,var(--anchor-width,0px));max-width:calc(100vw - 16px);padding:12px 12px calc(12px + var(--cl-foot));outline:0}
 /* A long list scrolls inside, so that the wall stays where it is */
 .cl-menu:has(>.cl-scroll){display:block;padding:var(--cl-wall) var(--cl-wall) calc(var(--cl-wall) + var(--cl-foot))}
-.cl-menu>.cl-scroll{display:grid;gap:1px;max-height:min(300px,46vh);padding:5px;border-radius:var(--cl-pr);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cl-menu>.cl-scroll{display:grid;gap:1px;max-height:min(300px,46vh);padding:5px;border-radius:var(--cl-pr);--cl-rail:4px}
 .cl-none{display:block;padding:.95em 1.3em;color:var(--cl-ink-2)}.cl-none:empty,.cl-none:not(:empty)+.cl-scroll{display:none}
 .cl-item{width:100%;margin:0;font-size:var(--cl-text);text-decoration:none}.cl-item.cl-danger{color:light-dark(oklab(from var(--cl-danger) min(l,.5) a b),oklab(from var(--cl-danger) max(l,.76) calc(a*.8) calc(b*.8)))}.cl-item.cl-danger .cl-icon{color:inherit}
 .cl-item[data-highlighted]{background-color:var(--cl-soft)}   /* one row is lit: the one under the mouse, or, once the keys are used, the one they are at */
