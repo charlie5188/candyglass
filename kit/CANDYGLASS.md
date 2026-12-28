@@ -445,6 +445,8 @@ One of two to four, all in view. For how something is shown, not for going to an
 </div>
 ```
 
+Plain buttons work too: put `<button type="button" aria-pressed="true">` in place of each label, use `role="group"` on the outside, and move `aria-pressed` in your own script.
+
 ### Slider
 
 A rough amount between two ends. For an exact number, use a text field.

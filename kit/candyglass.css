@@ -90,7 +90,7 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-row,.cl-table tr,.cl-select option,.cl-item:is([aria-checked="true"],[data-selected]),.cl-tab,.cl-select option{--cl-gk:1;--cl-gw:light-dark(color-mix(in oklab,var(--cl-lamp0) calc(62%*(1 - var(--cl-hit))),#fff),#fff);--cl-gm:calc(var(--cl-gk)*var(--cl-lk)*var(--cl-pw));
   --cl-g1:color-mix(in oklab,var(--cl-gw) calc(30%*var(--cl-gm)),transparent);--cl-g2:light-dark(color-mix(in oklab,var(--cl-gw) calc(38%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.25*var(--cl-gm))));
   --cl-g3:light-dark(color-mix(in oklab,var(--cl-gw) calc(15%*var(--cl-gm)),transparent),rgb(255 255 255/calc(.095*var(--cl-gm))));--cl-g4:light-dark(rgb(20 20 30/calc(.022*var(--cl-gm))),rgb(255 255 255/calc(.03*var(--cl-gm))))}
-.cl-button:not(.cl-ghost,.cl-primary),.cl-select,.cl-segmented label:has(:checked){--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
+.cl-button:not(.cl-ghost,.cl-primary),.cl-select,.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);--cl-ink:light-dark(#151517,#f2f2ef);--cl-ink-2:light-dark(oklab(from var(--cl-u) min(.47,l - .48) calc(a*1.15) calc(b*1.15)),oklab(from var(--cl-u) max(.735,l + .45) calc(a*.8) calc(b*.8)))}
 .cl-slider::-webkit-slider-thumb{color-scheme:var(--cl-key-tone,inherit)}
 .cl-slider::-moz-range-thumb{color-scheme:var(--cl-key-tone,inherit)}
 .cl-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;height:calc(2.572em*var(--cl-sh,1));padding:0 calc(.5em + .643em*var(--cl-sh,1));border:0;border-radius:var(--cl-kr);white-space:nowrap;--cl-kr:calc(.76em*var(--cl-sh,1));--cl-col:.3em;
@@ -128,9 +128,9 @@ svg.cl-icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;str
 .cl-segmented::before{content:"";position:absolute;z-index:-1;left:0;top:var(--cl-sp);bottom:var(--cl-sp);border-radius:calc(var(--cl-tr) - var(--cl-sp));color-scheme:var(--cl-key-tone,inherit);
   background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:inset 0 .16em .3em -.1em var(--cl-key-hi),inset 0 -.18em .34em -.14em var(--cl-key-lo),0 0 0 .5px var(--cl-key-seam),0 .16em .26em -.06em var(--cl-key-drop);
   transition:translate .24s cubic-bezier(.3,.9,.3,1),width .24s cubic-bezier(.3,.9,.3,1)}
-.cl-segmented label{display:flex;align-items:center;justify-content:center;min-width:0;height:calc(2.572em*var(--cl-sh,1) - .4em);padding:0 .86em;border:0;border-radius:calc(var(--cl-tr) - var(--cl-sp));background:none;font:600 1em/1 var(--cl-font);color:var(--cl-hint);white-space:nowrap;transition:color .16s}
-.cl-segmented label:hover{color:var(--cl-ink)}
-.cl-segmented label:has(:checked){color:var(--cl-key-ink)}
+.cl-segmented>:is(label,button){display:flex;align-items:center;justify-content:center;min-width:0;height:calc(2.572em*var(--cl-sh,1) - .4em);padding:0 .86em;border:0;border-radius:calc(var(--cl-tr) - var(--cl-sp));background:none;font:600 1em/1 var(--cl-font);color:var(--cl-hint);white-space:nowrap;transition:color .16s}
+.cl-segmented>:is(label,button):hover{color:var(--cl-ink)}
+.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){color:var(--cl-key-ink)}
 .cl-field{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:.5em;flex:1;min-width:6em;height:calc(2.572em*var(--cl-sh,1));padding:0 .95em;border-radius:calc(.76em*var(--cl-sh,1));color:var(--cl-hint);cursor:text;background:var(--cl-smoke);transition:color .15s}
 .cl-field::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(70% 130% at 50% 118%,light-dark(color-mix(in oklab,var(--cl-lamp) 24%,#fff),rgba(255,255,255,.3)),light-dark(color-mix(in oklab,var(--cl-lamp) 7%,#fff),rgba(255,255,255,.07)) 62%,light-dark(#fff,transparent));opacity:0;transition:opacity .18s}
 .cl-field::after{content:"";position:absolute;left:.95em;right:.95em;bottom:.24em;height:.15em;border-radius:99px;pointer-events:none;background:var(--cl-lamp);box-shadow:0 0 .6em var(--cl-lamp-glow),0 0 .15em var(--cl-lamp);opacity:0;scale:.7 1;transition:opacity .15s,scale .22s cubic-bezier(.2,.85,.25,1)}
@@ -320,14 +320,14 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 /* ── Segmented ── Radio buttons in one slot. The slab hangs on the chosen one by itself (anchor), so it is right however the choice was
    made, and slides there. Where a browser cannot do that, the chosen part is the slab. */
 .cl-segmented{font-size:var(--cl-text);margin:0;border:0}
-.cl-segmented label{margin:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cl-segmented>:is(label,button){margin:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cl-segmented input{position:absolute;inset:0;margin:0;opacity:0;cursor:inherit}
 .cl-segmented label:has(:focus-visible){outline:2px solid var(--cl-accent);outline-offset:1px}
 .cl-segmented{anchor-scope:--cl-seg}
-.cl-segmented label:has(:checked){anchor-name:--cl-seg}
+.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){anchor-name:--cl-seg}
 .cl-segmented:has(:disabled){opacity:.45}
-@supports (anchor-name:--cl-a){.cl-segmented::before{position-anchor:--cl-seg;left:anchor(left);width:anchor-size(width);translate:none;transition:left .2s cubic-bezier(.3,.9,.3,1)}.cl-segmented:not(:has(:checked))::before{display:none}}
-@supports not (anchor-name:--cl-a){.cl-segmented::before{display:none}.cl-segmented label:has(:checked){background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:0 0 0 .5px var(--cl-key-seam),0 .16em .26em -.06em var(--cl-key-drop)}}
+@supports (anchor-name:--cl-a){.cl-segmented::before{position-anchor:--cl-seg;left:anchor(left);width:anchor-size(width);translate:none;transition:left .2s cubic-bezier(.3,.9,.3,1)}.cl-segmented:not(:has(:checked,[aria-pressed="true"]))::before{display:none}}
+@supports not (anchor-name:--cl-a){.cl-segmented::before{display:none}.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]){background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),var(--cl-key-b));box-shadow:0 0 0 .5px var(--cl-key-seam),0 .16em .26em -.06em var(--cl-key-drop)}}
 
 /* ── Slider ── */
 .cl-slider{font-size:var(--cl-text);padding:0;border:0;outline:0}
@@ -607,6 +607,6 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 /* Windows high contrast takes shadows and backgrounds away; lines have to say what they said. */
 @media (forced-colors:active){
   .cl-case,.cl-case .cl-plate,.cl-keys>button,.cl-button,.cl-select,.cl-field,.cl-segmented,.cl-card,.cl-counter,.cl-upload,.cl-accordion>summary,.cl-kbd,:is(.cl-menu,.cl-popover,.cl-dialog,.cl-toast),.cl-switch input,:is(.cl-checkbox,.cl-radio) input,.cl-badge,.cl-skeleton,.cl-progress{border:1px solid ButtonText}
-  :is(.cl-checkbox,.cl-radio,.cl-switch) input:checked,.cl-segmented label:has(:checked),.cl-button.cl-toggle[aria-pressed="true"],.cl-button.cl-primary{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  :is(.cl-checkbox,.cl-radio,.cl-switch) input:checked,.cl-segmented>:is(label:has(:checked),button[aria-pressed="true"]),.cl-button.cl-toggle[aria-pressed="true"],.cl-button.cl-primary{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .cl-tab:is([aria-selected="true"],[aria-current]),.cl-row[aria-current="true"],.cl-item:is([aria-checked="true"],[data-selected]){outline:2px solid Highlight;outline-offset:-2px}
   .cl-checkbox input:not(:checked,:indeterminate)::after{display:none}.cl-switch input::before{background:ButtonText}.cl-glass{display:none}:is(.cl-case,.cl-menu,.cl-popover,.cl-dialog,.cl-toast){background:Canvas}}

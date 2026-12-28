@@ -10,7 +10,7 @@ A UI made of see-through plastic, in the spirit of the clear gadgets of around 2
 
 This repository holds two things:
 
-- **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
+- **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. Its buttons, fields, switches, tabs and other basic parts are the ones from the kit. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
 - **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with two scripts. No framework, no build step. Menus, dialogs, tabs and other parts get their behaviour, such as keyboard and focus, from [UI SDK](https://ui-sdk.dev). For an app that should look and move like the demo, there are windows of clear plastic on a desk: drag them, resize them, roll them up, or let them fill the desk.
 
 ## Use the kit
