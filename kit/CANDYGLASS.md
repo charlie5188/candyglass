@@ -74,7 +74,7 @@ For an app that should look and move like the demo: windows of clear plastic on 
 ```
 
 - `cl-window` stands directly inside a `cl-desk`, or in any element with `position: relative`. You give it a place and a size in its `style`.
-- The script does the rest: people drag a window by any part of its plastic, pull at its edges and corners, and touch it to bring it to the front. A plate, a key or a field does not start a drag.
+- The script does the rest: people drag a window by any part of its plastic, pull at its edges and corners, and touch it to bring it to the front. A plate, a key or a field does not start a drag. With a finger, people move a window by its title bar. Anywhere else a finger scrolls.
 - Three keys stand in the top edge: close, roll up to the title, and fill the desk. A double click on the title bar rolls up too. Esc leaves the full size.
 - `data-cl-min="420,300"` is the least width and height. `data-cl-fixed` keeps the size; the third key is then dead.
 - `data-cl-open="id"` on a button opens a window, or brings it to the front. From a script: `Candyglass.open('id')`, `Candyglass.close('id')`. Always leave a way to open a window again that can be closed.
@@ -85,7 +85,7 @@ For an app that should look and move like the demo: windows of clear plastic on 
 
 ## Desk and case
 
-The same shell where nothing has to move: one app that fills the page, or a panel beside it.
+The same shell where nothing has to move: one app that fills the page, or a panel beside it. To keep a window in its place, leave out `cl-window`.
 
 ```html
 <body class="cl-page cl-desk">
@@ -187,6 +187,7 @@ if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be b
 - From a script: `dialog.api.open()`, `dialog.api.close()`. The same for menu and popover.
 - A key that stands elsewhere opens a part by its id: `<ui-dialog-trigger for="invite"><button …>`. So one menu can serve every row of a table: put `payload="…"` on each trigger and listen for `payloadchange` on the menu.
 - Combobox: only what is on the list counts. `allow-custom-value` lets any text stay.
+- Slider: when a script sets the value, send an `input` event after it. Without one, the line does not follow in Safari.
 - Number field: it rolls whole numbers from nought up, so it needs `min="0"` or more. It has as many drums as `max` has figures.
 - File upload: `Candyglass.upload(element, async (file, { progress, signal }) => { … }, { onRemove, text })`. You send the file and call `progress` with 0 to 1. If your function throws, the field says that it failed. `signal` is aborted when the file is taken out. `text` changes the words: `drop`, `choose`, `cancel`, `eject`, `failed`.
 - A field turns red after a failed try by `required`, `type` or `pattern`, or whenever you set `aria-invalid="true"`. The `cl-error` line after it shows itself. Put `novalidate` on the form and ask `form.checkValidity()` when it is sent, or the browser says it a second time in a bubble of its own.

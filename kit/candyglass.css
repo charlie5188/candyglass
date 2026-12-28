@@ -406,6 +406,7 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 .cl-list{--cl-lk:0;display:grid;gap:1px;list-style:none;margin:0;padding:0}
 .cl-list>li{margin:0;padding:0}
 .cl-row{grid-template-columns:7px minmax(0,1fr) auto;gap:1px 8px;margin:0;font:400 var(--cl-text)/1.4 var(--cl-font);border-radius:9px;text-decoration:none;cursor:pointer}
+.cl-row{line-height:round(1.4em,1px)}   /* whole pixels: with a fraction left over at its end, Chrome never lets a finger go on from the list to the page */
 .cl-row::before{content:"";grid-area:1/1;align-self:center;width:6px;height:6px;border-radius:50%}
 .cl-row.cl-unread::before{background:var(--cl-accent)}
 .cl-row b{grid-column:2;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -526,12 +527,14 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
    .cl-scroll makes a list or a text scroll. What scrolls gets the bar from the script, beside it and not in it, so it still scrolls the way the browser does (wheel, touch, keys). The plates of a window, a popover and a dialog get it by themselves.
    Without the script it is the browser's own thin bar. --cl-rail: how far the bar stands in from the edge. Text goes under the edge softly, over 12px, on the side where there is more.
    A table too wide for its place has the same fader lying along its foot */
-.cl-scroll{--cl-rail:0px;--cl-ft:0px;--cl-fb:0px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
+.cl-scroll{--cl-rail:0px;--cl-ft:0px;--cl-fb:0px;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
 :is(.cl-window,.cl-popover,.cl-dialog) .cl-plate,.cl-plate.cl-scroll{--cl-rail:9px;scrollbar-width:thin;scrollbar-color:var(--cl-key) transparent}
+/* At its end a list hands the scrolling on to the page, like any part of a page. Only what lies over the page keeps it to itself: Chrome lets "contain" hold the wheel even where there is nothing to scroll, and over a short table the page stood still */
+:is(.cl-popover,.cl-dialog) .cl-scroll,.cl-dialog .cl-plate{overscroll-behavior:contain}
 [data-cl-rail]{scrollbar-width:none!important}[data-cl-rail]::-webkit-scrollbar{display:none}
 [data-cl-rail="on"]:not(.cl-table-scroll){padding-right:calc(var(--cl-rail) + 23px)!important}   /* the content stops 9px short of the cap */
 .cl-scroll:not(.cl-plate)[data-cl-rail="on"]{-webkit-mask:linear-gradient(transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent);mask:linear-gradient(transparent,#000 var(--cl-ft),#000 calc(100% - var(--cl-fb)),transparent)}
-.cl-scrollbar{position:absolute;z-index:2;width:14px;margin:0;touch-action:none;cursor:pointer}.cl-scrollbar[hidden]{display:none}
+.cl-scrollbar{position:absolute;z-index:2;width:14px;margin:0;touch-action:none;cursor:pointer}.cl-scrollbar.cl-across{touch-action:pan-y}.cl-scrollbar[hidden]{display:none}
 .cl-scrollbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;translate:-50% 0;border-radius:99px;background:var(--cl-track);box-shadow:inset 0 1px 2px var(--cl-track-in),0 1px 0 var(--cl-key-lip)}
 .cl-scrollbar b{position:absolute;left:1px;right:1px;top:0;height:var(--cl-long,28px);translate:0 var(--cl-down,0px);border-radius:4px;cursor:grab;
   background:linear-gradient(var(--cl-cap-ln),var(--cl-cap-ln)) 50% 50%/8px 1.5px no-repeat,repeating-linear-gradient(var(--cl-rib-a) 0 1px,var(--cl-rib-b) 1px 2px,transparent 2px 4px) 50% 50%/8px 22px no-repeat,linear-gradient(90deg,var(--cl-key-a),var(--cl-key-b));   /* a white line across the cap to read its place by, ribs either side of it for the thumb */
@@ -544,8 +547,9 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-scrollbar.cl-drag b{cursor:grabbing;filter:brightness(1.1);box-shadow:inset 0 1px .5px var(--cl-key-hi),inset 0 -2px 2px -1px var(--cl-key-lo),0 0 0 1px var(--cl-key-seam),0 1px 2px -1px var(--cl-key-drop)}
 
 /* A window. Its place and size stand in its style: left, top, width, height. A plate that is too long scrolls in itself. */
-.cl-window{position:absolute;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch;touch-action:none}.cl-window:not(:has(>.cl-bar)){grid-template-rows:none}
-.cl-window :is(.cl-plate,.cl-open){overflow:auto;overscroll-behavior:contain;touch-action:auto}.cl-window .cl-open.cl-tabs.cl-vertical{margin:-13px 0 -13px -20px;padding:21px 6px 13px 28px}   /* the light of a tab reaches 13px past it: with less room than that round the list, the light itself could be scrolled to, and was cut off at the left */
+.cl-window{position:absolute;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch}.cl-window:not(:has(>.cl-bar)){grid-template-rows:none}
+.cl-window:where(:not(:has(>.cl-bar))),.cl-window>.cl-bar{touch-action:none}   /* a finger moves a window by its title bar only. Anywhere else it scrolls, or on a tablet a large window would hold the page fast */
+.cl-window :is(.cl-plate,.cl-open){overflow:auto}.cl-window .cl-open.cl-tabs.cl-vertical{margin:-13px 0 -13px -20px;padding:21px 6px 13px 28px}   /* the light of a tab reaches 13px past it: with less room than that round the list, the light itself could be scrolled to, and was cut off at the left */
 .cl-window>.cl-bar{user-select:none;-webkit-user-select:none;cursor:default}
 .cl-window:is([data-cl-lifted],[data-cl-moving]){will-change:left,top,transform;user-select:none;-webkit-user-select:none}.cl-window[data-cl-lifted]>.cl-glass>.cl-cast{--cl-far:1.14}
 .cl-window[data-cl-rolled]>:not(.cl-bar,.cl-glass,.cl-keys,.cl-grip){display:none}.cl-window[data-cl-rolling]>:not(.cl-bar,.cl-glass,.cl-keys,.cl-grip){clip-path:inset(-4px -6px max(-6px,calc(100% - var(--cl-room))))}
@@ -562,7 +566,7 @@ body.cl-desk{min-height:100vh;overflow:visible;overflow-x:clip}body.cl-desk::aft
 .cl-grip{position:absolute;z-index:2;touch-action:none}.cl-grip:is([data-c="n"],[data-c="s"]){left:30px;right:30px;height:7px;cursor:ns-resize}.cl-grip:is([data-c="e"],[data-c="w"]){top:30px;bottom:30px;width:7px;cursor:ew-resize}.cl-grip:is([data-c="nw"],[data-c="se"]){width:28px;height:28px;cursor:nwse-resize}.cl-grip:is([data-c="ne"],[data-c="sw"]){width:28px;height:28px;cursor:nesw-resize}.cl-grip[data-c*="n"]{top:0}.cl-grip[data-c*="s"]{bottom:0}.cl-grip[data-c$="w"]{left:0}.cl-grip[data-c$="e"]{right:0}
 .cl-window[data-cl-zoomed]>.cl-grip{display:none}
 /* On a phone there is no room to lay windows over each other: they are parts of the page, one below the other */
-@media (max-width:860px){.cl-case>.cl-glass>.cl-cast{--cl-far:.4}.cl-window{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important;grid-auto-rows:auto;touch-action:auto}.cl-window>:is(.cl-keys,.cl-grip){display:none}.cl-window+.cl-window{margin-top:20px}.cl-desk:has(>.cl-window){padding:20px 16px 48px;height:auto!important}.cl-window .cl-panes{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:860px){.cl-case>.cl-glass>.cl-cast{--cl-far:.4}.cl-window{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important;grid-auto-rows:auto}.cl-window,.cl-window>.cl-bar{touch-action:auto}.cl-window>:is(.cl-keys,.cl-grip){display:none}.cl-window+.cl-window{margin-top:20px}.cl-desk:has(>.cl-window){padding:20px 16px 48px;height:auto!important}.cl-window .cl-panes{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important}}
 
 /* Behaviour comes from UI SDK (ui-sdk.js), or from its React, Vue, Svelte, Solid or Angular version. It opens these parts in the top layer,
    puts them beside their key, and says how they are with attributes: hidden, data-open, data-highlighted, data-selected, data-disabled,

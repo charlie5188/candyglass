@@ -404,7 +404,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
 
   on('beforetoggle', e => { if (e.newState === 'open' && e.target.matches?.(SHELL)) shell(e.target); }, true);
 
-  /* ── Windows ── A .cl-case that is also a .cl-window lies on a .cl-desk at the place its style gives it (left, top, width, height). It gets its three keys, can be taken anywhere on its plastic and pulled at any edge or corner, and comes to the front when touched.
+  /* ── Windows ── A .cl-case that is also a .cl-window lies on a .cl-desk at the place its style gives it (left, top, width, height). It gets its three keys, can be taken anywhere on its plastic (with a finger: by its title bar, the rest scrolls) and pulled at any edge or corner, and comes to the front when touched.
      data-cl-fixed keeps its size. data-cl-min="320,200" is the least it can be made. <button data-cl-open="id"> opens a window or brings it to the front; Candyglass.open() and Candyglass.close() do so from a script.
      Before a key does its work the window sends cl-close, cl-roll or cl-zoom; preventDefault() keeps it from happening, for an app that has its own idea (a dock to shrink into, words not saved yet).
      On a phone windows are parts of an ordinary page, one below the other: no keys, nothing to drag. PROTOTYPE: where a window was left is not kept. */
@@ -425,7 +425,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
   const DO = [shut, curl, zoom], HANDS = 'a,button,input,select,textarea,label,summary,[role],[contenteditable],.cl-plate,.cl-tabs,.cl-list,.cl-slider,.cl-scrollbar';   // what a press is meant for something else on
   const arm = w => { if (w.querySelector(':scope>.cl-keys')) return; const row = make('div', 'cl-keys', ['Close', 'Roll up', 'Fill the desk'].map((n, i) => `<button type="button" title="${n}" aria-label="${n}"${i ? ' aria-pressed="false"' : ''}><i></i></button>`).join('')), fixed = w.hasAttribute('data-cl-fixed'); if (fixed) row.lastChild.disabled = true; w.append(row); row.addEventListener('click', e => { const i = [...row.children].indexOf(e.target.closest('button')); if (i >= 0) DO[i](w); });
     if (!fixed) for (const c of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) { const g = make('i', 'cl-grip'); g.dataset.c = c; w.append(g); } if (!w.hidden) front(w); };
-  on('pointerdown', e => { const w = e.target.closest?.('.cl-window'); if (!w || !w.isConnected) return; if (e.isPrimary) front(w); if (e.button || NARROW.matches || w._was && !e.target.matches('.cl-grip')) return; const grip = e.target.matches('.cl-grip') && e.target.dataset.c; if (!grip) { const own = e.target.closest(HANDS); if (own && w.contains(own) && own !== w) return; }
+  on('pointerdown', e => { const w = e.target.closest?.('.cl-window'); if (!w || !w.isConnected) return; if (e.isPrimary) front(w); if (e.button || NARROW.matches || w._was && !e.target.matches('.cl-grip')) return; const grip = e.target.matches('.cl-grip') && e.target.dataset.c; if (!grip) { const own = e.target.closest(HANDS); if (own && w.contains(own) && own !== w) return; if (e.pointerType === 'touch' && w.querySelector(':scope>.cl-bar') && !e.target.closest('.cl-bar')) return; }
     const [x, y, W, H] = box4(w), { clientX: px, clientY: py, pointerId: id } = e, desk = w.parentElement, [mw, mh] = (w.dataset.clMin || '260,160').split(',').map(Number); let live = false; e.preventDefault();
     const move = e => { if (e.pointerId !== id) return; let dx = Math.round(e.clientX - px), dy = Math.round(e.clientY - py); if (!live) { if (!grip && Math.hypot(dx, dy) < 3) return; live = true; w._turn = null; w._was = null; w.removeAttribute('data-cl-zoomed'); keyed(w, 2, false); w.setAttribute(grip ? 'data-cl-moving' : 'data-cl-lifted', ''); w.setPointerCapture(id); }
       if (!grip) { place(w, Math.min(desk.clientWidth - 80, Math.max(80 - W, x + dx)), Math.min(desk.clientHeight - 48, Math.max(0, y + dy)), W, H); return; }   // some of its bar can always be reached
@@ -446,7 +446,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
       for (const e of [el, ...el.children]) if (!known.has(e)) { known.add(e); railed.observe(e); }
       const ax = way(el), flat = ax === ACROSS, sh = el[ax.all], ch = el[ax.in], max = sh - ch, inset = num(el, '--cl-rail'), end = inset + 5, track = ch - 2 * end, need = max > 1 && track >= 44; if (!bar && !need) continue;
       const at = Math.min(max, Math.max(0, el[ax.at])), long = Math.min(track, Math.max(28, track * ch / sh)), top = flat ? el.offsetTop + el.offsetHeight - inset - 14 : el.offsetTop + el.clientTop + end, left = flat ? el.offsetLeft + el.clientLeft + end : el.offsetLeft + el.offsetWidth - inset - 14;
-      todo.push(() => { if (!bar) { bar = make('i', 'cl-scrollbar' + (flat ? ' cl-across' : ''), '<b></b>'); bar.setAttribute('aria-hidden', 'true'); bar._of = el; bar.addEventListener('wheel', e => { const d = flat ? e.deltaX : e.deltaY; if (!d) return; el[ax.at] += d; e.preventDefault(); }, { passive: false }); rails.set(el, bar); el.after(bar); }
+      todo.push(() => { if (!bar) { bar = make('i', 'cl-scrollbar' + (flat ? ' cl-across' : ''), '<b></b>'); bar.setAttribute('aria-hidden', 'true'); bar._of = el; bar.addEventListener('wheel', e => { const d = flat ? e.deltaX : e.deltaY; if (!d) return; const was = el[ax.at]; el[ax.at] += d; if (el[ax.at] !== was) e.preventDefault(); }, { passive: false }); rails.set(el, bar); el.after(bar); }
         const state = need ? 'on' : 'off'; if (el.dataset.clRail !== state) { el.dataset.clRail = state; rail(); }   // making room only ever makes the content longer, so this cannot flip back and forth
         const now = need ? [top, left, track, sh, at].join() : ''; if (now === bar._now) return; bar._now = now; bar.hidden = !need; if (!need) return;
         const more = d => Math.min(12, Math.max(0, d)).toFixed(1) + 'px'; el.style.setProperty('--cl-ft', more(at)); el.style.setProperty('--cl-fb', more(max - at));
@@ -510,11 +510,13 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
     const files = e => [...e.dataTransfer?.types || []].includes('Files'); let deep = 0; const away = () => { deep = 0; delete el.dataset.over; };
     el.addEventListener('dragenter', e => { if (files(e)) { e.preventDefault(); deep++; el.dataset.over = ''; } }); el.addEventListener('dragover', e => { if (files(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }); el.addEventListener('dragleave', () => { if (--deep <= 0) away(); }); el.addEventListener('drop', e => { e.preventDefault(); away(); const f = e.dataTransfer.files[0]; if (f && !/busy|full/.test(el.dataset.state)) load(f); }); };
 
-  /* ── Slider ── Only where the browser cannot tell the line where its cap is. */
-  const fill = el => { const lo = +(el.min || 0), hi = +(el.max || 100); el.style.setProperty('--cl-v', (el.value - lo) / (hi - lo) * 100 + '%'); };
-  const byHand = !CSS.supports('animation-timeline', '--a') && !CSS.supports('selector(::-moz-range-progress)');
+  /* ── Slider ── Only where the browser cannot tell the line where its cap is. Safari says that it can and then leaves every line half full, so it is tried once, on a slider nobody sees.
+     Here a script that sets a value has to send an input event, or the line stays as it was. */
+  const fill = el => { const lo = +(el.min || 0), hi = +(el.max || 100); el.style.animation = 'none'; el.style.setProperty('--cl-v', (el.value - lo) / (hi - lo) * 100 + '%'); };
+  const moz = CSS.supports('selector(::-moz-range-progress)'); let byHand = !moz && !CSS.supports('animation-timeline', '--a');
   const fills = () => { if (byHand) doc.querySelectorAll('.cl-slider').forEach(fill); };
-  if (byHand) on('input', e => { if (e.target.matches?.('.cl-slider')) fill(e.target); });
+  on('input', e => { if (byHand && e.target.matches?.('.cl-slider')) fill(e.target); }, true);
+  const tryFill = () => { if (byHand || moz) return; const t = make('input', 'cl-slider'); t.type = 'range'; t.value = 100; t.style.cssText = 'position:fixed;left:0;top:0;width:90px;visibility:hidden'; doc.body.append(t); requestAnimationFrame(() => requestAnimationFrame(() => { byHand = parseFloat(getComputedStyle(t).getPropertyValue('--cl-v')) < 90; t.remove(); fills(); })); };
 
   /* ── Toast ── Candyglass.toast('Draft saved') · Candyglass.toast('Message deleted', { action: 'Undo', onAction }) · returns a function that takes it away */
   const sdk = () => { if (!window.UISDK) throw Error('Candyglass: load ui-sdk.js before candyglass.js.'); return window.UISDK; };
@@ -531,6 +533,6 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
 
   window.Candyglass = { toast, confirm, upload, open, close: shut, theme, glass };
   const look = () => { ask(); rail(); fills(); counters(); lists(); windows().forEach(arm); doc.querySelectorAll('.cl-case,.cl-toast').forEach(shell); };
-  const start = () => { look(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) look(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
+  const start = () => { look(); tryFill(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) look(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
   doc.readyState === 'loading' ? on('DOMContentLoaded', start) : start();
 })();

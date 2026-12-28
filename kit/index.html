@@ -12,7 +12,7 @@
 <style>
 /* This page's own part: where things stand. Nothing here says how a part of the kit looks. */
 :root{color-scheme:light;scroll-behavior:smooth;scroll-padding-top:24px}
-.wrap{display:grid;grid-template-columns:172px minmax(0,1fr) 268px;gap:0 56px;max-width:1360px;margin:0 auto;padding:48px 32px 160px}
+.wrap{display:grid;grid-template-columns:172px minmax(0,1fr) 300px;gap:0 56px;max-width:1360px;margin:0 auto;padding:48px 32px 160px}
 .top{grid-column:1/-1;margin:0 0 36px}.top h1{margin:0;font-size:40px;line-height:1.1;letter-spacing:-.03em}.top p{margin:8px 0 0;max-width:46em;color:var(--cl-ink-2)}.top .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 nav{position:sticky;top:24px;align-self:start}
 .side{position:sticky;top:24px;align-self:start}
@@ -29,17 +29,18 @@ main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:72px}
 td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}.wearing{display:flex;justify-content:space-between;align-items:baseline}.wearing output{font-size:14px;color:var(--cl-ink-2)}
 /* A theme shows its three colours: keys, shell, Primary. */
-.swatch{forced-color-adjust:none;position:relative;height:40px;padding:0;border:0;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(90deg,var(--cl-key) 50%,var(--cl-shell) 50%);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
+.swatch{forced-color-adjust:none;position:relative;height:32px;padding:0;border:0;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(90deg,var(--cl-key) 50%,var(--cl-shell) 50%);box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
 .swatch::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:var(--cl-primary);box-shadow:0 0 0 2px var(--cl-surface)}
 .swatch[aria-pressed="true"]{outline:2px solid var(--cl-ink);outline-offset:2px}.swatch:focus-visible{outline:2px solid var(--cl-primary);outline-offset:2px}
 .colours{display:grid;gap:10px;margin:0 0 18px;font-size:14px}.colours label{display:flex;align-items:center;gap:10px;cursor:pointer}.colours span{flex:1}
 .colours output{font:500 12px/1 var(--cl-font-mono);color:var(--cl-ink-2)}
 .colours input{-webkit-appearance:none;appearance:none;width:32px;height:24px;margin:0;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;overflow:hidden;box-shadow:0 0 0 1px light-dark(rgb(0 0 0/.2),rgb(255 255 255/.24))}
 .colours input::-webkit-color-swatch-wrapper{padding:0}.colours input::-webkit-color-swatch{border:0}.colours input::-moz-color-swatch{border:0}
+.plastic{display:grid;gap:3px;margin:0 0 18px;font-size:14px}.plastic label{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;white-space:nowrap}.plastic a{justify-self:start;margin-top:7px;color:var(--cl-ink-2);text-underline-offset:3px}.plastic a:hover{color:var(--cl-ink)}
 .side .cl-segmented{display:grid;margin:0 0 12px}.side h2{margin:0 0 14px;font-size:17px;line-height:1.3}
 .side .cl-actions{margin-top:18px}.side .cl-actions .cl-primary{flex:1}
-@media (max-width:1180px){.wrap{grid-template-columns:172px minmax(0,1fr)}.side{position:static;grid-column:1/-1;margin:0 0 48px;order:-1}.top{order:-2}.colours{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 28px}.themes{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
-@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.top h1{font-size:32px}main{gap:56px}}
+@media (max-width:1180px){.wrap{grid-template-columns:172px minmax(0,1fr)}.side{position:static;grid-column:1/-1}.colours,.plastic{grid-template-columns:1fr 1fr;gap:10px 40px}.themes{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.top h1{font-size:32px}main{gap:56px}.colours,.plastic{grid-template-columns:minmax(0,1fr)}.themes{grid-template-columns:repeat(4,1fr)}}
 .code{position:relative;margin:0 0 14px;padding:14px 16px;overflow:auto;border-radius:12px;background:var(--cl-soft);font:500 13px/1.65 var(--cl-font-mono);color:var(--cl-ink);tab-size:2}
 .group>p{margin:0 0 14px;max-width:44em}.group code{font:500 .86em var(--cl-font-mono);padding:.12em .36em;border-radius:5px;background:var(--cl-soft)}.group .code code{padding:0;background:none;font-size:1em}
 .sub{margin:30px 0 10px;font-size:17px;line-height:1.35}
@@ -52,9 +53,12 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 .ground{position:absolute;inset:0 calc(50% - 50vw) auto;height:var(--first,860px);z-index:0}
 .first{grid-column:1/3;position:relative;z-index:1;padding:44px 0 72px}.first h1{margin:0;font-size:64px;line-height:1;letter-spacing:-.035em}.first>p{margin:12px 0 0;max-width:36em;font-size:17px;font-weight:500}.first .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
-.windows{position:relative;height:660px;margin-top:30px}.closed{position:absolute;left:0;bottom:0;display:flex;gap:10px}.todo{display:grid;align-content:start;gap:4px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
+.windows{position:relative;height:660px;margin-top:30px}.closed{position:absolute;left:0;bottom:0;display:flex;gap:10px}.todo{display:grid;align-content:start;gap:4px}.side{grid-column:3;grid-row:1/3;z-index:1;top:20px;margin-top:44px}.side .cl-plate{padding:14px 16px 16px}
+.side .cl-case{--cl-edge:24px}   /* it keeps its own wall: with that of the theme, a slider would get shorter under the finger that drags Edge thickness */
+@media (min-width:1181px){.side .cl-case{max-height:calc(100vh - 40px);grid-template-rows:auto minmax(0,1fr)}}   /* on a low screen the plate scrolls, or the last keys could not be reached */
+.side .cl-bar h2{margin:0}.side .cl-bar output{font-size:15px}
 .wrap>nav,.wrap>main{margin-top:56px}
-@media (max-width:1180px){.first{grid-column:1/-1;padding-bottom:40px}.side{grid-column:1/-1;grid-row:auto;order:0;margin:0 0 48px}.top,.side{order:0}}
+@media (max-width:1180px){.first{grid-column:1/-1;padding-bottom:40px}.side{grid-column:1/-1;grid-row:auto;margin:0;padding-bottom:56px}}   /* it follows the windows it changes, on the same desk */
 @media (max-width:860px){.windows{height:auto}.closed{position:static}}
 @media (max-width:760px){.app .cl-bar h2{flex-basis:100%}.app .cl-bar .cl-field{flex:1 1 140px}.first h1{font-size:46px}.wrap>main{margin-top:0}}
 </style>
@@ -123,6 +127,29 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 </div><div class="cl-actions"><ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close><button class="cl-button cl-primary" type="submit">Use settings</button></div></form></ui-dialog-content></ui-dialog>
 <ui-tooltip id="tips"><ui-tooltip-content class="cl-tooltip" hidden></ui-tooltip-content></ui-tooltip>
 </section>
+
+<aside class="side" aria-label="Theme"><div class="cl-case">
+  <header class="cl-bar"><h2>Theme</h2><output id="worn"></output></header>
+  <div class="cl-plate cl-scroll">
+  <div class="themes" id="themes" role="group" aria-label="Ready themes"></div>
+  <div class="colours" id="colours">
+    <label><span>Primary</span><output></output><input type="color" data-k="primary"></label>
+    <label><span>Keys</span><output></output><input type="color" data-k="key"></label>
+    <label><span>Clear shell</span><output></output><input type="color" data-k="shell"></label>
+    <label><span>Page</span><output></output><input type="color" data-k="surface"></label>
+  </div>
+  <div class="plastic" id="plastic">
+    <label>Transparency<input class="cl-slider" type="range" min="0" max="100" data-k="solid"></label>
+    <label>Frost<input class="cl-slider" type="range" min="0" max="100" data-k="frost"></label>
+    <label>Edge thickness<input class="cl-slider" type="range" min="10" max="44" data-k="edge"></label>
+    <label>Refraction<input class="cl-slider" type="range" min="0" max="100" data-k="case-bend"></label>
+    <a href="https://charlie5188.github.io/candyglass/#w-skin">More in the Theme Editor</a>
+  </div>
+  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
+  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
+  <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
+  <div class="cl-actions" style="margin-top:8px"><ui-dialog-trigger for="s-paste" style="flex:1;display:grid"><button class="cl-button cl-ghost" type="button">Paste settings…</button></ui-dialog-trigger></div>
+</div></div></aside>
 
 <nav aria-label="Parts"><div class="cl-tabs cl-vertical">
 <a class="cl-tab" href="#start" aria-current="page">Get started</a><a class="cl-tab" href="#foundations">Foundations</a><a class="cl-tab" href="#layout">Desk and window</a><a class="cl-tab" href="#actions">Actions</a><a class="cl-tab" href="#inputs">Inputs</a><a class="cl-tab" href="#navigation">Navigation</a><a class="cl-tab" href="#display">Display</a><a class="cl-tab" href="#feedback">Feedback</a>
@@ -534,21 +561,6 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 </section>
 </main>
 
-<aside class="side" aria-label="Theme"><div class="cl-case">
-  <header class="cl-bar"><h2>Theme</h2><output id="worn"></output></header>
-  <div class="cl-plate">
-  <div class="themes" id="themes" role="group" aria-label="Ready themes"></div>
-  <div class="colours" id="colours">
-    <label><span>Primary</span><output></output><input type="color" data-k="primary"></label>
-    <label><span>Keys</span><output></output><input type="color" data-k="key"></label>
-    <label><span>Clear shell</span><output></output><input type="color" data-k="shell"></label>
-    <label><span>Page</span><output></output><input type="color" data-k="surface"></label>
-  </div>
-  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
-  <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
-  <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
-  <div class="cl-actions" style="margin-top:8px"><ui-dialog-trigger for="s-paste" style="flex:1;display:grid"><button class="cl-button cl-ghost" type="button">Paste settings…</button></ui-dialog-trigger></div>
-</div></div></aside>
 </div>
 
 <script>
@@ -577,35 +589,47 @@ for (const [demo, code] of CODE) { const b = document.createElement('button'); b
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
 const THEMES = [['', 'Default'], ...'bondi strawberry jewel ice clear tangerine atomic-purple dot-matrix watermelon lime cartridge hotline glyph sixteen-bit model-kit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
 const KEYS = ['primary', 'key', 'key-tone', 'shell', 'surface', 'danger', 'case', 'solid', 'case-2', 'solid-2', 'plate', 'board', 'desk', 'bar-tone', 'bay-tone', 'plate-tone', 'edge', 'frost', 'case-bend', 'fringe', 'fringe-from', 'ribs', 'rib-width', 'rib-reach', 'detail', 'marks', 'vents', 'light-angle', 'light-height', 'light-spread', 'light-strength'], paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-let worn = 'bondi', look = 'light', own = {}, pasted = false;
+let worn = 'bondi', look = 'light', own = {}, pasted = false, from = null;
 const value = k => { const v = getComputedStyle(root).getPropertyValue('--cl-' + k).trim(); return k === 'vents' ? ['slots', 'holes', 'grip'].filter(n => value(n) === v).map(n => `var(--cl-${n})`)[0] || 'none' : v; };
 const hex = k => { const e = document.createElement('i'); e.style.color = `var(--cl-${k})`; document.body.append(e); paper.fillStyle = getComputedStyle(e).color; e.remove(); paper.fillRect(0, 0, 1, 1); return '#' + [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), dark = h => { const [r, g, b] = rgb(h).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .3; };
 const red = h => { const [r, g, b] = rgb(h), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (hi !== r || d < .3) return false; const a = 60 * (g - b) / d; return a < 16 && a > -45; };   // too near to danger to be told from it
+/* The four that change the plastic most. The rest (ribs, light, board, fringe) is set in the Theme Editor of the demo and pasted here: two full editors would have to be learnt, and kept the same.
+   Each: what the slider shows of the variable, what the variable is for a place of the slider, and what it is where a theme does not say */
+const DIALS = { solid: [v => 100 - v * 100, x => 1 - x / 100, .38], frost: [v => v * 100, x => x / 100, .12], edge: [v => v, x => x + 'px', 28], 'case-bend': [v => v / .0325, x => x * .0325, .53] }, num = (k, or) => { const v = parseFloat(getComputedStyle(root).getPropertyValue('--cl-' + k)); return isNaN(v) ? or : v; };
+/* The plastic as the theme has it, before Transparency is touched. A theme may have two: the second goes along, so that both are clear at one end and solid at the other, and are again as they were in between */
+const start = () => { const a = num('solid', .38), set = k => getComputedStyle(root).getPropertyValue('--cl-' + k).trim(), one = set('case') ? 'case' : 'shell'; return from ||= { a, b: num('solid-2', a), one: rgb(hex(one)), two: rgb(hex(set('case-2') ? 'case-2' : one)), board: rgb(hex('board')) }; };
+/* What is printed on the plastic stays readable: dark where plastic and board together are light */
+const tones = (s1, s2) => { const { one, two, board } = start(), on = (c, s) => dark('#' + c.map((v, i) => Math.round((v * s + board[i] * (1 - s)) * 255).toString(16).padStart(2, '0')).join('')) ? 'dark' : 'light'; return { 'bar-tone': on(one, s1), 'bay-tone': on(two, s2) }; };
+/* solid plastic lets nothing through that could be bent */
+const bends = () => { const s = num('solid', .38); $('#plastic [data-k="case-bend"]').disabled = Math.min(s, num('solid-2', s)) > .97; };
 function wear() {
   if (worn) root.dataset.clTheme = worn; else delete root.dataset.clTheme; root.style.colorScheme = look;
   for (const k of KEYS) root.style.removeProperty('--cl-' + k); for (const k in own) root.style.setProperty('--cl-' + k, own[k]);
-  if (own.case && !pasted) {   // what is written on the plastic stays readable, whatever colour was picked
-    const a = rgb(hex('case')), b = rgb(hex('board')), on = '#' + a.map((v, i) => Math.round((v + b[i]) * 127.5).toString(16).padStart(2, '0')).join('');
-    for (const k of ['bar-tone', 'bay-tone']) root.style.setProperty('--cl-' + k, own[k] = dark(on) ? 'dark' : 'light');
-  }
+  if (own.case && !pasted || from) { const s = num('solid', .38), t = tones(s, num('solid-2', s)); for (const k in t) root.style.setProperty('--cl-' + k, own[k] = t[k]); }
+  bends(); for (const i of $$('#plastic input')) { i.value = Math.round(DIALS[i.dataset.k][0](num(i.dataset.k, DIALS[i.dataset.k][2]))); i.dispatchEvent(new Event('input')); }   // the event is for the slider's own line, see the guide
   for (const i of $$('#colours input')) { i.value = hex(i.dataset.k); i.previousElementSibling.value = i.value; }
   $$('#themes button').forEach(b => b.ariaPressed = String(b.dataset.id === worn && !Object.keys(own).length)); $('#worn').value = Object.keys(own).length ? 'Your own' : THEMES.find(t => t[0] === worn)[1];
 }
-for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.onclick = () => { worn = id; own = {}; pasted = false; wear(); }; $('#themes').append(tipped(b, name)); }
+for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.onclick = () => { worn = id; own = {}; pasted = false; from = null; wear(); }; $('#themes').append(tipped(b, name)); }
 $('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value; if (k === 'surface') { const other = (root.style.colorScheme = look === 'light' ? 'dark' : 'light', hex('surface')); own.surface = look === 'light' ? `light-dark(${v}, ${other})` : `light-dark(${other}, ${v})`; } else own[k] = v;
-  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; pasted = false; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
-$$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
+  if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = String(Math.max(.3, num('solid', .38))); pasted = false; from = null; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
+/* While one is dragged only its own variables are set, once a picture; the rest follows when it is let go */
+let due = 0; $('#plastic').oninput = e => { const k = e.target.dataset.k, v = DIALS[k][1](+e.target.value), put = { [k]: typeof v === 'number' ? +v.toFixed(3) : v };
+  if (k === 'solid') { const { a, b } = start(); put['solid-2'] = +(v >= a ? a < 1 ? b + (1 - b) * (v - a) / (1 - a) : b : b * v / a).toFixed(3); Object.assign(put, tones(v, put['solid-2'])); }
+  Object.assign(own, put); due ||= requestAnimationFrame(() => { due = 0; for (const k in own) root.style.setProperty('--cl-' + k, own[k]); bends(); }); };
+$('#plastic').onchange = wear;
+$$('[name="look"]').forEach(r => r.onchange = () => { look = root.style.colorScheme = r.value; if (from) { const { a, b } = from; from = null; Object.assign(start(), { a, b }); } wear(); });
 $$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
 /* The settings of the demo become the same variables as any theme, so they can be changed further here and copied as CSS */
 $('#s-form').onsubmit = e => { e.preventDefault(); const t = $('#s-text'), bad = () => { t.ariaInvalid = 'true'; t.focus(); }; let v; try { const s = JSON.parse(t.value); if (!('tint' in s || 'clarity' in s)) return bad(); v = Candyglass.theme(s); Candyglass.theme(null); } catch { return bad(); }
-  look = v['color-scheme']; $(`[name="look"][value="${look}"]`).checked = true; worn = ''; pasted = true; own = {}; for (const k in v) if (k.startsWith('--cl-')) own[k.slice(5)] = v[k]; wear(); t.ariaInvalid = null; t.value = ''; $('#s-paste').api.close(); Candyglass.toast('Settings in use'); };
+  look = v['color-scheme']; $(`[name="look"][value="${look}"]`).checked = true; worn = ''; pasted = true; from = null; own = {}; for (const k in v) if (k.startsWith('--cl-')) own[k.slice(5)] = v[k]; wear(); t.ariaInvalid = null; t.value = ''; $('#s-paste').api.close(); Candyglass.toast('Settings in use'); };
 $('#s-text').oninput = e => { e.target.ariaInvalid = null; };
 /* a window that was closed leaves a key on the desk to bring it back */
 const kept = () => $$('.closed button').forEach(b => { const off = !$("#" + b.dataset.clOpen).hidden; if (b.hidden !== off) b.hidden = off; }); new MutationObserver(kept).observe($('.windows'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 $('#copy-theme').onclick = () => { const size = $('[name="size"]:checked').value; copy(`/* Clear theme. Put it after candyglass.css.${size ? ` Size: class="${size}" on <html>.` : ''} */\n:root {\n  color-scheme: ${pasted ? look : 'light dark'};\n${KEYS.filter(k => value(k)).map(k => `  --cl-${k}: ${value(k)};`).join('\n')}\n}`, 'Theme copied'); };
 wear();
-{ const first = $('.first'), fit = () => $('.wrap').style.setProperty('--first', first.offsetHeight + 'px'); new ResizeObserver(fit).observe(first); }
+{ const first = $('.first'), side = $('.side'), under = matchMedia('(max-width:1180px)'), fit = () => $('.wrap').style.setProperty('--first', first.offsetHeight + (under.matches ? side.offsetHeight : 0) + 'px'), eye = new ResizeObserver(fit); eye.observe(first); eye.observe(side); }
 const spy = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) $$('.wrap>nav a').forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -75% 0px' }); $$('.group').forEach(g => spy.observe(g));
 
 /* ── The sample screen ── PROTOTYPE: the people are made up, sending an invite is a timer, and everything is forgotten on reload. */
