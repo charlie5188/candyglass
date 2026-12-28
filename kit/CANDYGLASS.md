@@ -1,7 +1,7 @@
 # Candyglass UI
 
 Opaque plastic for what you work with, see-through plastic for the case and for what lies on top.
-Plain HTML with classes: one stylesheet, one small script, no framework and no build step.
+Plain HTML with classes: one stylesheet, two scripts, no framework and no build step. This is version 0.2.
 This file is written for people and for AI agents. Read "Rules" before you build a screen.
 
 ## Set up
@@ -13,7 +13,8 @@ This file is written for people and for AI agents. Read "Rules" before you build
 <html data-cl-theme="bondi" style="color-scheme: light dark">
 <body class="cl-page">
   …
-  <script src="candyglass.js"></script>
+  <script src="ui-sdk.js"></script>        <!-- how menus, dialogs, tabs and so on behave -->
+  <script src="candyglass.js"></script>    <!-- the plastic -->
 </body>
 ```
 
@@ -49,9 +50,12 @@ For an app that should look like the demo: a case of clear plastic that lies on 
 <body class="cl-page cl-desk">
   <main class="cl-case">
     <header class="cl-bar"><h1>Notes</h1> … a field, the main key … </header>
-    <div class="cl-tabs" role="tablist"> … </div>
-    <div class="cl-plate"> … the content … </div>
+    <ui-tabs default-value="all">
+      <ui-tabs-list class="cl-tabs"> … </ui-tabs-list>
+      <div class="cl-plate"> … a ui-tabs-panel for each tab … </div>
+    </ui-tabs>
   </main>
+  <script src="ui-sdk.js"></script>
   <script src="candyglass.js"></script>
 </body>
 ```
@@ -88,9 +92,9 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 6. **Say what to do.** An error says how to put it right. An empty place says what will be there. A key says what it does: "Delete", not "OK".
 7. **Undo before asking.** If it can be undone, do it and offer Undo in a toast. Use `Candyglass.confirm` only for what cannot.
 8. **Few plates.** Space first, then a separator, then a card. No card inside a card, and one case on a screen.
-9. **Use the real element.** `button`, `a`, `input`, `select`, `details`, `dialog`. They bring the keyboard, forms and screen readers with them. No `div` that acts as a button.
+9. **Use the real element.** `button`, `a`, `input`, `details`, and the `ui-` tags as they stand in "Parts". They bring the keyboard, forms and screen readers with them. No `div` that acts as a button.
 10. **Do not restyle parts.** No own background, border, radius or shadow on a `cl-` element. Lay them out from outside.
-11. A key with only an icon needs `aria-label`, and `data-cl-tip` to show it.
+11. A key with only an icon needs `aria-label`, and a tooltip that shows it.
 12. Icons: any set drawn as lines on 24 px, such as Lucide, as `<svg class="cl-icon">`.
 
 ### Which part
@@ -122,19 +126,33 @@ Candyglass.toast('Message deleted', { action: 'Undo', onAction: restore });   //
 if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', cancel: 'Cancel', danger: true })) remove();
 ```
 
-- Opening needs no script of yours: `popovertarget="id"` for a menu or popover, `commandfor="id" command="show-modal"` for a dialog, `command="close"` to close it. `dialog.showModal()` works too.
-- Menus close by themselves after a choice. Listen for `click` on the item.
-- Toggle: a press flips `aria-pressed` and sends `cl-change`. Call `preventDefault()` on the click to do it yourself.
-- Combobox: a text field with a `<datalist>`. A choice sends `input` and `change`. `data-cl-free` on the input lets any text stay; `data-cl-none` is what an empty list says.
-- Number field: `min`, `max` and `step` are those of the input, which sends `input` and `change`. If you set its value from a script, send an `input` event after it, so that the drums follow. It rolls whole numbers from nought up, so it needs a `min`.
+- `ui-sdk.js` has to come before `candyglass.js`. It holds [UI SDK](https://ui-sdk.dev) by Vercel, which does the work of every tag that starts with `ui-`: keyboard, focus, screen reader, position. Its documentation applies to these tags. It is a beta (0.1.0-beta.26).
+- The `<button>` or `<input>` inside a `ui-` tag is the real one. The classes go on it, and on the content part.
+- Give what is closed at first the attribute `hidden`, as in the parts below. Then it does not flash up while the page loads.
+- Events of the `ui-` tags carry the value in `event.detail.value`, and do not bubble: listen on the tag itself. Menu: `action`. Select, combobox, tabs, number field and a group of toggles: `valuechange`. One toggle: `pressedchange`. Dialog, menu and popover: `openchange`.
+- In a form, give `ui-select`, `ui-combobox` or `ui-number-input` a `name`, and read it with `new FormData(form)`.
+- From a script: `dialog.api.open()`, `dialog.api.close()`. The same for menu and popover.
+- A key that stands elsewhere opens a part by its id: `<ui-dialog-trigger for="invite"><button …>`. So one menu can serve every row of a table: put `payload="…"` on each trigger and listen for `payloadchange` on the menu.
+- Combobox: only what is on the list counts. `allow-custom-value` lets any text stay.
+- Number field: it rolls whole numbers from nought up, so it needs `min="0"` or more. It has as many drums as `max` has figures.
 - File upload: `Candyglass.upload(element, async (file, { progress, signal }) => { … }, { onRemove, text })`. You send the file and call `progress` with 0 to 1. If your function throws, the field says that it failed. `signal` is aborted when the file is taken out. `text` changes the words: `drop`, `choose`, `cancel`, `eject`, `failed`.
-- Tabs: a change sends `cl-change` from the tab. To run them yourself, set `aria-selected` and `hidden`, and call `preventDefault()` on the click before it reaches the document.
 - A field turns red after a failed try by `required`, `type` or `pattern`, or whenever you set `aria-invalid="true"`. The `cl-error` line after it shows itself. Put `novalidate` on the form and ask `form.checkValidity()` when it is sent, or the browser says it a second time in a bubble of its own.
 - `aria-busy="true"` on a button that holds a `cl-spinner` shows the disc and keeps the width of the key.
 
 ## Browsers
 
-Tested in Chrome and in Safari 27 on a Mac. The page behind clear plastic is bent only in Chromium; in Safari the plastic is coloured and hazy, and everything else works. Firefox is not tested yet. There are fallbacks for what a browser may lack, such as anchor positions, `command` and the drawn select list.
+Tested in Chrome and in Safari 27 on a Mac, and at phone width in Chrome. Firefox is not tested yet.
+
+The edge of clear plastic bends what lies behind it. No browser lets a page do this to itself in every engine, so the script paints a copy of what is under the edge and bends that with WebGL. It paints only when something there changes. Good to know:
+
+- The copy holds text, boxes, gradients, pictures, SVG, canvas and video. An `iframe` stays empty in it, and so does a picture from another site that does not allow reading (CORS). Both still look right in the flat part.
+- If something changes in a way a page cannot notice, such as a drawing on a `<canvas>`, call `Candyglass.glass.stale()`.
+- Without WebGL, or if a person has asked for less transparency, the plastic is only coloured and hazy. Everything else works.
+- `--cl-bend` on a part says how strong the edge bends, in parts of its width: 0.53 if it is not set.
+
+## From 0.1 to 0.2
+
+Menu, split button, select, combobox, number field, toggle, tabs, tooltip, dialog and popover are now UI SDK elements. Their HTML from 0.1 does not work any more: copy it anew from "Parts". `data-cl-tip`, `data-cl-step`, `data-cl-free`, `cl-end` and the event `cl-change` are gone. A plain `<select class="cl-select">` still works. Colours, themes and all other parts are the same.
 
 ## Parts
 
@@ -163,7 +181,10 @@ Primary is the one key that matters most on a screen. Ghost is for keys that com
 <button class="cl-button" type="button">Cancel</button>
 <button class="cl-button cl-ghost" type="button">Skip</button>
 <button class="cl-button cl-primary cl-danger" type="button">Delete</button>
-<button class="cl-button cl-square" type="button" aria-label="Reply" data-cl-tip><svg class="cl-icon" aria-hidden="true">…</svg></button>
+<ui-tooltip>
+  <ui-tooltip-trigger><button class="cl-button cl-square" type="button" aria-label="Reply"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content class="cl-tooltip" hidden>Reply</ui-tooltip-content>
+</ui-tooltip>
 <button class="cl-button" type="button" disabled>Not available</button>
 <button class="cl-button cl-primary" type="button" aria-busy="true"><i class="cl-spinner"></i>Saving</button>
 ```
@@ -173,14 +194,16 @@ Primary is the one key that matters most on a screen. Ghost is for keys that com
 One way of doing it at hand, the others behind the arrow. Both halves belong to the same action.
 
 ```html
-<div class="cl-split" role="group" aria-label="Reply">
-  <button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true">…</svg><span>Reply</span></button>
-  <button class="cl-button cl-primary" type="button" aria-label="More ways to reply" popovertarget="m2"><svg class="cl-icon" aria-hidden="true">…</svg></button>
-</div>
-<div class="cl-menu cl-end" id="m2" popover>
-  <button class="cl-item" type="button"><span>Reply all</span></button>
-  <button class="cl-item" type="button"><span>Forward</span></button>
-</div>
+<ui-menu>
+  <div class="cl-split" role="group" aria-label="Reply">
+    <button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true">…</svg><span>Reply</span></button>
+    <ui-menu-trigger><button class="cl-button cl-primary" type="button" aria-label="More ways to reply"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-menu-trigger>
+  </div>
+  <ui-menu-content class="cl-menu" align="end" hidden>
+    <ui-menu-item class="cl-item" value="all"><span>Reply all</span></ui-menu-item>
+    <ui-menu-item class="cl-item" value="forward"><span>Forward</span></ui-menu-item>
+  </ui-menu-content>
+</ui-menu>
 ```
 
 ### Toggle
@@ -188,12 +211,12 @@ One way of doing it at hand, the others behind the arrow. Both halves belong to 
 On or off by itself, such as bold or starred. It stays down while it is on. A setting that needs a sentence is a switch.
 
 ```html
-<div class="cl-toggles" role="group" aria-label="Text style">
-  <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="true" aria-label="Bold"><b>B</b></button>
-  <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Italic"><i>I</i></button>
-  <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Underline"><u>U</u></button>
-</div>
-<button class="cl-button cl-toggle" type="button" aria-pressed="false"><svg class="cl-icon" aria-hidden="true">…</svg>Star</button>
+<ui-toggle-group class="cl-toggles" multiple default-value="bold" aria-label="Text style">
+  <ui-toggle value="bold"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Bold"><b>B</b></button></ui-toggle>
+  <ui-toggle value="italic"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Italic"><i>I</i></button></ui-toggle>
+  <ui-toggle value="underline"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Underline"><u>U</u></button></ui-toggle>
+</ui-toggle-group>
+<ui-toggle><button class="cl-button cl-toggle" type="button"><svg class="cl-icon" aria-hidden="true">…</svg>Star</button></ui-toggle>
 ```
 
 ### Sizes
@@ -211,14 +234,16 @@ One class on a part, or on anything around it. Type goes 14, 16, 18.
 What can be done with one thing. Up to about ten items; for a longer list to choose from, use Select.
 
 ```html
-<button class="cl-button" type="button" popovertarget="m1">More</button>
-<div class="cl-menu" id="m1" popover>
-  <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true">…</svg><span>Reply</span><kbd class="cl-kbd">R</kbd></button>
-  <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true">…</svg><span>Star</span><kbd class="cl-kbd">S</kbd></button>
-  <button class="cl-item" type="button" disabled><svg class="cl-icon" aria-hidden="true">…</svg><span>Move to inbox</span></button>
-  <hr class="cl-separator">
-  <button class="cl-item cl-danger" type="button"><svg class="cl-icon" aria-hidden="true">…</svg><span>Delete</span></button>
-</div>
+<ui-menu>
+  <ui-menu-trigger><button class="cl-button" type="button">More</button></ui-menu-trigger>
+  <ui-menu-content class="cl-menu" hidden>
+    <ui-menu-item class="cl-item" value="reply"><svg class="cl-icon" aria-hidden="true">…</svg><span>Reply</span><kbd class="cl-kbd">R</kbd></ui-menu-item>
+    <ui-menu-item class="cl-item" value="star"><svg class="cl-icon" aria-hidden="true">…</svg><span>Star</span><kbd class="cl-kbd">S</kbd></ui-menu-item>
+    <ui-menu-item class="cl-item" value="inbox" disabled><svg class="cl-icon" aria-hidden="true">…</svg><span>Move to inbox</span></ui-menu-item>
+    <ui-menu-separator class="cl-separator"></ui-menu-separator>
+    <ui-menu-item class="cl-item cl-danger" value="delete"><svg class="cl-icon" aria-hidden="true">…</svg><span>Delete</span></ui-menu-item>
+  </ui-menu-content>
+</ui-menu>
 ```
 
 ### Text field
@@ -276,18 +301,38 @@ Turns one thing on or off at once, without a Save key.
 One out of many. It is as wide as its longest choice needs, not as wide as the page.
 
 ```html
-<label class="cl-label" for="s1">Time zone</label>
-<select class="cl-select" id="s1"><option>London</option><option>Berlin</option><option>Delhi</option><option selected>Tokyo</option><option>Auckland</option><option>Los Angeles</option><option>New York</option></select>
+<ui-select default-value="Tokyo">
+  <ui-select-label class="cl-label">Time zone</ui-select-label>
+  <ui-select-trigger><button class="cl-select" type="button"><ui-select-value></ui-select-value></button></ui-select-trigger>
+  <ui-select-content class="cl-menu" hidden>
+    <ui-select-item class="cl-item" value="London">London</ui-select-item>
+    <ui-select-item class="cl-item" value="Berlin">Berlin</ui-select-item>
+    <ui-select-item class="cl-item" value="Delhi">Delhi</ui-select-item>
+    <ui-select-item class="cl-item" value="Tokyo">Tokyo</ui-select-item>
+    <ui-select-item class="cl-item" value="Auckland">Auckland</ui-select-item>
+    <ui-select-item class="cl-item" value="Los Angeles">Los Angeles</ui-select-item>
+    <ui-select-item class="cl-item" value="New York">New York</ui-select-item>
+  </ui-select-content>
+</ui-select>
 ```
 
 ### Combobox
 
-One out of so many that typing is quicker than looking. It is a text field with a datalist. Only what is on the list counts, unless the input has data-cl-free.
+One out of so many that typing is quicker than looking. Only what is on the list counts, unless it has allow-custom-value.
 
 ```html
-<label class="cl-label" for="c1">City</label>
-<div class="cl-field cl-combobox"><input id="c1" type="text" list="cities" value="Tokyo"></div>
-<datalist id="cities"><option>Amsterdam</option><option>Auckland</option><option>Bangkok</option><option>Berlin</option><option>Buenos Aires</option><option>Cairo</option><option>Chicago</option><option>Copenhagen</option><option>Dublin</option><option>Helsinki</option><option>Hong Kong</option><option>Istanbul</option><option>Lisbon</option><option>London</option><option>Los Angeles</option><option>Madrid</option><option>Mexico City</option><option>Montréal</option><option>Mumbai</option><option>Nairobi</option><option>New York</option><option>Osaka</option><option>Oslo</option><option>Paris</option><option>Rome</option><option>São Paulo</option><option>Seoul</option><option>Singapore</option><option>Stockholm</option><option>Sydney</option><option>Taipei</option><option>Tokyo</option><option>Toronto</option><option>Vienna</option><option>Zürich</option></datalist>
+<ui-combobox default-value="Tokyo" auto-highlight>
+  <ui-combobox-label class="cl-label">City</ui-combobox-label>
+  <div class="cl-field cl-combobox"><ui-combobox-input><input type="text"></ui-combobox-input></div>
+  <ui-combobox-content class="cl-menu" hidden>
+    <ui-combobox-empty class="cl-none">No match</ui-combobox-empty>
+    <ui-combobox-list class="cl-scroll">
+      <ui-combobox-item class="cl-item" value="Amsterdam">Amsterdam</ui-combobox-item>
+      <ui-combobox-item class="cl-item" value="Auckland">Auckland</ui-combobox-item>
+      …
+    </ui-combobox-list>
+  </ui-combobox-content>
+</ui-combobox>
 ```
 
 ### Number field
@@ -295,11 +340,13 @@ One out of so many that typing is quicker than looking. It is a text field with 
 A small whole number that is often changed by one or two. It rolls like a counter. Type over it, use the arrow keys, or hold a key down.
 
 ```html
-<div class="cl-number-field" role="group" aria-label="Copies">
-  <button class="cl-button cl-square" type="button" data-cl-step="-1" aria-label="One less"><svg class="cl-icon" aria-hidden="true">…</svg></button>
-  <span class="cl-counter"><input type="number" min="0" max="999" value="12" aria-label="Copies"></span>
-  <button class="cl-button cl-square" type="button" data-cl-step="1" aria-label="One more"><svg class="cl-icon" aria-hidden="true">…</svg></button>
-</div>
+<ui-number-input default-value="12" min="0" max="999">
+  <ui-number-input-group class="cl-number-field" aria-label="Copies">
+    <ui-number-input-decrement><button class="cl-button cl-square" type="button" aria-label="One less"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-number-input-decrement>
+    <ui-number-input-control class="cl-counter"><input aria-label="Copies"></ui-number-input-control>
+    <ui-number-input-increment><button class="cl-button cl-square" type="button" aria-label="One more"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-number-input-increment>
+  </ui-number-input-group>
+</ui-number-input>
 ```
 
 ### Segmented control
@@ -327,12 +374,8 @@ A rough amount between two ends. For an exact number, use a text field.
 The file is a disc, and how far it is in is the progress. You send the file; the kit shows how it goes. The eject key stops it, or takes the file out again.
 
 ```html
-<div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
-<script>
-  Candyglass.upload('#up', async (file, { progress, signal }) => {
-    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1
-  });
-</script>
+&lt;input type=&quot;file&quot; aria-label=&quot;Attach a file&quot;>&lt;/div>&#10;&lt;script>&#10;  Candyglass.upload('#up', async (file, { progress, signal }) => {&#10;    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1&#10;  });&#10;&lt;/script>">
+  <div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
 ```
 
 ### Tabs
@@ -340,14 +383,16 @@ The file is a disc, and how far it is in is the progress. You send the file; the
 Pages of one thing. The lamp shows which is open and falls on the page below it.
 
 ```html
-<div class="cl-tabs" role="tablist" aria-label="File">
-  <button class="cl-tab" role="tab" type="button" id="t1" aria-controls="p1" aria-selected="true">Overview</button>
-  <button class="cl-tab" role="tab" type="button" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Comments</button>
-  <button class="cl-tab" role="tab" type="button" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">History</button>
-</div>
-<div class="cl-tabpanel" role="tabpanel" id="p1" aria-labelledby="t1">Shell sample B, 2.4&nbsp;mm walls.</div>
-<div class="cl-tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>Three comments, all resolved.</div>
-<div class="cl-tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>Changed by Hana Mori on Tuesday.</div>
+<ui-tabs default-value="overview">
+  <ui-tabs-list class="cl-tabs" aria-label="File">
+    <ui-tabs-tab value="overview"><button class="cl-tab" type="button">Overview</button></ui-tabs-tab>
+    <ui-tabs-tab value="comments"><button class="cl-tab" type="button">Comments</button></ui-tabs-tab>
+    <ui-tabs-tab value="history"><button class="cl-tab" type="button">History</button></ui-tabs-tab>
+  </ui-tabs-list>
+  <ui-tabs-panel class="cl-tabpanel" value="overview">Shell sample B, 2.4&nbsp;mm walls.</ui-tabs-panel>
+  <ui-tabs-panel class="cl-tabpanel" value="comments" hidden>Three comments, all resolved.</ui-tabs-panel>
+  <ui-tabs-panel class="cl-tabpanel" value="history" hidden>Changed by Hana Mori on Tuesday.</ui-tabs-panel>
+</ui-tabs>
 ```
 
 ### Vertical tabs
@@ -432,8 +477,14 @@ A picture, or two letters. The colour of the letters is a hue you choose for the
 The name of a key that shows only an icon. Nothing that people need in order to go on.
 
 ```html
-<button class="cl-button cl-square cl-ghost" type="button" aria-label="Star" data-cl-tip><svg class="cl-icon" aria-hidden="true">…</svg></button>
-<button class="cl-button cl-square cl-ghost" type="button" aria-label="Delete" data-cl-tip><svg class="cl-icon" aria-hidden="true">…</svg></button>
+<ui-tooltip>
+  <ui-tooltip-trigger><button class="cl-button cl-square cl-ghost" type="button" aria-label="Star"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content class="cl-tooltip" hidden>Star</ui-tooltip-content>
+</ui-tooltip>
+<ui-tooltip>
+  <ui-tooltip-trigger><button class="cl-button cl-square cl-ghost" type="button" aria-label="Delete"><svg class="cl-icon" aria-hidden="true">…</svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content class="cl-tooltip" hidden>Delete</ui-tooltip-content>
+</ui-tooltip>
 ```
 
 ### Keyboard shortcut
@@ -473,20 +524,21 @@ Says what will be here, and gives the key that fills it.
 For a question that has to be answered first. The page stays in view through the plastic.
 
 ```html
-<button class="cl-button" type="button" commandfor="d1" command="show-modal">Rename…</button>
-<dialog class="cl-dialog" id="d1" aria-labelledby="d1t" closedby="any">
-  <form method="dialog">
+<ui-dialog>
+  <ui-dialog-trigger><button class="cl-button" type="button">Rename…</button></ui-dialog-trigger>
+  <ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop>
+  <ui-dialog-content class="cl-dialog" hidden>
     <div class="cl-plate">
-      <h2 id="d1t">Rename the file</h2>
+      <ui-dialog-title>Rename the file</ui-dialog-title>
       <label class="cl-label" for="d1i">Name</label>
       <div class="cl-field"><input id="d1i" type="text" value="Shell sample B"></div>
     </div>
     <div class="cl-actions">
-      <button class="cl-button" type="button" commandfor="d1" command="close">Cancel</button>
-      <button class="cl-button cl-primary" value="ok">Rename</button>
+      <ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close>
+      <ui-dialog-close value="ok"><button class="cl-button cl-primary" type="button">Rename</button></ui-dialog-close>
     </div>
-  </form>
-</dialog>
+  </ui-dialog-content>
+</ui-dialog>
 ```
 
 ### Confirm
@@ -505,9 +557,10 @@ const yes = await Candyglass.confirm({
 
 News that passes by itself: something was done, and maybe a way back. Never an error that needs an answer.
 
-```js
-Candyglass.toast('Draft saved');
-Candyglass.toast('Message deleted', { action: 'Undo', onAction: () => {} });
+```html
+{} });">
+ <button class="cl-button" type="button" id="x-t1">Save draft</button>
+ <button class="cl-button" type="button" id="x-t2">Delete message</button>
 ```
 
 ### Popover
@@ -515,13 +568,15 @@ Candyglass.toast('Message deleted', { action: 'Undo', onAction: () => {} });
 A few settings or facts about the thing beside it. Press anywhere else to close it.
 
 ```html
-<button class="cl-button" type="button" popovertarget="o1">Share</button>
-<div class="cl-popover" id="o1" popover>
-  <div class="cl-plate">
-    <label class="cl-switch"><span><b>Anyone with the link</b><small>Can look, not change.</small></span><input type="checkbox" role="switch"></label>
-    <button class="cl-button" type="button">Copy link</button>
-  </div>
-</div>
+<ui-popover>
+  <ui-popover-trigger><button class="cl-button" type="button">Share</button></ui-popover-trigger>
+  <ui-popover-content class="cl-popover" align="start" aria-label="Share" hidden>
+    <div class="cl-plate">
+      <label class="cl-switch"><span><b>Anyone with the link</b><small>Can look, not change.</small></span><input type="checkbox" role="switch"></label>
+      <button class="cl-button" type="button">Copy link</button>
+    </div>
+  </ui-popover-content>
+</ui-popover>
 ```
 
 ### Alert

@@ -74,37 +74,40 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <div class="wrap">
 <div class="cl-desk ground" aria-hidden="true"></div>
-<section class="first" id="use"><h1>Candyglass UI</h1><p>See-through plastic for the case, opaque plastic for what you press. One stylesheet and one small script, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/candyglass">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/candyglass/blob/main/kit/CANDYGLASS.md">Guide</a></p>
+<section class="first" id="use"><h1>Candyglass UI</h1><p>See-through plastic for the case, opaque plastic for what you press. A stylesheet and two scripts, for any web page.</p><p class="links"><a class="cl-button" href="../">See the demo</a><a class="cl-button" href="https://github.com/charlie5188/candyglass">GitHub</a><a class="cl-button" href="https://github.com/charlie5188/candyglass/blob/main/kit/CANDYGLASS.md">Guide</a></p>
 <div class="cl-case app">
   <header class="cl-bar"><h2>Team</h2>
       <div class="cl-field"><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="a-find" placeholder="Search members" aria-label="Search members"></div>
-      <button class="cl-button cl-primary" type="button" commandfor="a-invite" command="show-modal"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button>
+      <ui-dialog-trigger for="a-invite"><button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg>Invite</button></ui-dialog-trigger>
   </header>
-  <div class="cl-tabs" role="tablist" aria-label="Team">
-    <button class="cl-tab" role="tab" type="button" id="a-t1" aria-controls="a-p1" aria-selected="true">Members</button>
-    <button class="cl-tab" role="tab" type="button" id="a-t2" aria-controls="a-p2" aria-selected="false" tabindex="-1">Invites</button>
-    <button class="cl-tab" role="tab" type="button" id="a-t3" aria-controls="a-p3" aria-selected="false" tabindex="-1">Settings</button>
-  </div>
+  <ui-tabs default-value="members">
+  <ui-tabs-list class="cl-tabs" aria-label="Team">
+    <ui-tabs-tab value="members"><button class="cl-tab" type="button">Members</button></ui-tabs-tab>
+    <ui-tabs-tab value="invites"><button class="cl-tab" type="button">Invites</button></ui-tabs-tab>
+    <ui-tabs-tab value="settings"><button class="cl-tab" type="button">Settings</button></ui-tabs-tab>
+  </ui-tabs-list>
   <div class="cl-plate">
-  <div class="cl-tabpanel" role="tabpanel" id="a-p1" aria-labelledby="a-t1">
+  <ui-tabs-panel class="cl-tabpanel" value="members">
     <div class="tools">
       <div class="cl-segmented" role="radiogroup" aria-label="Show"><label><input type="radio" name="a-show" value="" checked>All</label><label><input type="radio" name="a-show" value="Admin">Admins</label></div>
     </div>
     <div class="cl-table-scroll"><table class="cl-table"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th class="cl-number">Files</th><th><span class="cl-live">Actions</span></th></tr></thead><tbody id="a-rows"></tbody></table></div>
     <div class="cl-empty" id="a-none" hidden><svg class="cl-icon" aria-hidden="true"><use href="#i-search"/></svg><b>No members found</b><p>Check the spelling, or look for part of the name.</p></div>
-  </div>
-  <div class="cl-tabpanel" role="tabpanel" id="a-p2" aria-labelledby="a-t2" hidden><div class="cl-empty" id="a-noinv"><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><b>No open invites</b><p>People you invite show up here until they join.</p><button class="cl-button" type="button" commandfor="a-invite" command="show-modal">Invite someone</button></div><ul class="cl-list" id="a-inv"></ul></div>
-  <div class="cl-tabpanel" role="tabpanel" id="a-p3" aria-labelledby="a-t3" hidden>
+  </ui-tabs-panel>
+  <ui-tabs-panel class="cl-tabpanel" value="invites" hidden><div class="cl-empty" id="a-noinv"><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><b>No open invites</b><p>People you invite show up here until they join.</p><ui-dialog-trigger for="a-invite"><button class="cl-button" type="button">Invite someone</button></ui-dialog-trigger></div><ul class="cl-list" id="a-inv"></ul></ui-tabs-panel>
+  <ui-tabs-panel class="cl-tabpanel" value="settings" hidden>
     <label class="cl-switch"><span><b>Members can invite others</b><small>Admins can always invite.</small></span><input type="checkbox" role="switch" checked></label>
     <label class="cl-switch"><span><b>Ask for a second step at sign-in</b><small>A code from an app or a security key.</small></span><input type="checkbox" role="switch"></label>
+  </ui-tabs-panel>
   </div>
-  </div>
+  </ui-tabs>
 </div>
-<div class="cl-menu cl-end" id="a-menu" popover aria-label="Member"><button class="cl-item" type="button" data-do="role"></button><button class="cl-item" type="button" data-do="mail">Copy email address</button><hr class="cl-separator"><button class="cl-item cl-danger" type="button" data-do="out">Remove from team…</button></div>
-<dialog class="cl-dialog" id="a-invite" aria-labelledby="a-it" closedby="any"><form id="a-form" novalidate><div class="cl-plate"><h2 id="a-it">Invite to the team</h2>
+<ui-menu id="a-menu"><ui-menu-content class="cl-menu" align="end" aria-label="Member" hidden><ui-menu-item class="cl-item" value="role"></ui-menu-item><ui-menu-item class="cl-item" value="mail">Copy email address</ui-menu-item><ui-menu-separator class="cl-separator"></ui-menu-separator><ui-menu-item class="cl-item cl-danger" value="out">Remove from team…</ui-menu-item></ui-menu-content></ui-menu>
+<ui-dialog id="a-invite"><ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop><ui-dialog-content class="cl-dialog" hidden><form id="a-form" novalidate><div class="cl-plate"><ui-dialog-title>Invite to the team</ui-dialog-title>
   <label class="cl-label" for="a-mail">Email address</label><div class="cl-field"><input id="a-mail" name="mail" type="email" required autocomplete="off" aria-errormessage="a-me"></div><p class="cl-help cl-error" id="a-me">Enter an email address, such as name@example.com.</p>
-  <label class="cl-label" for="a-role" style="margin-top:20px">Role</label><select class="cl-select" id="a-role" name="role"><option>Member</option><option>Admin</option><option>Guest</option></select>
-</div><div class="cl-actions"><button class="cl-button" type="button" commandfor="a-invite" command="close">Cancel</button><button class="cl-button cl-primary" type="submit"><i class="cl-spinner"></i>Send invite</button></div></form></dialog>
+  <ui-select name="role" default-value="Member"><ui-select-label class="cl-label" style="margin-top:20px">Role</ui-select-label><ui-select-trigger><button class="cl-select" type="button"><ui-select-value></ui-select-value></button></ui-select-trigger><ui-select-content class="cl-menu" hidden><ui-select-item class="cl-item" value="Member">Member</ui-select-item><ui-select-item class="cl-item" value="Admin">Admin</ui-select-item><ui-select-item class="cl-item" value="Guest">Guest</ui-select-item></ui-select-content></ui-select>
+</div><div class="cl-actions"><ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close><button class="cl-button cl-primary" type="submit"><i class="cl-spinner"></i>Send invite</button></div></form></ui-dialog-content></ui-dialog>
+<ui-tooltip id="tips"><ui-tooltip-content class="cl-tooltip" hidden></ui-tooltip-content></ui-tooltip>
 </section>
 
 <nav aria-label="Parts"><div class="cl-tabs cl-vertical">
@@ -113,15 +116,17 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <main>
 <section class="group" id="start"><h2>Get started</h2>
-<p>Copy <code>candyglass.css</code> and <code>candyglass.js</code> into your project. There is nothing to install or build.</p>
+<p>Copy <code>candyglass.css</code>, <code>ui-sdk.js</code> and <code>candyglass.js</code> into your project. There is nothing to install or build.</p>
 <pre class="code"><code>&lt;link rel="stylesheet" href="candyglass.css">
 &lt;link rel="stylesheet" href="themes.css">   &lt;!-- only for the ready themes -->
 
 &lt;html data-cl-theme="bondi" style="color-scheme: light dark">
 &lt;body class="cl-page">
   &lt;button class="cl-button cl-primary" type="button">Save&lt;/button>
-  &lt;script src="candyglass.js">&lt;/script>
+  &lt;script src="ui-sdk.js">&lt;/script>       &lt;!-- how menus, dialogs, tabs and so on behave -->
+  &lt;script src="candyglass.js">&lt;/script>   &lt;!-- the plastic -->
 &lt;/body></code></pre>
+<p>How the parts behave, with keyboard, screen reader and focus, comes from <a href="https://ui-sdk.dev" style="color:inherit">UI SDK</a>. That is why some tags below start with <code>ui-</code>: its documentation applies to them, and the <code>cl-</code> classes give them this look.</p>
 <p>Every part below has a key that copies its HTML. <code>CANDYGLASS.md</code> holds the same parts and rules as text, so an AI agent can read it and build screens with the kit.</p>
 </section>
 
@@ -172,27 +177,32 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <button class="cl-button" type="button">Cancel</button>
   <button class="cl-button cl-ghost" type="button">Skip</button>
   <button class="cl-button cl-primary cl-danger" type="button">Delete</button>
-  <button class="cl-button cl-square" type="button" aria-label="Reply" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg></button>
+  <ui-tooltip>
+    <ui-tooltip-trigger><button class="cl-button cl-square" type="button" aria-label="Reply"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg></button></ui-tooltip-trigger>
+    <ui-tooltip-content class="cl-tooltip" hidden>Reply</ui-tooltip-content>
+  </ui-tooltip>
   <button class="cl-button" type="button" disabled>Not available</button>
   <button class="cl-button cl-primary" type="button" aria-busy="true"><i class="cl-spinner"></i>Saving</button>
 </div></section>
 <section class="part" id="split"><header><div><h3>Split button</h3><p>One way of doing it at hand, the others behind the arrow. Both halves belong to the same action.</p></div></header><div class="demo bar">
-  <div class="cl-split" role="group" aria-label="Reply">
-    <button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span></button>
-    <button class="cl-button cl-primary" type="button" aria-label="More ways to reply" popovertarget="m2"><svg class="cl-icon" aria-hidden="true"><use href="#i-down"/></svg></button>
-  </div>
-  <div class="cl-menu cl-end" id="m2" popover>
-    <button class="cl-item" type="button"><span>Reply all</span></button>
-    <button class="cl-item" type="button"><span>Forward</span></button>
-  </div>
+  <ui-menu>
+    <div class="cl-split" role="group" aria-label="Reply">
+      <button class="cl-button cl-primary" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span></button>
+      <ui-menu-trigger><button class="cl-button cl-primary" type="button" aria-label="More ways to reply"><svg class="cl-icon" aria-hidden="true"><use href="#i-down"/></svg></button></ui-menu-trigger>
+    </div>
+    <ui-menu-content class="cl-menu" align="end" hidden>
+      <ui-menu-item class="cl-item" value="all"><span>Reply all</span></ui-menu-item>
+      <ui-menu-item class="cl-item" value="forward"><span>Forward</span></ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
 </div></section>
 <section class="part" id="toggle"><header><div><h3>Toggle</h3><p>On or off by itself, such as bold or starred. It stays down while it is on. A setting that needs a sentence is a switch.</p></div></header><div class="demo bar">
-  <div class="cl-toggles" role="group" aria-label="Text style">
-    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="true" aria-label="Bold"><b>B</b></button>
-    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Italic"><i>I</i></button>
-    <button class="cl-button cl-square cl-toggle" type="button" aria-pressed="false" aria-label="Underline"><u>U</u></button>
-  </div>
-  <button class="cl-button cl-toggle" type="button" aria-pressed="false"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg>Star</button>
+  <ui-toggle-group class="cl-toggles" multiple default-value="bold" aria-label="Text style">
+    <ui-toggle value="bold"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Bold"><b>B</b></button></ui-toggle>
+    <ui-toggle value="italic"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Italic"><i>I</i></button></ui-toggle>
+    <ui-toggle value="underline"><button class="cl-button cl-square cl-toggle" type="button" aria-label="Underline"><u>U</u></button></ui-toggle>
+  </ui-toggle-group>
+  <ui-toggle><button class="cl-button cl-toggle" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg>Star</button></ui-toggle>
 </div></section>
 <section class="part" id="size"><header><div><h3>Sizes</h3><p>One class on a part, or on anything around it. Type goes 14, 16, 18.</p></div></header><div class="demo bar">
   <button class="cl-button cl-small" type="button">Small</button>
@@ -200,14 +210,16 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <button class="cl-button cl-large" type="button">Large</button>
 </div></section>
 <section class="part" id="menu"><header><div><h3>Menu</h3><p>What can be done with one thing. Up to about ten items; for a longer list to choose from, use Select.</p></div></header><div class="demo bar">
-  <button class="cl-button" type="button" popovertarget="m1">More</button>
-  <div class="cl-menu" id="m1" popover>
-    <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span><kbd class="cl-kbd">R</kbd></button>
-    <button class="cl-item" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg><span>Star</span><kbd class="cl-kbd">S</kbd></button>
-    <button class="cl-item" type="button" disabled><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Move to inbox</span></button>
-    <hr class="cl-separator">
-    <button class="cl-item cl-danger" type="button"><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></button>
-  </div>
+  <ui-menu>
+    <ui-menu-trigger><button class="cl-button" type="button">More</button></ui-menu-trigger>
+    <ui-menu-content class="cl-menu" hidden>
+      <ui-menu-item class="cl-item" value="reply"><svg class="cl-icon" aria-hidden="true"><use href="#i-reply"/></svg><span>Reply</span><kbd class="cl-kbd">R</kbd></ui-menu-item>
+      <ui-menu-item class="cl-item" value="star"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg><span>Star</span><kbd class="cl-kbd">S</kbd></ui-menu-item>
+      <ui-menu-item class="cl-item" value="inbox" disabled><svg class="cl-icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Move to inbox</span></ui-menu-item>
+      <ui-menu-separator class="cl-separator"></ui-menu-separator>
+      <ui-menu-item class="cl-item cl-danger" value="delete"><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
 </div></section>
 </section>
 
@@ -248,20 +260,74 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <label class="cl-switch"><span><b>Play a sound</b></span><input type="checkbox" role="switch"></label>
 </div></section>
 <section class="part" id="select"><header><div><h3>Select</h3><p>One out of many. It is as wide as its longest choice needs, not as wide as the page.</p></div></header><div class="demo">
-  <label class="cl-label" for="s1">Time zone</label>
-  <select class="cl-select" id="s1"><option>London</option><option>Berlin</option><option>Delhi</option><option selected>Tokyo</option><option>Auckland</option><option>Los Angeles</option><option>New York</option></select>
+  <ui-select default-value="Tokyo">
+    <ui-select-label class="cl-label">Time zone</ui-select-label>
+    <ui-select-trigger><button class="cl-select" type="button"><ui-select-value></ui-select-value></button></ui-select-trigger>
+    <ui-select-content class="cl-menu" hidden>
+      <ui-select-item class="cl-item" value="London">London</ui-select-item>
+      <ui-select-item class="cl-item" value="Berlin">Berlin</ui-select-item>
+      <ui-select-item class="cl-item" value="Delhi">Delhi</ui-select-item>
+      <ui-select-item class="cl-item" value="Tokyo">Tokyo</ui-select-item>
+      <ui-select-item class="cl-item" value="Auckland">Auckland</ui-select-item>
+      <ui-select-item class="cl-item" value="Los Angeles">Los Angeles</ui-select-item>
+      <ui-select-item class="cl-item" value="New York">New York</ui-select-item>
+    </ui-select-content>
+  </ui-select>
 </div></section>
-<section class="part" id="combobox"><header><div><h3>Combobox</h3><p>One out of so many that typing is quicker than looking. It is a text field with a datalist. Only what is on the list counts, unless the input has data-cl-free.</p></div></header><div class="demo narrow">
-  <label class="cl-label" for="c1">City</label>
-  <div class="cl-field cl-combobox"><input id="c1" type="text" list="cities" value="Tokyo"></div>
-  <datalist id="cities"><option>Amsterdam</option><option>Auckland</option><option>Bangkok</option><option>Berlin</option><option>Buenos Aires</option><option>Cairo</option><option>Chicago</option><option>Copenhagen</option><option>Dublin</option><option>Helsinki</option><option>Hong Kong</option><option>Istanbul</option><option>Lisbon</option><option>London</option><option>Los Angeles</option><option>Madrid</option><option>Mexico City</option><option>Montréal</option><option>Mumbai</option><option>Nairobi</option><option>New York</option><option>Osaka</option><option>Oslo</option><option>Paris</option><option>Rome</option><option>São Paulo</option><option>Seoul</option><option>Singapore</option><option>Stockholm</option><option>Sydney</option><option>Taipei</option><option>Tokyo</option><option>Toronto</option><option>Vienna</option><option>Zürich</option></datalist>
+<section class="part" id="combobox"><header><div><h3>Combobox</h3><p>One out of so many that typing is quicker than looking. Only what is on the list counts, unless it has allow-custom-value.</p></div></header><div class="demo narrow">
+  <ui-combobox default-value="Tokyo" auto-highlight>
+    <ui-combobox-label class="cl-label">City</ui-combobox-label>
+    <div class="cl-field cl-combobox"><ui-combobox-input><input type="text"></ui-combobox-input></div>
+    <ui-combobox-content class="cl-menu" hidden>
+      <ui-combobox-empty class="cl-none">No match</ui-combobox-empty>
+      <ui-combobox-list class="cl-scroll">
+        <ui-combobox-item class="cl-item" value="Amsterdam">Amsterdam</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Auckland">Auckland</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Bangkok">Bangkok</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Berlin">Berlin</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Buenos Aires">Buenos Aires</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Cairo">Cairo</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Chicago">Chicago</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Copenhagen">Copenhagen</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Dublin">Dublin</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Helsinki">Helsinki</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Hong Kong">Hong Kong</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Istanbul">Istanbul</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Lisbon">Lisbon</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="London">London</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Los Angeles">Los Angeles</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Madrid">Madrid</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Mexico City">Mexico City</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Montréal">Montréal</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Mumbai">Mumbai</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Nairobi">Nairobi</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="New York">New York</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Osaka">Osaka</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Oslo">Oslo</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Paris">Paris</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Rome">Rome</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="São Paulo">São Paulo</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Seoul">Seoul</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Singapore">Singapore</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Stockholm">Stockholm</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Sydney">Sydney</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Taipei">Taipei</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Tokyo">Tokyo</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Toronto">Toronto</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Vienna">Vienna</ui-combobox-item>
+        <ui-combobox-item class="cl-item" value="Zürich">Zürich</ui-combobox-item>
+      </ui-combobox-list>
+    </ui-combobox-content>
+  </ui-combobox>
 </div></section>
 <section class="part" id="number"><header><div><h3>Number field</h3><p>A small whole number that is often changed by one or two. It rolls like a counter. Type over it, use the arrow keys, or hold a key down.</p></div></header><div class="demo">
-  <div class="cl-number-field" role="group" aria-label="Copies">
-    <button class="cl-button cl-square" type="button" data-cl-step="-1" aria-label="One less"><svg class="cl-icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
-    <span class="cl-counter"><input type="number" min="0" max="999" value="12" aria-label="Copies"></span>
-    <button class="cl-button cl-square" type="button" data-cl-step="1" aria-label="One more"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-  </div>
+  <ui-number-input default-value="12" min="0" max="999">
+    <ui-number-input-group class="cl-number-field" aria-label="Copies">
+      <ui-number-input-decrement><button class="cl-button cl-square" type="button" aria-label="One less"><svg class="cl-icon" aria-hidden="true"><use href="#i-minus"/></svg></button></ui-number-input-decrement>
+      <ui-number-input-control class="cl-counter"><input aria-label="Copies"></ui-number-input-control>
+      <ui-number-input-increment><button class="cl-button cl-square" type="button" aria-label="One more"><svg class="cl-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></ui-number-input-increment>
+    </ui-number-input-group>
+  </ui-number-input>
 </div></section>
 <section class="part" id="segmented"><header><div><h3>Segmented control</h3><p>One of two to four, all in view. For how something is shown, not for going to another page.</p></div></header><div class="demo">
   <div class="cl-segmented" role="radiogroup" aria-label="View">
@@ -280,14 +346,16 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <section class="group" id="navigation"><h2>Navigation</h2>
 <section class="part" id="tabs"><header><div><h3>Tabs</h3><p>Pages of one thing. The lamp shows which is open and falls on the page below it.</p></div></header><div class="demo">
-  <div class="cl-tabs" role="tablist" aria-label="File">
-    <button class="cl-tab" role="tab" type="button" id="t1" aria-controls="p1" aria-selected="true">Overview</button>
-    <button class="cl-tab" role="tab" type="button" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Comments</button>
-    <button class="cl-tab" role="tab" type="button" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">History</button>
-  </div>
-  <div class="cl-tabpanel" role="tabpanel" id="p1" aria-labelledby="t1">Shell sample B, 2.4&nbsp;mm walls.</div>
-  <div class="cl-tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>Three comments, all resolved.</div>
-  <div class="cl-tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>Changed by Hana Mori on Tuesday.</div>
+  <ui-tabs default-value="overview">
+    <ui-tabs-list class="cl-tabs" aria-label="File">
+      <ui-tabs-tab value="overview"><button class="cl-tab" type="button">Overview</button></ui-tabs-tab>
+      <ui-tabs-tab value="comments"><button class="cl-tab" type="button">Comments</button></ui-tabs-tab>
+      <ui-tabs-tab value="history"><button class="cl-tab" type="button">History</button></ui-tabs-tab>
+    </ui-tabs-list>
+    <ui-tabs-panel class="cl-tabpanel" value="overview">Shell sample B, 2.4&nbsp;mm walls.</ui-tabs-panel>
+    <ui-tabs-panel class="cl-tabpanel" value="comments" hidden>Three comments, all resolved.</ui-tabs-panel>
+    <ui-tabs-panel class="cl-tabpanel" value="history" hidden>Changed by Hana Mori on Tuesday.</ui-tabs-panel>
+  </ui-tabs>
 </div></section>
 <section class="part" id="sidebar"><header><div><h3>Vertical tabs</h3><p>The same for the main places of an app, down its left side. Use links, and aria-current for the one you are at.</p></div></header><div class="demo" style="max-width:210px">
   <nav class="cl-tabs cl-vertical" aria-label="Mail">
@@ -333,8 +401,14 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <span class="cl-avatar cl-small" role="img" aria-label="Studio Kiln" style="--cl-ah:150">SK</span>
 </div></section>
 <section class="part" id="tooltip"><header><div><h3>Tooltip</h3><p>The name of a key that shows only an icon. Nothing that people need in order to go on.</p></div></header><div class="demo bar">
-  <button class="cl-button cl-square cl-ghost" type="button" aria-label="Star" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg></button>
-  <button class="cl-button cl-square cl-ghost" type="button" aria-label="Delete" data-cl-tip><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+  <ui-tooltip>
+    <ui-tooltip-trigger><button class="cl-button cl-square cl-ghost" type="button" aria-label="Star"><svg class="cl-icon" aria-hidden="true"><use href="#i-star"/></svg></button></ui-tooltip-trigger>
+    <ui-tooltip-content class="cl-tooltip" hidden>Star</ui-tooltip-content>
+  </ui-tooltip>
+  <ui-tooltip>
+    <ui-tooltip-trigger><button class="cl-button cl-square cl-ghost" type="button" aria-label="Delete"><svg class="cl-icon" aria-hidden="true"><use href="#i-trash"/></svg></button></ui-tooltip-trigger>
+    <ui-tooltip-content class="cl-tooltip" hidden>Delete</ui-tooltip-content>
+  </ui-tooltip>
 </div></section>
 <section class="part" id="kbd"><header><div><h3>Keyboard shortcut</h3><p>One cap for each key. A cap goes down with the real one: try it.</p></div></header><div class="demo bar">
   <span>Find <kbd class="cl-kbd">⌘</kbd> <kbd class="cl-kbd">K</kbd></span>
@@ -357,20 +431,21 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
 
 <section class="group" id="feedback"><h2>Feedback</h2>
 <section class="part" id="dialog"><header><div><h3>Dialog</h3><p>For a question that has to be answered first. The page stays in view through the plastic.</p></div></header><div class="demo bar">
-  <button class="cl-button" type="button" commandfor="d1" command="show-modal">Rename…</button>
-  <dialog class="cl-dialog" id="d1" aria-labelledby="d1t" closedby="any">
-    <form method="dialog">
+  <ui-dialog>
+    <ui-dialog-trigger><button class="cl-button" type="button">Rename…</button></ui-dialog-trigger>
+    <ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop>
+    <ui-dialog-content class="cl-dialog" hidden>
       <div class="cl-plate">
-        <h2 id="d1t">Rename the file</h2>
+        <ui-dialog-title>Rename the file</ui-dialog-title>
         <label class="cl-label" for="d1i">Name</label>
         <div class="cl-field"><input id="d1i" type="text" value="Shell sample B"></div>
       </div>
       <div class="cl-actions">
-        <button class="cl-button" type="button" commandfor="d1" command="close">Cancel</button>
-        <button class="cl-button cl-primary" value="ok">Rename</button>
+        <ui-dialog-close><button class="cl-button" type="button">Cancel</button></ui-dialog-close>
+        <ui-dialog-close value="ok"><button class="cl-button cl-primary" type="button">Rename</button></ui-dialog-close>
       </div>
-    </form>
-  </dialog>
+    </ui-dialog-content>
+  </ui-dialog>
 </div></section>
 <section class="part" id="confirm"><header><div><h3>Confirm</h3><p>A dialog with two answers, from one line of script. For what cannot be undone, and only for that: otherwise do it, and offer Undo in a toast.</p></div></header><div class="demo bar" data-code="const yes = await Candyglass.confirm({&#10;  title: 'Delete the draft?',&#10;  text: 'It cannot be brought back.',&#10;  ok: 'Delete', danger: true&#10;});">
   <button class="cl-button" type="button" id="x-confirm">Delete draft…</button>
@@ -380,13 +455,15 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   <button class="cl-button" type="button" id="x-t2">Delete message</button>
 </div></section>
 <section class="part" id="popover"><header><div><h3>Popover</h3><p>A few settings or facts about the thing beside it. Press anywhere else to close it.</p></div></header><div class="demo bar">
-  <button class="cl-button" type="button" popovertarget="o1">Share</button>
-  <div class="cl-popover" id="o1" popover>
-    <div class="cl-plate">
-      <label class="cl-switch"><span><b>Anyone with the link</b><small>Can look, not change.</small></span><input type="checkbox" role="switch"></label>
-      <button class="cl-button" type="button">Copy link</button>
-    </div>
-  </div>
+  <ui-popover>
+    <ui-popover-trigger><button class="cl-button" type="button">Share</button></ui-popover-trigger>
+    <ui-popover-content class="cl-popover" align="start" aria-label="Share" hidden>
+      <div class="cl-plate">
+        <label class="cl-switch"><span><b>Anyone with the link</b><small>Can look, not change.</small></span><input type="checkbox" role="switch"></label>
+        <button class="cl-button" type="button">Copy link</button>
+      </div>
+    </ui-popover-content>
+  </ui-popover>
 </div></section>
 <section class="part" id="alert"><header><div><h3>Alert</h3><p>Stays until the matter is settled. For news that passes, use a toast.</p></div></header><div class="demo stack">
   <div class="cl-alert cl-danger" role="alert"><i class="cl-sign" aria-hidden="true"></i><b>Storage is almost full</b><p>9.6 of 10&nbsp;GB used. New mail may not arrive.</p></div>
@@ -430,6 +507,7 @@ const CODE = new Map([...document.querySelectorAll('.demo')].map(d => {
   const cut = Math.min(...s.split('\n').filter(l => l.trim()).map(l => l.match(/^ */)[0].length)); return [d, s.split('\n').map(l => l.slice(cut)).join('\n').trim()];
 }));
 </script>
+<script src="ui-sdk.js"></script>
 <script src="candyglass.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -437,9 +515,12 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 async function copy(text, said) {
   let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
   if (ok) return Candyglass.toast(said);
-  const d = document.createElement('dialog'); d.className = 'cl-dialog'; d.setAttribute('closedby', 'any'); d.innerHTML = '<div class="cl-plate"><h2>Copy this</h2><div class="cl-field"><textarea readonly rows="8"></textarea></div></div><form method="dialog" class="cl-actions"><button class="cl-button">Close</button></form>'; $('textarea', d).value = text; document.body.append(d); d.showModal(); $('textarea', d).select(); d.onclose = () => d.remove();
+  const d = document.createElement('ui-dialog'); d.innerHTML = '<ui-dialog-backdrop class="cl-backdrop" hidden></ui-dialog-backdrop><ui-dialog-content class="cl-dialog" initial-focus="textarea" hidden><div class="cl-plate"><ui-dialog-title>Copy this</ui-dialog-title><div class="cl-field"><textarea readonly rows="8"></textarea></div></div><div class="cl-actions"><ui-dialog-close><button class="cl-button" type="button">Close</button></ui-dialog-close></div></ui-dialog-content>'; $('textarea', d).value = text; document.body.append(d); const shut = d.api.open(); $('textarea', d).select(); await shut; setTimeout(() => d.remove(), 400);
 }
-for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; b.dataset.clTip = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${b.dataset.clTip}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(b); }
+/* One tooltip for all the small keys that a script makes: each says what it wants to be called. */
+const tipped = (key, words) => { const t = document.createElement('ui-tooltip-trigger'); t.setAttribute('for', 'tips'); t.payload = words; t.append(key); return t; };
+$('#tips').addEventListener('payloadchange', e => { $('#tips ui-tooltip-content').textContent = e.detail.value; });
+for (const [demo, code] of CODE) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-button cl-ghost cl-square'; const js = demo.dataset.code && code[0] !== '<'; const words = js ? 'Copy script' : 'Copy HTML'; b.ariaLabel = `${words}: ${$('h3', demo.closest('.part')).textContent}`; b.innerHTML = '<svg class="cl-icon" aria-hidden="true"><use href="#i-copy"/></svg>'; b.onclick = () => copy(code, js ? 'Script copied' : 'HTML copied'); $('header', demo.closest('.part')).append(tipped(b, words)); }
 
 /* ── Theme ── A ready one is only an attribute (themes.css). What is changed by hand lies over it as variables on the page. */
 const THEMES = [['', 'Default'], ...'bondi atomic-purple clear strawberry jewel dot-matrix ice tangerine glyph model-kit hotline lime cartridge watermelon sixteen-bit'.split(' ').map(id => [id, id.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase())])], root = document.documentElement;
@@ -459,7 +540,7 @@ function wear() {
   for (const i of $$('#colours input')) { i.value = hex(i.dataset.k); i.previousElementSibling.value = i.value; }
   $$('#themes button').forEach(b => b.ariaPressed = String(b.dataset.id === worn && !Object.keys(own).length)); $('#worn').value = Object.keys(own).length ? 'Your own' : THEMES.find(t => t[0] === worn)[1];
 }
-for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.dataset.clTip = ''; b.onclick = () => { worn = id; own = {}; wear(); }; $('#themes').append(b); }
+for (const [id, name] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch cl-theme'; b.dataset.id = id; if (id) b.dataset.clTheme = id; else b.style.cssText = '--cl-primary:#f2600c;--cl-key:light-dark(#f6f6f4,#1b1b1d);--cl-shell:light-dark(#a6c9de,#86a9bf);--cl-surface:light-dark(#fff,#1b1b1d)'; b.ariaLabel = name; b.onclick = () => { worn = id; own = {}; wear(); }; $('#themes').append(tipped(b, name)); }
 $('#colours').oninput = e => { const k = e.target.dataset.k, v = e.target.value; if (k === 'surface') { const other = (root.style.colorScheme = look === 'light' ? 'dark' : 'light', hex('surface')); own.surface = look === 'light' ? `light-dark(${v}, ${other})` : `light-dark(${other}, ${v})`; } else own[k] = v;
   if (k === 'key') own['key-tone'] = dark(v) ? 'dark' : 'light'; if (k === 'shell') { own.case = own['case-2'] = v; own.solid = own['solid-2'] = '.5'; } if (k === 'primary') own.danger = red(v) ? '#f2c230' : '#dc2f3d'; wear(); };
 $$('[name="look"]').forEach(r => r.onchange = () => { look = r.value; wear(); });
@@ -472,16 +553,16 @@ const spy = new IntersectionObserver(all => { for (const e of all) if (e.isInter
 /* ── The sample screen ── PROTOTYPE: the people are made up, sending an invite is a timer, and everything is forgotten on reload. */
 let team = [['Hana Mori', 262, 'Admin', 'Now', 128], ['June Park', 20, 'Member', '2 hours ago', 64], ['Tomas Lind', 150, 'Member', 'Yesterday', 212], ['Ada Okoye', 318, 'Admin', 'Tuesday', 37], ['Leo Brandt', 85, 'Guest', '3 weeks ago', 5]].map(([name, hue, role, seen, files]) => ({ name, hue, role, seen, files })), who;
 const rows = () => { const q = $('#a-find').value.trim().toLowerCase(), r = $('[name="a-show"]:checked').value, some = team.filter(m => m.name.toLowerCase().includes(q) && (!r || m.role === r));
-  $('#a-rows').innerHTML = some.map(m => `<tr><td><span class="who"><span class="cl-avatar cl-small" aria-hidden="true" style="--cl-ah:${m.hue}">${m.name.split(' ').map(w => w[0]).join('')}</span>${m.name}</span></td><td>${m.role === 'Admin' ? '<span class="cl-badge">Admin</span>' : m.role}</td><td class="quiet">${m.seen}</td><td class="cl-number">${m.files}</td><td class="act"><button class="cl-button cl-ghost cl-square" type="button" popovertarget="a-menu" data-who="${m.name}" aria-label="Actions for ${m.name}"><svg class="cl-icon" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>`).join('');
+  $('#a-rows').innerHTML = some.map(m => `<tr><td><span class="who"><span class="cl-avatar cl-small" aria-hidden="true" style="--cl-ah:${m.hue}">${m.name.split(' ').map(w => w[0]).join('')}</span>${m.name}</span></td><td>${m.role === 'Admin' ? '<span class="cl-badge">Admin</span>' : m.role}</td><td class="quiet">${m.seen}</td><td class="cl-number">${m.files}</td><td class="act"><ui-menu-trigger for="a-menu" payload="${m.name}"><button class="cl-button cl-ghost cl-square" type="button" data-who="${m.name}" aria-label="Actions for ${m.name}"><svg class="cl-icon" aria-hidden="true"><use href="#i-more"/></svg></button></ui-menu-trigger></td></tr>`).join('');
   $('#a-none').hidden = some.length > 0; $('.app table').hidden = !some.length; }, back = m => $(`[data-who="${m.name}"]`)?.focus({ preventScroll: true });   // the rows are made anew, so the place of the keyboard has to be given back
 rows(); $('#a-find').oninput = rows; $$('[name="a-show"]').forEach(r => r.onchange = rows);
-$('#a-rows').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; who = team.find(m => m.name === b.dataset.who); $('#a-menu [data-do="role"]').textContent = who.role === 'Admin' ? 'Make member' : 'Make admin'; }, true);
-$('#a-menu').addEventListener('click', async e => { const what = e.target.closest('[data-do]')?.dataset.do, m = who; if (!what) return;
+$('#a-menu').addEventListener('payloadchange', e => { who = team.find(m => m.name === e.detail.value); if (who) $('#a-menu [value="role"]').textContent = who.role === 'Admin' ? 'Make member' : 'Make admin'; });
+$('#a-menu').addEventListener('action', async e => { const what = e.detail.value, m = who;
   if (what === 'mail') copy(m.name.toLowerCase().replace(' ', '.') + '@example.com', 'Email address copied');
   if (what === 'role') { const was = m.role; m.role = was === 'Admin' ? 'Member' : 'Admin'; rows(); back(m); Candyglass.toast(`${m.name} is now ${m.role === 'Admin' ? 'an admin' : 'a member'}`, { action: 'Undo', onAction: () => { m.role = was; rows(); back(m); } }); }
   if (what === 'out' && await Candyglass.confirm({ title: `Remove ${m.name}?`, text: 'They lose access at once. Their files stay with the team.', ok: 'Remove', danger: true })) { const at = team.indexOf(m); team.splice(at, 1); rows(); Candyglass.toast(`${m.name} removed`, { action: 'Undo', onAction: () => { team.splice(at, 0, m); rows(); back(m); } }); } });
 $('#a-form').onsubmit = e => { e.preventDefault(); const f = e.target, b = $('[type="submit"]', f); if (!f.checkValidity()) { f.elements.mail.focus(); return; } if (b.ariaBusy === 'true') return;
-  b.ariaBusy = 'true'; setTimeout(() => { b.ariaBusy = 'false'; const mail = f.elements.mail.value, li = document.createElement('li'); li.innerHTML = '<div class="cl-row"><b></b><span></span></div>'; $('b', li).textContent = mail; $('span', li).textContent = `Invited as ${f.elements.role.value.toLowerCase()}`; $('#a-inv').prepend(li); $('#a-noinv').hidden = true; $('#a-invite').close(); f.reset(); Candyglass.toast(`Invite sent to ${mail}`); }, 900); };
+  b.ariaBusy = 'true'; setTimeout(() => { b.ariaBusy = 'false'; const mail = f.elements.mail.value, li = document.createElement('li'); li.innerHTML = '<div class="cl-row"><b></b><span></span></div>'; $('b', li).textContent = mail; $('span', li).textContent = `Invited as ${new FormData(f).get('role').toLowerCase()}`; $('#a-inv').prepend(li); $('#a-noinv').hidden = true; $('#a-invite').api.close(); f.reset(); Candyglass.toast(`Invite sent to ${mail}`); }, 900); };
 $('#x-confirm').onclick = async () => { if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) Candyglass.toast('Draft deleted'); };
 /* PROTOTYPE: nothing is sent. The upload is a timer, and a file with "fail" in its name fails, to show what that looks like. */
 Candyglass.upload('#up', async (file, { progress, signal }) => { for (let p = 0; p < 1; p += .05) { if (signal.aborted) return; progress(p); await new Promise(f => setTimeout(f, 60)); if (/fail/i.test(file.name) && p > .5) throw new Error('Not sent'); } });

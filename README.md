@@ -11,11 +11,11 @@ A UI made of see-through plastic, in the spirit of the clear gadgets of around 2
 This repository holds two things:
 
 - **The demo**, `index.html`. A small desktop with mail, a messenger, a music player, a virtual pet that counts down, and a theme editor. You can move, resize and minimise the windows. The plastic bends and tints what lies behind it.
-- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with one small script. No framework, no build step. There is also a clear case and a printed desk, for an app that should look like the demo.
+- **The kit**, `kit/`. The controls of the demo, made ready for ordinary web pages: more than 30 parts, 15 themes, light and dark, three sizes. Plain HTML and CSS with two scripts. No framework, no build step. Menus, dialogs, tabs and other parts get their behaviour, such as keyboard and focus, from [UI SDK](https://ui-sdk.dev). There is also a clear case and a printed desk, for an app that should look like the demo.
 
 ## Use the kit
 
-Copy `candyglass.css`, `candyglass.js` and, if you want the ready themes, `themes.css` from [`kit/`](kit) into your project.
+Copy `candyglass.css`, `ui-sdk.js`, `candyglass.js` and, if you want the ready themes, `themes.css` from [`kit/`](kit) into your project.
 
 ```html
 <!DOCTYPE html>
@@ -27,6 +27,7 @@ Copy `candyglass.css`, `candyglass.js` and, if you want the ready themes, `theme
 <body class="cl-page">
   <button class="cl-button cl-primary" type="button">Save</button>
   <button class="cl-button" type="button">Cancel</button>
+  <script src="ui-sdk.js"></script>
   <script src="candyglass.js"></script>
 </body>
 </html>
@@ -54,19 +55,17 @@ The kit works out the edges, shades, print and glow from these colours. The case
 
 ## Browsers
 
-Built and tested in Chrome and Safari 27 on a Mac, and in the iPhone simulator. In the demo, the edges of the plastic bend what lies behind them in all of these. This part is drawn with WebGL.
-
-In the kit, the bent edges still need a Chromium browser. In Safari the plastic is hazy instead. Firefox is not tested yet.
+Built and tested in Chrome and Safari 27 on a Mac. The demo is also tested in the iPhone simulator. The edges of the plastic bend what lies behind them in all of these, in the demo and in the kit. This part is drawn with WebGL. Firefox is not tested yet.
 
 ## What is only a prototype
 
 The demo is a design study. Its mail, chats and people are made up, syncing and uploads are simulated, and nothing leaves your browser. The five songs were arranged for this page; it loads one only when you play it. In the film, the middle part shows the real page; the night and the sunlight at both ends were added to it.
 
-The kit is version 0.1. Names of classes and variables may still change.
+The kit is version 0.2, and the UI SDK in it is a beta. Names of classes and variables may still change. If you used 0.1, see ["From 0.1 to 0.2"](kit/CANDYGLASS.md#from-01-to-02).
 
 ## Credits and license
 
-The desk of the demo is drawn with [Paper Shaders](https://shaders.paper.design). Fonts: Space Grotesk and DM Mono. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The desk of the demo is drawn with [Paper Shaders](https://shaders.paper.design). The parts of the kit behave with [UI SDK](https://ui-sdk.dev) by Vercel. Fonts: Space Grotesk and DM Mono. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 This is a personal project. It is not affiliated with the makers of the products that inspired it, and it contains none of their logos or artwork.
 

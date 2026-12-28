@@ -1,10 +1,9 @@
-/* Candyglass UI, the script of the kit. The look needs none of it: this adds what a stylesheet cannot do.
-   - draws the bent wall and the light of the see-through parts (menu, popover, dialog, toast), once per size
-   - keys and roles of tabs and menus, tooltips, toggles, the list of a combobox, the drums of a number field, and the error state of a field for screen readers
+/* Candyglass UI, the script of the kit. What a stylesheet cannot do for the look:
+   - bends the page in the wall of the see-through parts (case, menu, popover, dialog, toast) and puts the light on it
+   - the light under the open tab, the drums of a number field, the caps of keyboard shortcuts, the error state of a field for screen readers
    - Candyglass.toast(), Candyglass.confirm(), Candyglass.upload()
-   - stands in where a browser does not know command/commandfor, closedby, anchor positions or view timelines yet
-   Everything is found by class when it is used, so parts that an app adds later work too. Apart from the drums of a number
-   field it adds nothing to the page until a part is opened, so it does not get in the way of a framework that renders the page. */
+   How menus, dialogs, tabs and the like behave comes from UI SDK, in ui-sdk.js, which is loaded before this file.
+   Everything is found by class when it is used, so parts that an app adds later work too. */
 (() => {
   if (typeof document === 'undefined' || window.Candyglass) return;
   const doc = document, NS = 'http://www.w3.org/2000/svg', SHELL = '.cl-menu,.cl-popover,.cl-dialog,.cl-toast,.cl-case';
@@ -12,15 +11,15 @@
   const make = (tag, cls, html = '') => { const e = doc.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
   const num = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
 
-  /* ── The shell ── Two pictures, both from one model: over the last --cl-wall pixels the top face rolls over in a quarter circle.
-     bend   what lies under the roll is seen further in than it is, as through the edge of any thick clear thing.
-     light  the lamp above and to the left lies on the roll as a soft band a little way in, never on the outline.
-     And one drawing, only where there is a plate inside: the posts in the corners and the short ribs that run in from the wall. They
-     make it a moulded case and not a sheet of glass. Only Chromium can bend what is behind; elsewhere the plastic is coloured and hazy. */
-  const N = 128, IOR = 1.5, LAMP = { a: -40, t: 40 * Math.PI / 180, hs: 34, on: .95, back: .3 };   // a: where the lamp stands, 0 is up, minus is left. t: how far the surface leans where it catches it. hs: how tight the band is. back: light that went through and comes out of the far roll
-  const sin = [], cos = [], ben = []; for (let i = 0; i <= N; i++) { const s = 1 - i / N, c = Math.sqrt(1 - s * s); sin.push(s); cos.push(c); ben.push((c + .35) * Math.tan(Math.asin(s) - Math.asin(s / IOR))); }
-  const MAX = Math.max(...ben), DEG = 180 / Math.PI;
-  const canBend = navigator.userAgentData ? navigator.userAgentData.brands.some(b => b.brand === 'Chromium') : /Chrome\//.test(navigator.userAgent);
+  /* ── The shell ── Over the last --cl-wall pixels the top face rolls over in a quarter circle. Four things are drawn for that:
+     bent    what lies under the roll, seen through it (see "The glass").
+     light   the lamp above and to the left lies on the roll as a soft band a little way in, never on the outline.
+     mould   only where there is a plate inside: the posts in the corners and the short ribs that run in from the wall. They make it a
+             moulded case and not a sheet of glass.
+     The colour, the haze and the inside of a case are plain layers between them (.cl-glass in the stylesheet). */
+  const N = 128, LAMP = { a: -40, t: 40 * Math.PI / 180, hs: 34, on: .95, back: .3 };   // a: where the lamp stands, 0 is up, minus is left. t: how far the surface leans where it catches it. hs: how tight the band is. back: light that went through and comes out of the far roll
+  const sin = [], cos = []; for (let i = 0; i <= N; i++) { const s = 1 - i / N; sin.push(s); cos.push(Math.sqrt(1 - s * s)); }
+  const DEG = 180 / Math.PI;
   const off = (a, lo, hi) => { const m = ((a - lo) % 360 + 360) % 360; return m <= hi - lo ? 0 : Math.min(360 - m, m - (hi - lo)); };
 
   const mould = (W, H, R, w) => {
@@ -34,12 +33,11 @@
     return o.join('');
   };
 
-  const draw = (el, glass, W, H, R, wall) => {
-    const [canvas, svg] = glass.children, map = doc.createElement('canvas'); canvas.width = map.width = W; canvas.height = map.height = H;
+  const draw = (el, box, W, H, R, wall) => {
+    const canvas = box.querySelector('.cl-light'), svg = box.lastChild; canvas.width = W; canvas.height = H;
     if (el.querySelector('.cl-plate')) { svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.lastChild.setAttribute('d', mould(W, H, R, wall)); }
-    const cl = canvas.getContext('2d'), cm = map.getContext('2d'), L = cl.createImageData(W, H), M = cm.createImageData(W, H), l = L.data, m = M.data;
+    const pen = canvas.getContext('2d'), L = pen.createImageData(W, H), l = L.data;
     const lamps = [[LAMP.a - 32, LAMP.a + 32, LAMP.on], [LAMP.a + 146, LAMP.a + 214, LAMP.back]], sT = Math.sin(LAMP.t), cT = Math.cos(LAMP.t), flat = cT ** LAMP.hs;
-    for (let i = 0; i < m.length; i += 4) { m[i] = m[i + 1] = 128; m[i + 2] = m[i + 3] = 255; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const ex = Math.min(x + .5, W - x - .5), ey = Math.min(y + .5, H - y - .5);
       if (ex > wall && ey > wall && ex + ey > R + wall) { if (x < W / 2 && ey > R) x = W - x - 2; continue; }   // the flat face: nothing to do
@@ -47,143 +45,287 @@
       if (qx > 0 && qy > 0) { const h = Math.hypot(qx, qy); d = R - h; if (d <= 0) continue; ox = qx / h; oy = qy / h; } else if (ex < ey) { d = ex; ox = 1; oy = 0; } else { d = ey; ox = 0; oy = 1; }
       if (d >= wall) continue; if (x < W / 2) ox = -ox; if (y < H / 2) oy = -oy;
       const i = Math.round(d / wall * N), p = (y * W + x) * 4, way = Math.atan2(ox, -oy) * DEG; let v = 0;
-      m[p] = 128 - ox * ben[i] / MAX * 127; m[p + 1] = 128 - oy * ben[i] / MAX * 127; m[p + 2] = Math.max(0, i / N - .7) / .3 * 255;   // red and green: which way and how far to bend. Blue: where the flat face is
       for (const [lo, hi, k] of lamps) { const c = sin[i] * sT * Math.cos(off(way, lo, hi) / DEG) + cos[i] * cT; if (c > cT) v += k * (c ** LAMP.hs - flat); }
       l[p] = l[p + 1] = l[p + 2] = 255; l[p + 3] = Math.min(255, v * 255);
     }
-    cl.putImageData(L, 0, 0); if (!canBend) return;
-    cm.putImageData(M, 0, 0); const url = map.toDataURL(), pic = new Image(), f = svg.querySelector('filter'); pic.src = url;
-    f.querySelector('feGaussianBlur').setAttribute('stdDeviation', num(el, '--cl-inner-haze'));
-    pic.decode().catch(() => {}).then(() => {   // the picture is decoded first and put in after, so the shell is never bent by a map that is not there yet
-      const im = f.firstChild; im.setAttribute('href', url); im.setAttribute('width', W); im.setAttribute('height', H);
-      f.querySelector('feDisplacementMap').setAttribute('scale', (2 * MAX * wall).toFixed(1)); glass.style.setProperty('--cl-lens', `url(#${f.id})`);
-    });
+    pen.putImageData(L, 0, 0);
   };
 
-  let count = 0; const drawn = new WeakMap();
+  /* ── The glass ── What is seen through the wall of a shell, bent where it rolls over, and coming apart into colours where light meets dark. Drawn with WebGL, so it is the same in every browser, on a phone too.
+
+     A page cannot hand WebGL what stands behind a part. So that bit of the page is painted once more, from the page itself: boxes, words, icons, pictures (see "The painter"). Only the strip under the wall is ever painted, not the page.
+     It is painted again when something under it changes, moves or runs, and only then. A shell that lies still over a page that lies still costs nothing. What takes long is done less often: the page comes first.
+
+     Where there is no WebGL, or a phone has taken it away for a moment, the plastic only blurs. That is the stylesheet's own look, so nothing has to be done for it. */
+  const glass = (() => {
+    const REFRACT = .53, SPREAD = .18, FROM = .392;   // how far the wall bends (parts of its width; --cl-bend changes it), how much further blue and less far red, and from what contrast on. The same as in the demo as it opens
+    const plain = matchMedia('(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active)');   // the stylesheet makes the plates opaque then
+    let cv, gl, P, T, dead = false, Q = 1; const cl = (lo, v, hi) => Math.min(hi, Math.max(lo, v)), RAD = Math.PI / 180;
+    const dot = doc.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = new Map(); dot.canvas.width = dot.canvas.height = 1;
+    const rgba = c => { let v = known.get(c); if (!v) { if (known.size > 900) known.clear(); dot.clearRect(0, 0, 1, 1); dot.fillStyle = '#0000'; dot.fillStyle = c; dot.fillRect(0, 0, 1, 1); v = [...dot.getImageData(0, 0, 1, 1).data].map(q => q / 255); known.set(c, v); } return v; };
+    const boot = () => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p); P = {}; for (const n of ['B', 'A', 'F', 'L', 'D', 'S', 'E', 'H']) P[n] = gl.getUniformLocation(p, n);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.enable(gl.SCISSOR_TEST);
+      T = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, T); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };   // the wall squeezes what it shows, but only across: without this it went soft along the edge too
+    /* The wall is bent as the bevelled edge of a thick clear block: the outline looks out furthest, over what lies around the shell, and the look comes back quickly toward the middle. So the narrow ring holds a strip two or three times its own width.
+       B: the shell's size and the canvas's height. A: the painted bit, from the shell's corner. F: corner, wall. L: reach, dispersion, whether the middle is left to the browser's blur. D: the dye. H: haze in the wall itself. Px of the page, y down */
+    const FS = `#version 300 es
+precision highp float;out vec4 o;uniform sampler2D T;uniform vec4 A;uniform vec3 B,L,D;uniform vec2 F;uniform float S,E,H;vec2 U,Y;
+vec3 at(vec2 p){return textureGrad(T,(p-A.xy)/A.zw,U/A.zw,Y/A.zw).rgb;}
+void main(){vec2 p=vec2(gl_FragCoord.x,B.z-gl_FragCoord.y)/S,h=B.xy*.5,e=min(p,B.xy-p),s=sign(p-h),q=F.x-e,w;float d;
+if(q.x>0.&&q.y>0.){float l=max(length(q),1e-4);d=F.x-l;w=q/l;}else if(e.x<e.y){d=e.x;w=vec2(1.,0.);}else{d=e.y;w=vec2(0.,1.);}
+float t=clamp(1.-d/F.y,0.,1.);vec2 m=w*s*L.x*t*t;vec3 c;U=dFdx(p+m)+vec2(H,0.);Y=dFdy(p+m)+vec2(0.,H);c=at(p+m);
+if(t>0.){vec2 a=p+m*(1.-L.y),b=p+m*(1.+L.y);vec3 r=at(a),u=at(b),v;U=vec2(4.+H,0.);Y=vec2(0.,4.+H);v=at(a)-at(b);v=clamp((abs(v)-E)/.2,0.,1.);v*=v*(3.-2.*v);c=vec3(mix(c.r,r.r,v.r),c.g,mix(c.b,u.b,v.b));}
+float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*D*k,k);}`;
+    const start = () => { if (gl || dead) return !!gl; cv = doc.createElement('canvas'); gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) { dead = true; return false; } try { boot(); } catch (e) { console.warn(e); gl = null; dead = true; return false; }
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; for (const s of panes.values()) s.box.removeAttribute('data-bent'); }); cv.addEventListener('webglcontextrestored', () => { boot(); dead = false; stale(); }); return true; };
+
+    /* ── What lies under a shell ── Goal: the shell that looks down. Road: what it stands in. The page is painted in its own order until the painting comes to the shell; what follows lies over it. The shell's own shadow is left out: the page clips it under the shell, and in the wall that clip was a hard line. What the browser has lifted to the top (menus, dialogs, toasts) is left out on the way and painted afterwards, the first opened first */
+    let goal = null, over = false, road = new Set(), lifted = new Set(); const order = new WeakMap(); let turn = 0;
+    on('beforetoggle', e => { if (e.newState === 'open') order.set(e.target, ++turn); }, true);
+    const tops = () => { const l = [...doc.querySelectorAll(':popover-open,dialog:modal')]; for (const e of l) if (!order.has(e)) order.set(e, ++turn); return l.sort((a, b) => order.get(a) - order.get(b)); };
+    const ground = () => { for (const e of [doc.documentElement, doc.body]) { const c = getComputedStyle(e).backgroundColor; if (rgba(c)[3] > 0) return c; } const s = getComputedStyle(doc.documentElement).colorScheme; return /dark/.test(s) && (!/light/.test(s) || matchMedia('(prefers-color-scheme:dark)').matches) ? '#121212' : '#fff'; };
+    /* x, y, w, h of the window, onto a canvas of its own */
+    const under = (p, el, list, x, y, w, h) => { const c = p.canvas, W = Math.max(1, Math.round(w * Q)), H = Math.max(1, Math.round(h * Q)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } else p.reset ? p.reset() : (c.width = W); p.setTransform(W / w, 0, 0, H / h, -x * W / w, -y * H / h); p.fillStyle = ground(); p.fillRect(x, y, w, h);
+      goal = el; over = false; lifted = new Set(list); road = new Set(); for (let e = el.parentElement; e; e = e.parentElement) road.add(e); const one = { a: 1, b: 0, c: 0, d: 1 }, view = [x, y, x + w, y + h];
+      const mine = list.find(e => e === el || road.has(e)); walk(p, doc.body, one, view); if (mine) over = false;
+      if (mine) for (const e of list) { const back = getComputedStyle(e, '::backdrop'), dim = back.backgroundColor; if (dim && rgba(dim)[3] > 0 && back.display !== 'none') { p.fillStyle = dim; p.fillRect(x, y, w, h); } walk(p, e, one, view, undefined, true); if (over || e === mine) break; } goal = null; };
+
+    /* ── The dye ── Coloured plastic multiplies: white behind it turns to its colour, black stays black. In the wall the shader does that. The flat face is the browser's own blur, and mix-blend-mode cannot reach what lies behind a menu or a dialog: each is a world of its own. But a filter can. Sepia tints grey toward one hue; turned around the colour wheel before and back after, it tints toward any other, and what had a colour keeps it. */
+    const LUM = [.213, .715, .072], SEP = [1.351, 1.203, .937], TURN = [[-.213, -.715, .928], [.143, .14, -.283], [-.787, .715, .072]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], SY = dot3(LUM, SEP), SV = SEP.map(v => v - SY), SH = TURN.map(q => dot3(q, SV));
+    const dyed = D => { const Y = dot3(LUM, D), v = D.map(q => q - Y), aa = dot3(SV, SV), bb = dot3(SH, SH), ab = dot3(SV, SH), va = dot3(v, SV), vb = dot3(v, SH), n = aa * bb - ab * ab, x = (va * bb - vb * ab) / n, y = (vb * aa - va * ab) / n, q = Math.hypot(x, y) / Y, a = cl(0, q / (1 - (SY - 1) * q), .6), turn = Math.atan2(y, x), f = v => v.toFixed(3);
+      return a < .01 ? `brightness(${f(Y)})` : `saturate(${f(Math.min(2, 1 / (1 - a * .9)))}) hue-rotate(${f(-turn)}rad) brightness(.7) sepia(${f(a)}) hue-rotate(${f(turn)}rad) brightness(${f(Y / .7 / (1 + (SY - 1) * a))})`; };
+    const dress = s => { if (s.solid) { s.dye = [1, 1, 1]; return; } const c = getComputedStyle(s.box).color; if (c === s.was) return; s.was = c; s.dye = rgba(c).slice(0, 3); s.box.style.setProperty('--cl-tint', dyed(s.dye)); for (const b of s.bits) b.old = true; };
+
+    /* ── The shells on the page ── */
+    const panes = new Map(), touched = new Set(), trail = new Set(); let raf = 0, calmAt = 0, all = false;
+    const stale = () => { all = true; wake(); };
+    const wake = () => { if (!panes.size || plain.matches) return; calmAt = performance.now(); if (!raf) raf = requestAnimationFrame(step); };
+    const cut = (x0, y0, x1, y1, r) => r.right > x0 && r.left < x1 && r.bottom > y0 && r.top < y1;
+    /* where it stands and how large it is once it has come to rest: while it opens it is a little larger, and growing alone is no reason to paint */
+    const measure = s => { const { el } = s, r = el.getBoundingClientRect(); if (!r.width || !r.height || !el.isConnected) return null; const w0 = el.offsetWidth, h0 = el.offsetHeight, W = Math.abs(r.width - w0) < 1 ? r.width : w0, H = Math.abs(r.height - h0) < 1 ? r.height : h0; return { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, W, H }; };
+    /* The strips: a large case is painted along its four sides only, a small shell in one go */
+    const cutUp = (s, W, H) => { const { wall, R, solid } = s, e = Math.ceil((solid ? wall * .7 : wall) + .3 * R + 3), l = 2 * e > Math.min(W, H) * .8 || W * H < 9e4 ? [[0, 0, W, H]] : [[0, 0, W, e], [0, H - e, W, e], [0, e, e, H - 2 * e], [W - e, e, e, H - 2 * e]]; return l.map(([x, y, w, h], i) => ({ x, y, w, h, p: s.bits[i]?.p || doc.createElement('canvas').getContext('2d'), old: true })); };
+    const bend = (s, b, list) => { const { x, y, W, H, far, R, wall, pen, c } = s, m = far * (1 + SPREAD) + 3, k = c.width / W, kh = c.height / H; under(b.p, s.el, list, x + b.x - m, y + b.y - m, b.w + 2 * m, b.h + 2 * m);
+      if (cv.width < c.width || cv.height < c.height) { cv.width = Math.max(cv.width, c.width); cv.height = Math.max(cv.height, c.height); }
+      const X = Math.round(b.x * k), Y = Math.round(b.y * kh), w = Math.round((b.x + b.w) * k) - X, h = Math.round((b.y + b.h) * kh) - Y; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b.p.canvas); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.viewport(0, 0, c.width, c.height); gl.scissor(X, c.height - Y - h, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform3f(P.B, W, H, c.height); gl.uniform4f(P.A, b.x - m, b.y - m, b.w + 2 * m, b.h + 2 * m); gl.uniform2f(P.F, R, wall); gl.uniform3f(P.L, far, SPREAD, s.solid ? 0 : 1); gl.uniform3fv(P.D, s.dye); gl.uniform1f(P.H, s.haze); gl.uniform1f(P.S, k); gl.uniform1f(P.E, FROM); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      pen.clearRect(X, Y, w, h); pen.drawImage(cv, X, cv.height - c.height + Y, w, h, X, Y, w, h); b.old = false; };
+    const wipe = s => { if (s.top >= 0) s.pen.clearRect(0, 0, s.c.width, s.c.height); };
+    const step = () => { raf = 0; if (plain.matches) return; const can = start() && !dead, now = performance.now(), list = tops(), vw = innerWidth, vh = innerHeight; Q = cl(1, devicePixelRatio || 1, 2); let busy = false; const live = [];
+      for (const [el, s] of panes) { if (!el.isConnected) { panes.delete(el); continue; } if (el.hasAttribute('popover') && !el.matches(':popover-open')) { s.on = false; continue; } const g = measure(s); if (!g || g.x > vw + 60 || g.y > vh + 60 || g.x + g.W < -60 || g.y + g.H < -60) { s.on = false; continue; } s.top = list.findIndex(e => e.contains(el)); dress(s); if (can) live.push([s, g]); }
+      live.sort((a, b) => a[0].top - b[0].top); if (!live.length) { touched.clear(); all = false; return; }
+      /* what has been changed, and what is running: where it is now and where it was a moment ago */
+      const hits = []; const moved = e => { const r = e.getBoundingClientRect(), was = spots.get(e); spots.set(e, r); if (r.width || r.height) hits.push([e, r]); if (was && (was.width || was.height) && (was.left !== r.left || was.top !== r.top || was.right !== r.right || was.bottom !== r.bottom)) hits.push([e, was]); };
+      if (touched.size > 120) all = true; else for (const e of touched) if (e.isConnected) moved(e); touched.clear();
+      const runs = new Set(); for (const a of doc.getAnimations()) { const e = a.effect?.target; if (e && a.playState === 'running') runs.add(ROOM.test(a.transitionProperty) && e.parentElement || e); } const before = hits.length; for (const e of new Set([...runs, ...trail])) if (e.isConnected) moved(e); const running = hits.slice(before); trail.clear(); for (const e of runs) trail.add(e);   // what has just stopped is painted once more, where it stopped
+      const redrawn = []; for (const [s, g] of live) { const { el, box, c } = s, cs = getComputedStyle(el), wall = num(el, '--cl-wall'), R = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, g.W / 2, g.H / 2), far = Math.min(48, wall * (parseFloat(cs.getPropertyValue('--cl-bend')) || REFRACT)), haze = num(el, '--cl-wall-haze'), form = [g.W, g.H, wall, R, far, haze, Q].map(v => v.toFixed(2)).join();
+        /* on the page, not in the window: a case that scrolls along with what it lies on shows the same all the time */
+        const at = [g.x + scrollX, g.y + scrollY].map(v => v.toFixed(1)).join(), fresh = !s.on; Object.assign(s, g, { wall, R, far, haze });
+        if (form !== s.form) { s.form = form; const W = Math.max(1, Math.round(g.W * Q)), H = Math.max(1, Math.round(g.H * Q)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } s.bits = cutUp(s, g.W, g.H); } if (at !== s.at || fresh || all) { s.at = at; s.on = true; for (const b of s.bits) b.old = true; }
+        const m = far * (1 + SPREAD) + 4; for (const b of s.bits) { if (b.old) continue; const x0 = g.x + b.x - m, y0 = g.y + b.y - m, x1 = g.x + b.x + b.w + m, y1 = g.y + b.y + b.h + m; if (redrawn.some(q => cut(x0, y0, x1, y1, q)) || hits.some(([e, r]) => cut(x0, y0, x1, y1, r) && !el.contains(e) && s.top >= list.findIndex(q => q.contains(e)))) { b.old = true; } }
+        if (!s.bits.some(b => b.old)) continue; if (fresh) { s.part = s.top < 0 ? 0 : 4; wipe(s); } if (!fresh && !s.part && now < s.next) { busy = true; continue; } const t0 = performance.now();
+        /* What opens over the page must be there at once. Where a strip takes long (Safari), the others follow in the next frames, while it is still fading in; until then its plain blur stands in for them */
+        try { let late = false; for (const b of s.bits) if (b.old) { if (s.part > 1 && performance.now() - t0 > 4) { late = busy = true; break; } bend(s, b, list); } s.part = late ? s.part - 1 : 0; if (!box.hasAttribute('data-bent')) box.setAttribute('data-bent', ''); } catch (e) { s.bits = []; s.form = ''; panes.delete(el); box.removeAttribute('data-bent'); console.warn('Candyglass: this part stays without its bent edge.', e); continue; }
+        const ms = performance.now() - t0; stats.ms = ms; stats.n++; s.next = performance.now() + (ms < 3 ? 0 : ms * 3); redrawn.push({ left: g.x, top: g.y, right: g.x + g.W, bottom: g.y + g.H }); }
+      all = false; const near = running.some(([e, r]) => live.some(([s, g]) => !s.el.contains(e) && !e.contains(s.el) && cut(g.x - 60, g.y - 60, g.x + g.W + 60, g.y + g.H + 60, r) && s.top >= list.findIndex(q => q.contains(e)))); if (redrawn.length) calmAt = performance.now();
+      if (busy || near || performance.now() - calmAt < 360) raf = requestAnimationFrame(step); };
+    const spots = new WeakMap(), ROOM = /height|width|margin|padding|grid|flex|gap/, stats = { n: 0, ms: 0 };
+
+    /* ── What tells it that something has changed ── */
+    const UNSEEN = new Set(['inert', 'id', 'role', 'tabindex', 'aria-expanded', 'aria-controls', 'aria-hidden', 'aria-labelledby', 'aria-describedby', 'aria-activedescendant']);   // a dialog makes the page behind it inert, piece by piece: that changes no pixel
+    const touch = e => { if (e && e.nodeType === 1 && panes.size) { touched.add(e); wake(); } };
+    new MutationObserver(l => { if (!panes.size) return; for (const m of l) { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!e || UNSEEN.has(m.attributeName) || e === ward || e.closest('.cl-glass')) continue; if (e === doc.documentElement || e === doc.body) { if (m.type === 'attributes') stale(); } else touch(e); for (const n of m.addedNodes) touch(n); } }).observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
+    for (const t of ['transitionrun', 'animationstart', 'transitionend', 'load']) on(t, e => { if (e.target.closest && !e.target.closest('.cl-glass')) t === 'load' ? touch(e.target) : wake(); }, true);
+    for (const t of ['input', 'change', 'pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout']) on(t, e => touch(e.target.closest?.('button,a,label,input,select,textarea,summary,[role],tr')), { capture: true, passive: true });
+    let rest = 0; on('scroll', e => { if (!panes.size) return; clearTimeout(rest); rest = setTimeout(stale, 160); if (e.target === doc || e.target === doc.documentElement) { if (doc.body.classList.contains('cl-desk')) stale(); else wake(); } else touch(e.target); }, { capture: true, passive: true });
+    addEventListener('resize', stale); for (const q of ['(prefers-color-scheme:dark)', '(prefers-contrast:more)']) matchMedia(q).addEventListener('change', stale); plain.addEventListener('change', stale); doc.fonts?.addEventListener('loadingdone', stale);
+
+    /* ── The painter ── */
+  const parts = (s, by = ',') => { const out = []; let d = 0, a = 0, q = ''; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c; else if (c === '(') d++; else if (c === ')') d--; else if (c === by && !d) { out.push(s.slice(a, i).trim()); a = i + 1; } } out.push(s.slice(a).trim()); return out.filter(Boolean); };
+  const kept = (map, key, make) => { let v = map.get(key); if (v === undefined) { if (map.size > 600) map.clear(); map.set(key, v = make()); } return v; };
+  /* one length of a computed style: 12px, 40% or calc(50% - 3px), of L */
+  const len = (s, L) => { let v = 0; for (const m of String(s).matchAll(/([+-]\s*)?(-?[\d.]+(?:e-?\d+)?)(px|%)?/g)) v += (/-/.test(m[1] || '') ? -1 : 1) * m[2] * (m[3] === '%' ? L / 100 : 1); return v; }, arc = s => { const v = parseFloat(s) || 0; return /turn/.test(s) ? v * 360 : /rad/.test(s) ? v / RAD : v; };
+  /* A background is read once: the strings are long, and the same few come back on every key */
+  const seenBg = new Map(), pictures = new Map(), tiles = new Map(), COLOR = /^(?:[a-z-]+\((?:[^()]|\([^()]*\))*\)|#\w+|[a-z]+)/i;
+  const read = s => kept(seenBg, s, () => parts(s).map(q => { const u = /^url\(["']?(.*?)["']?\)$/s.exec(q); if (u) return { kind: 'url', url: u[1] }; const m = /^(repeating-)?(linear|radial|conic)-gradient\((.*)\)$/s.exec(q); if (!m) return null;
+    const a = parts(m[3]); let head = ''; if (!COLOR.test(a[0]) || /^(to|circle|ellipse|closest|farthest|from|at|in)\b/.test(a[0])) head = a.shift().replace(/\bin [a-z-]+( (shorter|longer) hue)?/, '').trim(); const stops = [];
+    for (const t of a) { const c = COLOR.exec(t)?.[0]; if (!c) continue; const at = t.slice(c.length).trim(); if (!at) stops.push([c, null]); else for (const v of parts(at, ' ')) stops.push([c, v]); } return stops.length ? { kind: m[2], rep: !!m[1], head, stops, s: q } : null; }));
+  const picture = u => kept(pictures, u, () => { const i = new Image(); i.onload = stale; i.src = u; return i; });
+  /* where the colours stand along L px (or 360°), those left open spread between their neighbours */
+  const along = (list, L, unit) => { const at = list.map(q => q[1] === null ? null : unit ? (/%/.test(q[1]) ? parseFloat(q[1]) * 3.6 : arc(q[1])) : len(q[1], L)), n = at.length; if (at[0] === null) at[0] = 0; if (at[n - 1] === null) at[n - 1] = L; let top = -1e9; for (let i = 0; i < n; i++) { if (at[i] !== null) { at[i] = top = Math.max(top, at[i]); continue; } let j = i; while (at[j] === null) j++; const a = at[i - 1], b = Math.max(a, at[j]); for (let q = i; q < j; q++) at[q] = a + (b - a) * (q - i + 1) / (j - i + 1); } return at; };
+  const paintIn = (g, list, at, L) => { const n = at.length, mix = (a, b, f) => { const p = rgba(a), q = rgba(b), A = p[3] + (q[3] - p[3]) * f, c = [0, 1, 2].map(i => A ? (p[i] * p[3] * (1 - f) + q[i] * q[3] * f) / A * 255 : 0); return `rgba(${c.join()},${A})`; }, put = (v, c) => { try { g.addColorStop(cl(0, v, 1), c); } catch {} };
+    for (let i = 0; i < n; i++) { const a = at[i] / L, b = i ? at[i - 1] / L : a; if (i && b < 0 && a > 0) put(0, mix(list[i - 1][0], list[i][0], -b / (a - b))); if (i && b < 1 && a > 1) put(1, mix(list[i - 1][0], list[i][0], (1 - b) / (a - b))); if (a >= 0 && a <= 1) put(a, clean(list, i)); else if (a < 0 && (i === n - 1 || at[i + 1] <= 0)) put(0, clean(list, i)); else if (a > 1 && !i) put(1, clean(list, i)); } return g; };
+  /* a stylesheet fades to transparent in the colour it comes from, a canvas by way of black */
+  const clean = (list, i) => { const c = rgba(list[i][0]); if (c[3] > 0) return list[i][0]; const q = list[i - 1] || list[i + 1]; if (!q) return list[i][0]; const o = rgba(q[0]); return `rgba(${o[0] * 255},${o[1] * 255},${o[2] * 255},0)`; };
+  const slate = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c.getContext('2d'); };
+  /* one picture of a background, w x h, at x, y; the clip is set */
+  const spread = (p, l, x, y, w, h, S) => {
+    if (l.kind === 'url') { const i = picture(l.url); if (i.complete && i.naturalWidth) p.drawImage(i, x, y, w, h); return; }
+    if (l.kind === 'linear') { let t = 180; const to = /^to (.+)/.exec(l.head); if (to) { const r = /right/.test(to[1]), f = /left/.test(to[1]), u = /top/.test(to[1]), d = /bottom/.test(to[1]), z = Math.atan2(h, w) / RAD; t = u && r ? z : d && r ? 180 - z : d && f ? 180 + z : u && f ? 360 - z : r ? 90 : f ? 270 : u ? 0 : 180; } else if (l.head) t = arc(l.head);
+      const dx = Math.sin(t * RAD), dy = -Math.cos(t * RAD), L = Math.abs(w * dx) + Math.abs(h * dy) || 1, ax = x + w / 2 - dx * L / 2, ay = y + h / 2 - dy * L / 2, at = along(l.stops, L);
+      if (l.rep) { const P = at[at.length - 1] - at[0]; if (P < .1) return; const c = kept(tiles, l.s + P + S, () => { const g = slate(Math.max(2, P * S * 2), 1), s = g.createLinearGradient(0, 0, g.canvas.width, 0); g.fillStyle = paintIn(s, l.stops, at.map(v => v - at[0]), P); g.fillRect(0, 0, g.canvas.width, 1); return g.canvas; }), f = p.createPattern(c, 'repeat'); f.setTransform(new DOMMatrix().translate(ax + dx * at[0], ay + dy * at[0]).rotate(t - 90).scale(P / c.width, 1)); p.fillStyle = f; }
+      else p.fillStyle = paintIn(p.createLinearGradient(ax, ay, ax + dx * L, ay + dy * L), l.stops, at, L); p.fillRect(x, y, w, h); return; }
+    const m = /^(.*?)(?:\bat (.+))?$/.exec(l.head), how = m[1].trim(), pos = m[2] ? parts(m[2], ' ') : ['50%', '50%'], cx = x + len(pos[0], w), cy = y + len(pos[1] ?? '50%', h);
+    if (l.kind === 'conic') { const from = arc(/from ([^ ]+)/.exec(how)?.[1] || '0'), at = along(l.stops, 360, true), P = at[at.length - 1] - at[0]; let list = l.stops, on = at; if (l.rep && P > .1) { list = []; on = []; for (let k = 0; k * P < 360 && k < 200; k++) l.stops.forEach((q, i) => { list.push(q); on.push(at[i] + k * P); }); }
+      p.fillStyle = paintIn(p.createConicGradient((from - 90) * RAD, cx, cy), list, on, 360); p.fillRect(x, y, w, h); return; }
+    const L = cx - x, R = x + w - cx, T = cy - y, B = y + h - cy, round = /circle/.test(how), px = parts(how.replace(/circle|ellipse/, ''), ' ').filter(q => /[\d]/.test(q)); let rx, ry;
+    if (px.length) { rx = len(px[0], w); ry = px[1] ? len(px[1], h) : rx; } else if (/side/.test(how)) { const f = /closest/.test(how) ? Math.min : Math.max; rx = f(Math.abs(L), Math.abs(R)); ry = f(Math.abs(T), Math.abs(B)); if (round) rx = ry = f(rx, ry); } else { const X = Math.max(Math.abs(L), Math.abs(R)), Y = Math.max(Math.abs(T), Math.abs(B)); if (round) rx = ry = Math.hypot(X, Y); else { rx = X * Math.SQRT2; ry = Y * Math.SQRT2; } }
+    if (rx < .05 || ry < .05) return; p.save(); p.translate(cx, cy); p.scale(1, ry / rx); p.fillStyle = paintIn(p.createRadialGradient(0, 0, 0, 0, 0, rx), l.stops, along(l.stops, rx), rx); p.fillRect(x - cx, (y - cy) * rx / ry, w, h * rx / ry); p.restore(); };
+  /* all pictures of one background (or mask), the last one first, each in its own size, place and repeat */
+  const lay2 = (p, list, how, x, y, w, h, S, op) => { for (let i = list.length; i--;) { const l = list[i]; if (!l) continue; const pick = k => how[k][i % how[k].length], z = parts(pick('size'), ' '), img = l.kind === 'url' && picture(l.url); let W = w, H = h;
+      if (img && !(img.complete && img.naturalWidth)) continue; if (/cover|contain/.test(z[0])) { if (img) { const f = (/cover/.test(z[0]) ? Math.max : Math.min)(w / img.naturalWidth, h / img.naturalHeight); W = img.naturalWidth * f; H = img.naturalHeight * f; } } else { const a = z[0] === 'auto' ? null : len(z[0], w), b = !z[1] || z[1] === 'auto' ? null : len(z[1], h); if (img) { const q = img.naturalWidth / img.naturalHeight; W = a ?? (b !== null ? b * q : img.naturalWidth); H = b ?? (a !== null ? a / q : img.naturalHeight); } else { W = a ?? w; H = b ?? h; } } if (W < .1 || H < .1) continue;
+      const at = parts(pick('pos'), ' '), X = x + (/%/.test(at[0]) ? len(at[0], w - W) : len(at[0], 0)), Y = y + (/%/.test(at[1]) ? len(at[1], h - H) : len(at[1], 0)), rep = pick('rep'), rx = !/^(no-repeat|repeat-y)/.test(rep) && (X > x + .3 || X + W < x + w - .3), ry = !/(no-repeat|repeat-x)$/.test(rep) && (Y > y + .3 || Y + H < y + h - .3); if (op) p.globalCompositeOperation = op(i);
+      if (!rx && !ry) { spread(p, l, X, Y, W, H, S); continue; }
+      /* a picture too goes by way of a tile: Safari takes a drawing repeated straight from its file for something foreign and gives the whole canvas away no more */ const c = kept(tiles, (l.s || l.url) + [W, H, S], () => { const g = slate(W * S, H * S); g.scale(g.canvas.width / W, g.canvas.height / H); spread(g, l, 0, 0, W, H, S); return g.canvas; }), f = p.createPattern(c, 'repeat'); f.setTransform(new DOMMatrix().translate(X, Y).scale(W / c.width, H / c.height)); p.fillStyle = f; p.fillRect(rx ? x : X, ry ? y : Y, rx ? w : W, ry ? h : H); } p.globalCompositeOperation = 'source-over'; };
+  const px = parseFloat, EDGES = ['Top', 'Right', 'Bottom', 'Left'];
+  /* the corners. One that is drawn squarer than an arc (see --sqk) is about an arc with a smaller radius */
+  const corners = (cs, w, h) => { const q = /superellipse\(([\d.]+)\)/.exec(cs.cornerTopLeftShape || ''), t = q ? (1 - Math.pow(2, -1 / Math.pow(2, +q[1]))) / (1 - Math.SQRT1_2) : 1; return ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => { const v = cs['border' + k + 'Radius'].split(' '), a = len(v[0], w) * t, b = len(v[1] ?? v[0], v[1] ? h : /%/.test(v[0]) ? h : w) * t; return { x: a, y: b }; }); };
+  const form = (R, x, y, w, h, by = 0) => { const p = new Path2D(); if (w > 0 && h > 0) p.roundRect(x, y, w, h, R.map(q => ({ x: q.x ? Math.max(0, q.x + by) : 0, y: q.y ? Math.max(0, q.y + by) : 0 }))); return p; };
+  const shadows = new Map(), casts = s => kept(shadows, s, () => parts(s).map(q => { const m = /^(.*?\)|#?\w+) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px( inset)?$/.exec(q); return m && rgba(m[1])[3] > .015 ? [m[1], ...m.slice(2, 6).map(Number), !!m[6]] : null; }).filter(Boolean).reverse());
+  /* A box in its own px, its corner at 0, 0: what it throws, its ground, what falls into it, its frame. S: how many px of the picture one of its px is */
+  const box = (p, cs, w, h, S) => { if (!(w > 0 && h > 0)) return; const flat = cs.backgroundColor, im = cs.backgroundImage, sh = cs.boxShadow, bw = EDGES.map(k => cs['border' + k + 'Style'] === 'none' ? 0 : px(cs['border' + k + 'Width']) || 0), edged = bw.some(Boolean), solid = rgba(flat)[3] > 0; if (!solid && im === 'none' && sh === 'none' && !edged) return;
+    const R = corners(cs, w, h), all = form(R, 0, 0, w, h), T = p.getTransform(), far = 9999, list = sh === 'none' ? [] : casts(sh), mode = cs.mixBlendMode;
+    S = Math.hypot(T.a, T.b);   /* as it lies here: a part can be scaled once more in itself */
+    for (const [c, a, b, blur, e, inner] of list) { if (inner) continue; p.save(); const out = new Path2D(); out.rect(-far, -far, w + 2 * far, h + 2 * far); out.addPath(all); p.clip(out, 'evenodd'); p.shadowColor = c; p.shadowBlur = blur * S; p.shadowOffsetX = T.a * (a + far) + T.c * b; p.shadowOffsetY = T.b * (a + far) + T.d * b; p.fillStyle = '#000'; p.translate(-far, 0); p.fill(form(R, -e, -e, w + 2 * e, h + 2 * e, e)); p.restore(); }   // the form stands far off to the side and only its shadow falls here
+    if (mode !== 'normal') p.globalCompositeOperation = mode;
+    const room2 = k => { if (k === 'border-box') return [0, 0, w, h, 0]; const [t, r, b, l] = EDGES.map((q, i) => bw[i] + (k === 'content-box' ? px(cs['padding' + q]) || 0 : 0)); return [l, t, w - l - r, h - t - b, -Math.max(t, l)]; }, clips = im === 'none' ? [cs.backgroundClip] : parts(cs.backgroundClip), same = clips.every(q => q === clips[0]), within = k => { const q = room2(k); return k === 'border-box' ? all : form(R, ...q); };
+    if (solid) { p.fillStyle = flat; p.fill(within(clips[clips.length - 1])); }
+    if (im !== 'none') { const ls = read(im), how = { size: parts(cs.backgroundSize), pos: parts(cs.backgroundPosition), rep: parts(cs.backgroundRepeat) }, mix = parts(cs.backgroundBlendMode), from = parts(cs.backgroundOrigin), multi = mix.some(q => q !== 'normal'), op = multi ? i => { const q = mix[i % mix.length]; return q === 'normal' ? 'source-over' : q; } : null;
+      if (same && from.every(q => q === from[0])) { p.save(); p.clip(within(clips[0])); lay2(p, ls, how, ...room2(from[0]).slice(0, 4), S, op); p.restore(); }
+      else for (let i = ls.length; i--;) { p.save(); p.clip(within(clips[i % clips.length])); const one = k => [how[k][i % how[k].length]]; lay2(p, [ls[i]], { size: one('size'), pos: one('pos'), rep: one('rep') }, ...room2(from[i % from.length]).slice(0, 4), S, op && (() => op(i))); p.restore(); } }
+    if (list.some(q => q[5])) { const [x, y, W, H, by] = room2('padding-box'); p.save(); p.clip(edged ? form(R, x, y, W, H, by) : all); for (const [c, a, b, blur, e, inner] of list) { if (!inner) continue; p.save(); p.shadowColor = c; p.shadowBlur = blur * S; p.shadowOffsetX = T.a * (a + far) + T.c * b; p.shadowOffsetY = T.b * (a + far) + T.d * b; p.fillStyle = '#000'; p.translate(-far, 0); const hole = new Path2D(); hole.rect(x - 200, y - 200, W + 400, H + 400); hole.addPath(form(R, x + e, y + e, W - 2 * e, H - 2 * e, by - e)); p.fill(hole, 'evenodd'); p.restore(); } p.restore(); }
+    if (edged) { const [x, y, W, H, by] = room2('padding-box'), ring = new Path2D(); ring.addPath(all); ring.addPath(form(R, x, y, W, H, by)); p.save(); p.clip(ring, 'evenodd'); const col = EDGES.map(k => cs['border' + k + 'Color']); if (col.every((c, i) => !bw[i] || c === col.find((_, j) => bw[j])) && bw.every(Boolean)) { p.fillStyle = col[0]; p.fillRect(0, 0, w, h); } else { const O = [[0, 0], [w, 0], [w, h], [0, h]], I = [[x, y], [x + W, y], [x + W, y + H], [x, y + H]]; bw.forEach((v, i) => { if (!v) return; const j = (i + 1) % 4; p.fillStyle = col[i]; p.beginPath(); p.moveTo(...O[i]); p.lineTo(...O[j]); p.lineTo(...I[j]); p.lineTo(...I[i]); p.fill(); }); } p.restore(); }
+    p.globalCompositeOperation = 'source-over'; };
+  /* What a mask or a blur is laid on: a sheet of its own, only as large as the part in question. (One as large as the picture was copied whole each time it was changed, which took ten times as long as all the rest.) */
+  const spare = [], sized = v => { let s = 64; while (s < v) s *= 2; return s; }, sheetOf = (A, B) => { const w = sized(A), h = sized(B), i = spare.findIndex(c => c.canvas.width === w && c.canvas.height === h); const c = i < 0 ? slate(w, h) : spare.splice(i, 1)[0]; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); return c; }, giveBack = c => { c.restore(); spare.push(c); if (spare.length > 14) { const o = spare.shift(); o.canvas.width = o.canvas.height = 1; } };
+  const apart = (p, [x0, y0, x1, y1], draw, then) => { const M = p.getTransform(), pt = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => M.transformPoint({ x, y })), X = Math.max(0, Math.floor(Math.min(...pt.map(q => q.x)))), Y = Math.max(0, Math.floor(Math.min(...pt.map(q => q.y)))), A = Math.min(p.canvas.width, Math.ceil(Math.max(...pt.map(q => q.x)))) - X, B = Math.min(p.canvas.height, Math.ceil(Math.max(...pt.map(q => q.y)))) - Y; if (!(A > 0 && B > 0)) return;
+    const c = sheetOf(A, B), N = [M.a, M.b, M.c, M.d, M.e - X, M.f - Y]; c.save(); c.beginPath(); c.rect(0, 0, A, B); c.clip(); c.setTransform(...N); draw(c); c.restore(); if (then) { c.save(); c.setTransform(...N); then(c, A, B); c.restore(); } p.save(); p.setTransform(1, 0, 0, 1, 0, 0); p.drawImage(c.canvas, 0, 0, A, B, X, Y, A, B); p.restore(); giveBack(c); };
+  /* the mask is drawn on a sheet of its own and what lies outside it taken away. A picture of it may be kept to the inside of the frame (see .cfr): that leaves only the frame */
+  const masked = (cs, w, h, S) => (c, A, B) => { const v = (k, d) => parts(cs['mask' + k] || cs['webkitMask' + k] || d), ls = read(cs.maskImage || cs.webkitMaskImage), op = v('Composite', 'add'), room = v('Clip', 'border-box'), how = { size: v('Size', 'auto'), pos: v('Position', '0% 0%'), rep: v('Repeat', 'repeat') }, g = sheetOf(A, B), R = corners(cs, w, h); g.setTransform(c.getTransform());
+    for (let i = ls.length; i--;) { const k = room[i % room.length], [t, r, b, l] = EDGES.map(q => /content/.test(k) ? px(cs['padding' + q]) || 0 : 0), one = q => [how[q][i % how[q].length]], mode = i === ls.length - 1 ? 'source-over' : { exclude: 'xor', intersect: 'source-in', subtract: 'source-out' }[op[i % op.length]] || 'source-over'; g.save(); if (t || r || b || l) g.clip(form(R, l, t, w - l - r, h - t - b, -Math.max(t, l, r, b))); lay2(g, [ls[i]], { size: one('size'), pos: one('pos'), rep: one('rep') }, l, t, w - l - r, h - t - b, S, () => mode); g.restore(); }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, A, B); c.clip(); c.globalCompositeOperation = 'destination-in'; c.globalAlpha = 1; c.drawImage(g.canvas, 0, 0, A, B, 0, 0, A, B); c.restore(); giveBack(g); };
+  const blurred = by => (c, A, B) => { const f = Math.max(1, by * .9), a = Math.max(1, Math.round(A / f)), b = Math.max(1, Math.round(B / f)), g = sheetOf(a, b); g.imageSmoothingQuality = 'high'; g.drawImage(c.canvas, 0, 0, A, B, 0, 0, a, b); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, A, B); c.imageSmoothingQuality = 'high'; c.drawImage(g.canvas, 0, 0, a, b, 0, 0, A, B); giveBack(g); };   // made small and large again: a filter would do it, but Safari's canvas has none
+
+  /* ── Drawings ── */
+  const hue = (p, v, own, e, alpha = 1) => { const m = /^url\("?#(.+?)"?\)/.exec(v); if (!m) { const c = v === 'currentColor' ? own : v; if (alpha >= 1) return c; const q = rgba(c); return `rgba(${q[0] * 255},${q[1] * 255},${q[2] * 255},${q[3] * alpha})`; } const q = document.getElementById(m[1]); if (!q || !/^(linear|radial)Gradient$/.test(q.localName)) return null;
+    const inBox = q.gradientUnits.baseVal === 2, b = inBox ? e.getBBox() : null, a = (n, k) => { const u = q[n].baseVal, f = u.unitType === 2 ? u.valueInSpecifiedUnits / 100 : u.value; return b ? (k === 'x' ? b.x + f * b.width : k === 'y' ? b.y + f * b.height : f * Math.max(b.width, b.height)) : u.value; };
+    const s = q.localName === 'linearGradient' ? p.createLinearGradient(a('x1', 'x'), a('y1', 'y'), a('x2', 'x'), a('y2', 'y')) : p.createRadialGradient(a('fx', 'x'), a('fy', 'y'), 0, a('cx', 'x'), a('cy', 'y'), a('r')); for (const e2 of q.children) { const c = getComputedStyle(e2), k = rgba(c.stopColor); try { s.addColorStop(cl(0, e2.offset.baseVal, 1), `rgba(${k[0] * 255},${k[1] * 255},${k[2] * 255},${k[3] * (+c.stopOpacity) * alpha})`); } catch {} } return s; };
+  const trace = e => { const n = e.localName, q = n === 'circle' && !e.hasAttribute('r') && e.getBBox(), a = k => q ? { cx: q.x + q.width / 2, cy: q.y + q.height / 2, r: q.width / 2 }[k] : +e.getAttribute(k) || 0; let d; if (n === 'path') return new Path2D(e.getAttribute('d') || ''); d = new Path2D(); if (n === 'rect') { const w = Math.max(0, a('width')), h = Math.max(0, a('height')), r = a('rx') || a('ry'); d.roundRect(a('x'), a('y'), w, h, Math.min(r, w / 2, h / 2)); } else if (n === 'circle') d.arc(a('cx'), a('cy'), a('r'), 0, 7); else if (n === 'ellipse') d.ellipse(a('cx'), a('cy'), a('rx'), a('ry'), 0, 0, 7); else if (n === 'line') { d.moveTo(a('x1'), a('y1')); d.lineTo(a('x2'), a('y2')); } else if (/^poly/.test(n)) { const v = (e.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number); for (let i = 0; i + 1 < v.length; i += 2) i ? d.lineTo(v[i], v[i + 1]) : d.moveTo(v[i], v[i + 1]); if (n === 'polygon') d.closePath(); } else return null; return d; };
+  /* the parts of a drawing, in its own units. plain: one from the set of signs, whose parts have no style of their own. at: the way from the units of a part to the px of the whole drawing */
+  const line = (p, root, cs0, plain, at) => { for (const e of root.children) { const n = e.localName; if (/^(defs|clipPath|title|symbol|mask|filter|.*Gradient)$/.test(n)) continue; const cs = plain ? null : getComputedStyle(e), v = (k, css) => plain ? e.getAttribute(k) ?? cs0[k] : cs[css]; if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || !+cs.opacity || /groove/.test(cs.filter))) continue; const was = p.globalAlpha; p.globalAlpha = was * (plain ? +(e.getAttribute('opacity') ?? 1) : +cs.opacity);
+      if (n === 'g') { p.save(); if (cs && /lip/.test(cs.filter)) p.translate(0, 1); if (plain) { const t = e.transform.baseVal.consolidate()?.matrix; if (t) p.transform(t.a, t.b, t.c, t.d, t.e, t.f); } line(p, e, plain ? { ...cs0, fill: v('fill'), stroke: v('stroke'), 'stroke-width': v('stroke-width') } : cs0, plain, at); p.restore(); p.globalAlpha = was; continue; }
+      const d = trace(e); if (d) { const f = v('fill', 'fill'), s = v('stroke', 'stroke'), al = k => cs ? +cs[k] : 1; p.save(); const t = at ? e.getCTM() : e.transform.baseVal.consolidate()?.matrix; if (t) p.transform(t.a, t.b, t.c, t.d, t.e, t.f);
+        const F = f && f !== 'none' && hue(p, f, cs0.color, e, al('fillOpacity')), G = s && s !== 'none' && hue(p, s, cs0.color, e, al('strokeOpacity')); if (F) { p.fillStyle = F; p.fill(d, (cs ? cs.fillRule : e.getAttribute('fill-rule')) === 'evenodd' ? 'evenodd' : 'nonzero'); }
+        if (G) { p.strokeStyle = G; p.lineWidth = parseFloat(v('stroke-width', 'strokeWidth')) || 1; p.lineCap = cs ? cs.strokeLinecap : v('stroke-linecap') || 'round'; p.lineJoin = cs ? cs.strokeLinejoin : v('stroke-linejoin') || 'round'; const dash = cs && cs.strokeDasharray; if (dash && dash !== 'none') { const f2 = e.hasAttribute('pathLength') ? (n === 'circle' ? 2 * Math.PI * (e.getBBox().width / 2) : e.getTotalLength()) / e.pathLength.baseVal : 1; p.setLineDash(dash.split(/[ ,]+/).map(q => px(q) * f2)); p.lineDashOffset = px(cs.strokeDashoffset) * f2 || 0; } p.stroke(d); } p.restore(); } p.globalAlpha = was; } };
+
+  /* ── Words ── */
+  const span = document.createRange(), sizes = new Map();
+  const pen = (p, cs, k) => { const font = `${cs.fontStyle} ${cs.fontWeight} ${px(cs.fontSize) * k}px ${cs.fontFamily}`; p.font = font; p.fillStyle = cs.color; if ('letterSpacing' in p) p.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : px(cs.letterSpacing) * k + 'px'; let m = sizes.get(font); if (!m) { const q = p.measureText('x'); sizes.set(font, m = [q.fontBoundingBoxAscent, q.fontBoundingBoxDescent]); } return m; }, cased = (cs, t) => cs.textTransform === 'uppercase' ? t.toUpperCase() : t;
+  const words = (p, n, cs, m) => { if (!/\S/.test(n.data)) return; const box = cs.textOverflow === 'ellipsis' && n.parentNode, end = box && box.scrollWidth > box.clientWidth ? box.getBoundingClientRect().right - (px(cs.paddingRight) || 0) * m.a : 0; const k = Math.hypot(m.a, m.b), [up, down] = pen(p, cs, k), turned = Math.abs(m.b) > .001, glow = cs.textShadow !== 'none' && casts(cs.textShadow + ' 0px')[0], under = /underline/.test(cs.textDecorationLine); let last = 0; p.save(); if (glow) { p.shadowColor = glow[0]; p.shadowOffsetX = glow[1] * k * Q; p.shadowOffsetY = glow[2] * k * Q; p.shadowBlur = glow[3] * k * Q; }
+    for (const q of n.data.matchAll(/\S+/g)) { span.setStart(n, q.index); span.setEnd(n, q.index + q[0].length); const r = span.getBoundingClientRect(), t = cased(cs, q[0]); if (!r.width) continue; if (end && !turned) { const dots = p.measureText('…').width; if (r.left + dots > end) { p.fillText('…', last || r.left, r.top + (r.height + up - down) / 2); break; } if (r.right + dots > end) { let s = t; while (s && r.left + p.measureText(s + '…').width > end) s = s.slice(0, -1); p.fillText(s + '…', r.left, r.top + (r.height + up - down) / 2); break; } last = r.right; } if (turned) { p.save(); p.translate(r.left + r.width / 2, r.top + r.height / 2); p.rotate(Math.atan2(m.b, m.a)); p.fillText(t, -p.measureText(t).width / 2, (up - down) / 2); p.restore(); } else { const y = r.top + (r.height + up - down) / 2; p.fillText(t, r.left, y); if (under) p.fillRect(r.left, y + 1.4 * k, r.width, Math.max(1, .07 * px(cs.fontSize)) * k); } } p.restore(); };
+
+  /* ── Slider, progress ── the parts a browser draws by itself cannot be asked for their looks, only the variables they are made of. They are worn once by a stand-in, and the same for all of a theme */
+  let ward; const rails = new Map(), LOOK = ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundClip', 'backgroundOrigin', 'backgroundBlendMode', 'boxShadow', 'mixBlendMode', 'width', 'height', ...['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => 'border' + k + 'Radius'), ...EDGES.map(k => 'border' + k + 'Style')];
+  const worn = css => kept(rails, css, () => { if (!ward) { ward = document.createElement('div'); ward.setAttribute('aria-hidden', 'true'); ward.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;overflow:hidden'; document.documentElement.append(ward); } const i = document.createElement('i'); i.style.cssText = 'position:absolute;' + css; ward.append(i); const c = getComputedStyle(i), o = Object.fromEntries(LOOK.map(k => [k, c[k]])); i.remove(); return o; });
+  const rail = (p, e, cs, w, h, S) => { const v = k => cs.getPropertyValue('--cl-' + k), v0 = +e.min || 0, at = cl(0, (e.value - v0) / ((+e.max || (e.localName === 'progress' ? 1 : 100)) - v0 || 1), 1), tone = `font-size:${cs.fontSize};color-scheme:${cs.colorScheme};`, put = (o, x, y, W, H) => { p.save(); p.translate(x, y); box(p, o, W, H, S); p.restore(); };
+    if (e.localName === 'progress') { if (e.position >= 0 && v('val')) put(worn(`${tone}border-radius:99px;background:${v('val')};box-shadow:inset 0 1px 2px ${v('track-in')}`), 0, 0, w * at, h); return; }
+    if (!v('cap')) { p.fillStyle = cs.accentColor === 'auto' ? '#8888' : cs.accentColor; p.fillRect(0, h / 2 - 2, w * at, 4); return; }   // not one of the kit
+    const g = worn(`${tone}height:${v('ln')};border-radius:99px;background:linear-gradient(90deg,${v('val')} ${at * 100}%,${v('track')} ${at * 100}%);box-shadow:inset 0 1px 2px ${v('track-in')},0 1px 0 ${v('key-lip')}`), c = worn(`font-size:${cs.fontSize};color-scheme:${v('key-tone') || cs.colorScheme};width:16px;height:1.714em;border-radius:4px;background:${v('cap')};box-shadow:${v('cap-sh')}`), gh = px(g.height), ch = px(c.height); put(g, 0, (h - gh) / 2, w, gh); put(c, (w - 16) * at, (h - ch) / 2, 16, ch); };
+
+  /* ── One part of the page and all in it. m: how its px lie on the screen, turned and scaled; v: what of the window can be seen here ── */
+  const times = (a, b) => ({ a: a.a * b.a + a.c * b.b, b: a.b * b.a + a.d * b.b, c: a.a * b.c + a.c * b.d, d: a.b * b.c + a.d * b.d }), turnOf = cs => { let m = null; const add = q => { m = m ? times(m, q) : q; }; if (cs.rotate !== 'none') { const t = arc(cs.rotate) * RAD, c = Math.cos(t), s = Math.sin(t); if (!/[xyz ]/.test(cs.rotate)) add({ a: c, b: s, c: -s, d: c }); } if (cs.scale !== 'none') { const [x, y = x] = cs.scale.split(' ').map(Number); add({ a: x, b: 0, c: 0, d: y }); } const t = /^matrix\(([^)]*)\)/.exec(cs.transform); if (t) { const [a, b, c, d] = t[1].split(',').map(Number); if (a !== 1 || b || c || d !== 1) add({ a, b, c, d }); } return m; };
+  const upright = m => Math.abs(m.b) < .001 && Math.abs(m.c) < .001 && m.a > 0 && m.d > 0;
+  /* its own px, with 0, 0 at its corner */
+  const frame = (p, m, r, w, h) => { if (upright(m)) { p.translate(r.left, r.top); p.scale(m.a, m.d); } else { p.translate(r.left + r.width / 2, r.top + r.height / 2); p.transform(m.a, m.b, m.c, m.d, 0, 0); p.translate(-w / 2, -h / 2); } };
+  const special = cs => { const q = cs.maskImage || cs.webkitMaskImage, b = /^blur\(([\d.]+)px\)/.exec(cs.filter); return { mask: q && q !== 'none', blur: b ? +b[1] : 0 }; };
+  /* ::before and ::after have no box one can ask for. Placed freely, the style says where they are. In the flow they stand before the first or behind the last thing in there */
+  /* A masked ground, such as the print of the desk, is large, costly and always the same. So it is kept as a picture once it has been asked for twice in the same size and colours */
+  const prints = new WeakMap(), print = (p, e, q, c, W, H, S, body) => { const A = Math.ceil(W * S), B = Math.ceil(H * S); if (A * B < 2e5 || A * B > 7e6) return false; let two = prints.get(e); if (!two) prints.set(e, two = {}); const key = [A, B, c.backgroundColor, c.backgroundImage, c.backgroundSize, c.backgroundPosition, c.maskImage || c.webkitMaskImage, c.maskSize || c.webkitMaskSize, c.maskPosition || c.webkitMaskPosition].join('|'), was = two[q];
+    if (was?.key !== key) { two[q] = { key }; return false; }
+    if (!was.pic && [...read(c.maskImage || c.webkitMaskImage), ...read(c.backgroundImage)].some(l => l?.kind === 'url' && !picture(l.url).complete)) return false;   // the dots are pictures too, and may still be on their way
+    if (!was.pic) { const cv = document.createElement('canvas'); cv.width = A; cv.height = B; const g = cv.getContext('2d'); g.setTransform(S, 0, 0, S, 0, 0); body(g); g.setTransform(S, 0, 0, S, 0, 0); masked(c, W, H, S)(g, A, B); was.pic = cv; }
+    if (c.mixBlendMode !== 'normal') p.globalCompositeOperation = c.mixBlendMode; p.drawImage(was.pic, 0, 0, W, H); return true; };
+  const extra = (p, e, cs, q, m, r, w, h) => { const c = getComputedStyle(e, q); if (c.content === 'none' || c.content === 'normal' || c.display === 'none' || c.visibility !== 'visible' || !+c.opacity) return; const free = c.position === 'absolute' || c.position === 'fixed', b = c.boxSizing === 'border-box', sum = (...k) => k.reduce((s, n) => s + (px(c[n]) || 0), 0), txt = /^"(.+)"$/s.exec(c.content)?.[1];
+    let W = px(c.width), H = px(c.height); if (!b) { W += sum('paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'); H += sum('paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'); } if (txt && !(W > 0)) W = H = 1; if (!(W > 0 && H > 0)) return; let x = 0, y = 0;
+    if (free) { let host = e, hs = cs, ox = 0, oy = 0; const pinned = c.position === 'fixed'; while (!pinned && hs.position === 'static' && hs.transform === 'none' && host.parentElement) { host = host.parentElement; hs = getComputedStyle(host); } let bw = w, bh = h; if (pinned) { ox = -r.left / m.a; oy = -r.top / m.d; bw = innerWidth; bh = innerHeight; } if (host !== e) { const z = host.getBoundingClientRect(); ox = (z.left - r.left) / m.a; oy = (z.top - r.top) / m.d; bw = z.width / m.a; bh = z.height / m.d; } const bl = pinned ? 0 : px(hs.borderLeftWidth) || 0, bt = pinned ? 0 : px(hs.borderTopWidth) || 0; x = ox + (isNaN(px(c.left)) ? isNaN(px(c.right)) ? px(cs.paddingLeft) || 0 : bw - bl - W - px(c.right) : bl + px(c.left)) + (px(c.marginLeft) || 0); y = oy + (isNaN(px(c.top)) ? isNaN(px(c.bottom)) ? px(cs.paddingTop) || 0 : bh - bt - H - px(c.bottom) : bt + px(c.top)) + (px(c.marginTop) || 0); }
+    else { const row = /flex/.test(cs.display) ? /^row/.test(cs.flexDirection) : /inline/.test(c.display), first = q === '::before' && !(+c.order > 0), L = (px(cs.paddingLeft) || 0) + (px(cs.borderLeftWidth) || 0), T = (px(cs.paddingTop) || 0) + (px(cs.borderTopWidth) || 0), RR = px(cs.paddingRight) || 0, BB = px(cs.paddingBottom) || 0; let z = null; if (!first && e.childNodes.length) { span.selectNodeContents(e); z = span.getBoundingClientRect(); } const mid = (A, s, a, z2) => /center|baseline/.test(A) ? s + (z2 - s - a) / 2 : /end/.test(A) ? z2 - a : s, own = c.alignSelf !== 'auto' ? c.alignSelf : cs.alignItems;
+      if (row) { x = (first ? L : z && z.width ? (z.right - r.left) / m.a + (px(cs.columnGap) || 0) : L) + (px(c.marginLeft) || 0); y = mid(/flex/.test(cs.display) ? own : 'center', T, H, h - BB) + ((px(c.marginTop) || 0) - (px(c.marginBottom) || 0)) / 2; if (first && /flex/.test(cs.display) && /center/.test(cs.justifyContent)) { span.selectNodeContents(e); const a = span.getBoundingClientRect(); if (a.width) x = (a.left - r.left) / m.a - (px(cs.columnGap) || 0) - (px(c.marginRight) || 0) - W; } }
+      else { y = (first ? T : z && z.height ? (z.bottom - r.top) / m.d + (px(cs.rowGap) || 0) : T) + (px(c.marginTop) || 0); x = mid(/flex/.test(cs.display) ? own : /grid/.test(cs.display) ? cs.justifyItems : 'start', L, W, w - RR) + (px(c.marginLeft) || 0); } if (c.position === 'relative') { x += px(c.left) || 0; y += px(c.top) || 0; } }
+    p.save(); frame(p, m, r, w, h); p.globalAlpha *= +c.opacity; p.translate(x, y); if (c.translate !== 'none') { const [a, d = '0'] = parts(c.translate, ' '); p.translate(len(a, W), len(d, H)); } const lin = turnOf(c), t = /^matrix\(([^)]*)\)/.exec(c.transform)?.[1].split(',').map(Number); if (lin) { const [ox, oy] = c.transformOrigin.split(' ').map(px); p.translate(ox, oy); if (t) p.translate(t[4], t[5]); p.transform(lin.a, lin.b, lin.c, lin.d, 0, 0); p.translate(-ox, -oy); } else if (t) p.translate(t[4], t[5]);
+    const S = Math.hypot(m.a, m.b) * Q, z = special(c), body = g => { box(g, c, W, H, S); if (txt) { const [up, down] = pen(g, c, 1); g.fillText(cased(c, txt), sum('paddingLeft', 'borderLeftWidth'), sum('paddingTop', 'borderTopWidth') + (H - sum('paddingTop', 'paddingBottom') + up - down) / 2); } };
+    if (z.mask && !z.blur && print(p, e, q, c, W, H, S, body)) { p.restore(); return; }
+    if (z.mask || z.blur) { const o = z.blur * 3 + (z.mask ? 0 : 30); apart(p, [-o, -o, W + o, H + o], g => { g.globalAlpha = p.globalAlpha; body(g); }, (g, ...a) => { if (z.mask) masked(c, W, H, S)(g, ...a); if (z.blur) blurred(z.blur * S)(g, ...a); }); } else body(p); p.restore(); };
+  const rank = c => { const z = px(c.zIndex); return z ? z : c.position !== 'static' || c.transform !== 'none' || c.translate !== 'none' || c.rotate !== 'none' || c.scale !== 'none' || c.opacity < 1 ? .5 : 0; };   // the order in which a page paints what lies in one part: first what is put behind, then what stands in the flow, then what is placed freely, then what is lifted
+  /* ── What a page may hold that the demo does not ── */
+  /* A picture from another site may be shown but not read, and one of them would lock the whole canvas. So a second copy is asked for that may be read; until it is there, or if the other site says no, its place stays empty */
+  const copies = new Map(), ours = e => { const u = e.currentSrc || e.src; if (!u || e.localName === 'img' && !(e.complete && e.naturalWidth) || e.localName === 'video' && e.readyState < 2) return null; if (e.crossOrigin !== null || /^(data|blob):/.test(u) || location.origin !== 'null' && new URL(u, location).origin === location.origin) return e; if (e.localName !== 'img') return null;
+    const i = kept(copies, u, () => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = stale; i.src = u; return i; }); return i.complete && i.naturalWidth ? i : null; };
+  const seat = (p, i, cs, x, y, w, h) => { const W = i.naturalWidth || i.videoWidth || i.width, H = i.naturalHeight || i.videoHeight || i.height, fit = cs.objectFit; if (!(W && H)) return; if (!/cover|contain/.test(fit)) { p.drawImage(i, x, y, w, h); return; } const f = (fit === 'cover' ? Math.max : Math.min)(w / W, h / H), [a, b] = cs.objectPosition.split(' '); p.beginPath(); p.rect(x, y, w, h); p.clip(); p.drawImage(i, x + len(a, w - W * f), y + len(b, h - H * f), W * f, H * f); };
+  /* hazy plastic blurs what has been painted so far */
+  const fog = (p, cs, w, h) => { const by = +/blur\(([\d.]+)px/.exec(cs.backdropFilter || cs.webkitBackdropFilter)?.[1] || 0; if (by < 1) return; const M = p.getTransform(), S = Math.hypot(M.a, M.b), f = Math.max(1, by * S * .9), X = Math.max(0, Math.floor(M.e)), Y = Math.max(0, Math.floor(M.f)), A = Math.min(p.canvas.width, Math.ceil(M.e + w * M.a)) - X, B = Math.min(p.canvas.height, Math.ceil(M.f + h * M.d)) - Y; if (!(A > 0 && B > 0)) return;
+    const a = Math.max(1, Math.round(A / f)), b = Math.max(1, Math.round(B / f)), g = sheetOf(a, b); g.imageSmoothingQuality = 'high'; g.drawImage(p.canvas, X, Y, A, B, 0, 0, a, b); p.save(); p.clip(form(corners(cs, w, h), 0, 0, w, h)); p.setTransform(1, 0, 0, 1, 0, 0); p.imageSmoothingQuality = 'high'; p.drawImage(g.canvas, 0, 0, a, b, X, Y, A, B); p.restore(); giveBack(g); };
+  const walk = (p, e, m, v, cs = getComputedStyle(e), all1) => { if (over || !all1 && lifted.has(e)) return; if (e === goal) { over = true; return; } const n = e.localName; if (/^(script|style|template|noscript|iframe|object)$/.test(n)) return; const see = all1 || road.has(e) ? 1 : +cs.opacity; if (cs.display === 'none' || !see) return; const r = e.getBoundingClientRect(); if (cs.display !== 'contents' && !road.has(e) && (r.right < v[0] || r.left > v[2] || r.bottom < v[1] || r.top > v[3])) return;   // out of sight: scrolled away
+    const own = turnOf(cs); if (own) m = times(m, own); if (Math.abs(m.a * m.d - m.b * m.c) < 1e-4) return; const flat = upright(m), w = flat ? r.width / m.a : e.offsetWidth || px(cs.width), h = flat ? r.height / m.d : e.offsetHeight || px(cs.height), S = Math.hypot(m.a, m.b) * Q, seen = cs.visibility === 'visible' && r.width > 0 && r.height > 0, was = p.globalAlpha, z = special(cs);
+    const all = p => { const a = p.globalAlpha; if (seen) { p.save(); frame(p, m, r, w, h); if (cs.backdropFilter || cs.webkitBackdropFilter) fog(p, cs, w, h); box(p, cs, w, h, S); const [t, rr, b, l] = EDGES.map(k => (px(cs['padding' + k]) || 0) + (px(cs['border' + k + 'Width']) || 0));
+        if (n === 'canvas' || n === 'img' || n === 'video') { const pic = n === 'canvas' ? e : ours(e); if (pic) try { p.save(); p.clip(form(corners(cs, w, h), 0, 0, w, h)); seat(p, pic, cs, l, t, w - l - rr, h - t - b); p.restore(); } catch {} }
+        else if (n === 'svg') { if (cs.borderTopLeftRadius !== '0px') p.clip(form(corners(cs, w, h), 0, 0, w, h)); const u = e.querySelector('use'), from = u ? document.querySelector(u.getAttribute('href') || '#_') : e, bx = from?.viewBox?.baseVal; if (u) { if (from) { const f = bx && bx.width ? Math.min((w - l - rr) / bx.width, (h - t - b) / bx.height) : 1; p.translate(l + (w - l - rr - (bx?.width || w) * f) / 2, t + (h - t - b - (bx?.height || h) * f) / 2); p.scale(f, f); if (bx) p.translate(-bx.x, -bx.y); line(p, from, { color: cs.color, fill: cs.fill, stroke: cs.stroke, 'stroke-width': cs.strokeWidth, 'stroke-linecap': cs.strokeLinecap, 'stroke-linejoin': cs.strokeLinejoin }, true); } } else { p.translate(l, t); line(p, e, cs, false, true); } }
+        else if (n === 'input' && e.type === 'range' || n === 'progress') rail(p, e, cs, w, h, S);
+        else if (n === 'input' && e.type === 'color') { p.fillStyle = e.value; p.fill(form(corners(cs, w, h), l, t, w - l - rr, h - t - b)); }
+        else if (n === 'input' && !/^(checkbox|radio|file|hidden|image)$/.test(e.type) || n === 'textarea' || n === 'select') { const has = n === 'select' ? e.selectedOptions[0]?.text : e.type === 'password' ? '•'.repeat(e.value.length) : e.value, s = has || e.placeholder, ph = has ? cs : getComputedStyle(e, '::placeholder'); if (s) { const [up, down] = pen(p, cs, 1), H = px(cs.lineHeight) || (up + down) * 1.2, room = w - l - rr; p.fillStyle = ph.color; p.save(); p.beginPath(); p.rect(0, 0, w, h); p.clip(); p.globalAlpha = a * (has ? 1 : +ph.opacity || 1); if (n !== 'textarea') { const free = room - p.measureText(s).width; p.fillText(s, l + (/center/.test(cs.textAlign) ? Math.max(0, free / 2) : /right|end/.test(cs.textAlign) ? Math.max(0, free) : 0), (h + up - down) / 2); } else { let y = t + (H + up - down) / 2, row = ''; const put = () => { p.fillText(row, l, y); y += H; row = ''; }; for (const q of s.split(/(\n| )/)) { if (q === '\n') put(); else if (row && p.measureText(row + q).width > room) { put(); row = q === ' ' ? '' : q; } else row += q; } if (row) put(); } p.restore(); } } p.restore(); p.globalAlpha = a; }
+      if (/^(svg|canvas|textarea|img|video|select|progress)$/.test(n) || n === 'input' && !/^(checkbox|radio)$/.test(e.type)) return; let cut = false, V = v; if (seen && (cs.overflowX !== 'visible' || /strict|content|paint/.test(cs.contain)) || cs.clipPath !== 'none') { cut = true; p.save(); if (/inset\(50%/.test(cs.clipPath)) { p.restore(); return; } const T = p.getTransform(); frame(p, m, r, w, h); p.clip(form(corners(cs, w, h), 0, 0, w, h)); p.setTransform(T); V = [Math.max(v[0], r.left), Math.max(v[1], r.top), Math.min(v[2], r.right), Math.min(v[3], r.bottom)]; }
+      const list = [], ends = cs.visibility === 'visible'; let mixed = false; const add = (z, f) => { if (z) mixed = true; list.push([z, f]); }, ghost = q => { if (!ends) return; const c = getComputedStyle(e, q); if (c.content !== 'none' && c.content !== 'normal') add(rank(c), () => extra(p, e, cs, q, m, r, w, h)); };
+      ghost('::before'); for (const c of e.childNodes) if (c.nodeType === 1) { const s = getComputedStyle(c); if (s.display !== 'none') add(rank(s), () => walk(p, c, m, V, s)); } else if (c.nodeType === 3 && ends) list.push([0, () => words(p, c, cs, m)]); ghost('::after'); if (mixed) list.sort((a, b) => a[0] - b[0]); for (const q of list) { if (over) break; q[1](); } if (cut) p.restore(); };
+    p.globalAlpha = was * see; if ((z.mask || z.blur) && r.width && r.height) { const o = z.blur * 3 * m.a; apart(p, [r.left - o, r.top - o, r.right + o, r.bottom + o], g => { g.globalAlpha = p.globalAlpha; all(g); }, (g, ...a) => { if (z.mask) { frame(g, m, r, w, h); masked(cs, w, h, S)(g, ...a); } if (z.blur) blurred(z.blur * S)(g, ...a); }); } else all(p); p.globalAlpha = was; };
+
+    return { add: (el, box) => { const c = box.querySelector('.cl-bent'); panes.set(el, { el, box, c, pen: c.getContext('2d'), bits: [], form: '', at: '', on: false, next: 0, solid: el.matches('.cl-case') }); }, sized: el => { if (panes.has(el) && !plain.matches) { if (raf) cancelAnimationFrame(raf); calmAt = performance.now(); step(); } }, stale, stats }; })();
+  const drawn = new WeakMap();
   const later = new Map(), form = el => {
-    const W = el.offsetWidth, H = el.offsetHeight, wall = num(el, '--cl-wall'), glass = el.querySelector(':scope>.cl-glass'), bar = el.querySelector(':scope>.cl-bar'); if (!W || !H || !wall || !glass) return;
-    if (bar) glass.style.setProperty('--cl-top', bar.offsetTop + bar.offsetHeight + 'px');   // where the first plastic ends
+    const W = el.offsetWidth, H = el.offsetHeight, wall = num(el, '--cl-wall'), box = el.querySelector(':scope>.cl-glass'), bar = el.querySelector(':scope>.cl-bar'); if (!W || !H || !wall || !box) return;
+    if (bar) box.style.setProperty('--cl-top', bar.offsetTop + bar.offsetHeight + 'px');   // where the first plastic ends
     const R = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, W / 2, H / 2), now = [W, H, R, wall].join();
-    if (drawn.get(glass) !== now) { drawn.set(glass, now); draw(el, glass, W, H, R, wall); }
+    if (drawn.get(box) !== now) { drawn.set(box, now); draw(el, box, W, H, R, wall); }
   };
   // a menu is drawn at once. The case of an app changes its size with the window, step by step, so it is drawn when that has settled; until then the last picture is stretched
-  const seen = new ResizeObserver(all => { for (const { target: el } of all) { const big = el.matches('.cl-case') && drawn.has(el.querySelector(':scope>.cl-glass')); clearTimeout(later.get(el)); big ? later.set(el, setTimeout(form, 120, el)) : form(el); } });
+  const seen = new ResizeObserver(all => { for (const { target: el } of all) { const big = el.matches('.cl-case') && drawn.has(el.querySelector(':scope>.cl-glass')); clearTimeout(later.get(el)); big ? later.set(el, setTimeout(form, 120, el)) : form(el); glass.sized(el); } });
   const shell = el => {
     if (el.querySelector(':scope>.cl-glass')) return;
-    const id = 'cl-lens-' + ++count, g = make('div', 'cl-glass', `<canvas></canvas><svg class="cl-mould"><filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage x="0" y="0" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G" result="b"/><feGaussianBlur in="SourceGraphic" result="h"/><feColorMatrix in="m" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0" result="f"/><feComposite in="h" in2="f" operator="in" result="hf"/><feMerge result="s"><feMergeNode in="b"/><feMergeNode in="hf"/></feMerge><feFlood style="flood-color:var(--cl-dye)" result="d"/><feBlend in="d" in2="s" mode="multiply"/></filter><path/></svg>`);
-    g.setAttribute('aria-hidden', 'true'); el.prepend(g); seen.observe(el, { box: 'border-box' });
+    const g = make('div', 'cl-glass', `<i class="cl-haze"></i><canvas class="cl-bent"></canvas>${el.matches('.cl-case') ? '<i class="cl-inside"></i>' : ''}<i class="cl-skin"></i><canvas class="cl-light"></canvas><svg class="cl-mould"><path/></svg>`);
+    g.setAttribute('aria-hidden', 'true'); el.prepend(g); glass.add(el, g); seen.observe(el, { box: 'border-box' });
   };
 
-  /* ── Opening ── popovertarget and command are the browser's own; here is only what goes with them. */
-  let last; on('click', e => { last = e.target.closest?.('[popovertarget]') || last; }, true);
-  const keyOf = pop => last?.getAttribute('popovertarget') === pop.id ? last : doc.querySelector(`[popovertarget="${CSS.escape(pop.id)}"]`);   // several keys may open one menu, such as the rows of a table
-  on('beforetoggle', e => { const el = e.target; if (e.newState !== 'open' || !el.matches?.(SHELL)) return; shell(el);
-    if (el.matches('.cl-menu:not(.cl-options)')) { if (!el.role) el.role = 'menu'; for (const i of el.querySelectorAll('.cl-item')) { if (!i.role) i.role = 'menuitem'; i.tabIndex = -1; } } }, true);
-  on('toggle', e => { const el = e.target; if (e.newState !== 'open' || !el.matches?.('.cl-menu,.cl-popover')) return;
-    if (el.matches('.cl-options')) return; if (!place.native) place(el);
-    if (el.matches('.cl-menu')) (el.querySelector('[aria-checked="true"]') || items(el)[0])?.focus({ preventScroll: true }); }, true);
-  const place = (pop, key = keyOf(pop)) => { if (!key) return; const k = key.getBoundingClientRect(), W = pop.offsetWidth, H = pop.offsetHeight, vw = doc.documentElement.clientWidth, vh = innerHeight;
-    const under = k.bottom + 6 + H <= vh - 8 || k.top - 6 - H < 8; pop.style.top = (under ? k.bottom + 6 : k.top - 6 - H) + 'px'; pop.style.left = Math.max(8, Math.min(vw - W - 8, pop.classList.contains('cl-end') ? k.right - W : k.left)) + 'px';
-    addEventListener('scroll', ev => { if (ev.target.contains?.(key)) pop.hidePopover(); }, { capture: true, once: true }); };
-  place.native = CSS.supports('position-area', 'bottom');
+  on('beforetoggle', e => { if (e.newState === 'open' && e.target.matches?.(SHELL)) shell(e.target); }, true);
 
-  if (!('commandForElement' in HTMLButtonElement.prototype)) on('click', e => { const b = e.target.closest?.('button[commandfor]'), el = b && doc.getElementById(b.getAttribute('commandfor')); if (!el || b.disabled) return;
-    const c = b.getAttribute('command'); if (c === 'show-modal' && !el.open) el.showModal(); else if (c === 'close') el.close(b.value); else if (c.endsWith('-popover')) el[c.replace(/-(p)opover/, 'Popover')](); });
-  if (!('closedBy' in HTMLDialogElement.prototype)) on('click', e => { const d = e.target; if (!d.matches?.('dialog.cl-dialog[closedby="any"][open]')) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
-
-  /* ── Menu ── */
-  const items = m => [...m.querySelectorAll('.cl-item:not(:disabled,[aria-disabled="true"])')];
-  let typed = '', typedAt = 0;
-  on('click', e => { const i = e.target.closest?.('.cl-menu .cl-item'); if (i && !e.defaultPrevented) i.closest('.cl-menu').hidePopover?.(); });
-  on('pointermove', e => { const i = e.target.closest?.('.cl-menu .cl-item'); if (i && doc.activeElement !== i && e.pointerType === 'mouse') i.focus({ preventScroll: true }); });   // one row is lit, whether by mouse or by key
-  on('keydown', e => {
-    const menu = e.target.closest?.('.cl-menu'); if (menu && !e.defaultPrevented) {
-      const all = items(menu), at = all.indexOf(doc.activeElement), n = all.length; let to;
-      if (e.key === 'ArrowDown') to = (at + 1) % n; else if (e.key === 'ArrowUp') to = (at - 1 + n) % n; else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = n - 1;
-      else if (e.key === 'Tab') return menu.hidePopover();
-      else if (e.key.length === 1 && e.key !== ' ' && !e.metaKey && !e.ctrlKey) { typed = e.timeStamp - typedAt > 600 ? e.key : typed + e.key; typedAt = e.timeStamp; const t = typed.toLowerCase(); to = [...all.keys()].map(k => (k + at + (typed.length === 1 ? 1 : 0)) % n).find(k => all[k].textContent.trim().toLowerCase().startsWith(t)); }
-      if (to >= 0) { e.preventDefault(); all[to].focus(); }
-      return;
-    }
-    /* ── Tabs ── One stop for the Tab key; the arrows go from one to the next and open it. */
-    const tab = e.target.closest?.('[role="tablist"] .cl-tab'); if (!tab || e.defaultPrevented) return;
-    const all = [...tab.closest('[role="tablist"]').querySelectorAll('.cl-tab:not(:disabled)')], at = all.indexOf(tab), rtl = getComputedStyle(tab).direction === 'rtl' ? -1 : 1, step = { ArrowRight: rtl, ArrowLeft: -rtl, ArrowDown: 1, ArrowUp: -1 }[e.key];
-    const upright = !!tab.closest('.cl-vertical'), to = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : step && /Down|Up/.test(e.key) === upright ? (at + step + all.length) % all.length : -1;
-    if (to >= 0) { e.preventDefault(); all[to].focus(); all[to].click(); }
-  });
-  on('click', e => { const tab = e.target.closest?.('[role="tablist"] .cl-tab'); if (!tab || e.defaultPrevented || tab.ariaSelected === 'true') return;
-    for (const t of tab.closest('[role="tablist"]').querySelectorAll('.cl-tab')) { const me = t === tab, page = doc.getElementById(t.getAttribute('aria-controls')); t.ariaSelected = String(me); t.tabIndex = me ? 0 : -1; if (page) page.hidden = !me; }
-    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); tab.dispatchEvent(new CustomEvent('cl-change', { bubbles: true, detail: { tab } })); });
+  /* ── Tabs ── The light of the open tab falls on the page below it. */
   let asked = 0; const light = () => { asked = 0; for (const p of doc.querySelectorAll('.cl-tabpanel:not([hidden])')) { const t = p.id && doc.querySelector(`.cl-tab[aria-controls="${CSS.escape(p.id)}"]`); if (!t || t.closest('.cl-vertical')) continue; const r = t.getBoundingClientRect(); p.style.setProperty('--cl-tab', (r.left + r.width / 2 - p.getBoundingClientRect().left).toFixed(1) + 'px'); } };   // where the open tab stands, for its light on the page below
   const ask = () => { asked ||= requestAnimationFrame(light); };
   addEventListener('resize', ask); on('scroll', e => { if (e.target.matches?.('.cl-tabs')) ask(); }, true);
 
-  /* ── Tooltip ── data-cl-tip="Words", or data-cl-tip alone: then it says the aria-label. Rests a moment under the mouse, comes at once with the keyboard, and only one at a time. */
-  let tip, tipFor, tipTimer;
-  const hideTip = () => { clearTimeout(tipTimer); tipFor = null; if (tip?.matches(':popover-open')) tip.hidePopover(); };
-  const showTip = el => { if (!el.isConnected || tipFor !== el) return; const words = el.dataset.clTip || el.ariaLabel; if (!words) return; if (!tip) { tip = make('span', 'cl-tooltip'); tip.popover = 'manual'; tip.setAttribute('aria-hidden', 'true'); }   // hidden: a reader has the name from the key itself
-    (el.closest('dialog,[popover]') || doc.body).append(tip); tip.textContent = words; tip.showPopover(); const r = el.getBoundingClientRect(), W = tip.offsetWidth, H = tip.offsetHeight, up = r.top - H - 8 >= 8;
-    tip.style.left = Math.max(8, Math.min(doc.documentElement.clientWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px'; tip.style.top = (up ? r.top - H - 8 : r.bottom + 8) + 'px'; };
-  const wantTip = (el, wait) => { if (tipFor === el) return; hideTip(); if (!el) return; tipFor = el; tipTimer = setTimeout(showTip, wait, el); };
-  on('pointerover', e => { if (e.pointerType === 'mouse') wantTip(e.target.closest?.('[data-cl-tip]') || null, 450); });
-  on('focusin', e => { const el = e.target.closest?.('[data-cl-tip]'); if (el?.matches(':focus-visible')) wantTip(el, 0); });
-  on('focusout', hideTip); on('pointerdown', hideTip); on('keydown', e => { if (e.key === 'Escape') hideTip(); }, true); addEventListener('scroll', hideTip, true);
-
   /* ── Fields ── The browser checks (required, type, pattern); the stylesheet shows it. This tells a screen reader. */
   const check = e => { const el = e.target; if (!el.matches?.('.cl-field :is(input,textarea)')) return; requestAnimationFrame(() => { const bad = el.matches(':user-invalid'); if (bad) { el.ariaInvalid = 'true'; el._clear = 1; } else if (el._clear) { el.removeAttribute('aria-invalid'); el._clear = 0; } }); };
   on('focusout', check); on('input', check); on('invalid', check, true);
-
-  /* ── Toggle ── It stays down until it is pressed again. preventDefault() on the click leaves aria-pressed to the app. */
-  on('click', e => { const b = e.target.closest?.('.cl-toggle'); if (!b || e.defaultPrevented) return; b.ariaPressed = String(b.ariaPressed !== 'true'); b.dispatchEvent(new CustomEvent('cl-change', { bubbles: true, detail: { pressed: b.ariaPressed === 'true' } })); });
 
   /* ── Keyboard shortcut ── A cap on the page goes down with the real key. */
   const CAPS = { Meta: '⌘', Control: 'Ctrl', Alt: '⌥', Shift: '⇧', Enter: '↵', Escape: 'Esc', Backspace: 'Del', Delete: 'Del', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ' ': 'Space' };
   on('keydown', e => { const k = CAPS[e.key] || e.key?.toUpperCase(); for (const c of doc.querySelectorAll('.cl-kbd')) { const t = c.textContent.trim(); if (t === k || t.toUpperCase() === k) c.classList.add('cl-down'); } });
   const lift = () => doc.querySelectorAll('.cl-kbd.cl-down').forEach(c => c.classList.remove('cl-down')); on('keyup', lift); addEventListener('blur', lift);
 
-  /* ── Combobox ── A text field with a <datalist>. The browser's list gives way to one of the kit when the field is first used; the markup stays plain and
-     works without this script too. The caret stays in the field: the arrows move the mark, Enter takes it. Only what is on the list counts, and anything
-     else goes back to the last choice when the field is left; with data-cl-free on the input, any text may stay. */
-  const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), combos = new WeakMap();   // Zurich finds Zürich
-  const combo = inp => { if (combos.has(inp)) return combos.get(inp); const src = inp.list; if (!src) return;
-    const field = inp.closest('.cl-field'), id = 'cl-list-' + ++count, pop = make('div', 'cl-menu cl-options', `<div class="cl-scroll" role="listbox" id="${id}"></div>`), box = pop.firstChild; let val = inp.value, now = [], hot = -1;
-    pop.popover = 'manual'; box.ariaLabel = inp.ariaLabel || inp.labels?.[0]?.textContent || ''; field.style.anchorName = pop.style.positionAnchor = '--' + id; inp.removeAttribute('list'); inp.autocomplete = 'off'; inp.role = 'combobox'; inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-controls', id); inp.ariaExpanded = 'false';
-    const all = () => [...src.options].map(o => o.value), isOpen = () => pop.matches(':popover-open'), same = t => all().find(v => fold(v) === fold(t));
-    const mark = i => { hot = i; [...box.children].forEach((c, n) => c.ariaSelected = String(n === i)); const c = now.length && box.children[i]; if (c) { inp.setAttribute('aria-activedescendant', c.id); c.scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant'); };
-    const close = () => { if (isOpen()) pop.hidePopover(); inp.ariaExpanded = 'false'; inp.removeAttribute('aria-activedescendant'); };
-    const open = every => { const q = fold(inp.value.trim()), vs = all(); now = every || !q ? vs : [...vs.filter(v => fold(v).startsWith(q)), ...vs.filter(v => !fold(v).startsWith(q) && fold(v).split(/[\s-]/).some(w => w.startsWith(q)))];
-      box.replaceChildren(...now.map((v, n) => { const o = make('div', 'cl-item'); o.role = 'option'; o.id = `${id}-${n}`; o.textContent = v; if (v === val) o.ariaChecked = 'true'; return o; })); if (!now.length) { const o = make('div', 'cl-none'); o.textContent = inp.dataset.clNone || 'No match'; box.append(o); }
-      if (!isOpen()) { (inp.closest('dialog,[popover]') || doc.body).append(pop); pop.style.minWidth = field.offsetWidth + 'px'; pop.showPopover(); inp.ariaExpanded = 'true'; } if (!place.native) place(pop, field); mark(now.length ? Math.max(0, every ? now.indexOf(val) : 0) : -1); };
-    const take = v => { val = inp.value = v; close(); for (const t of ['input', 'change']) { taking = true; inp.dispatchEvent(new Event(t, { bubbles: true })); taking = false; } inp.setSelectionRange(v.length, v.length); };
-    pop.addEventListener('pointerdown', e => e.preventDefault()); pop.addEventListener('mousedown', e => e.preventDefault());   // the caret stays where it is
-    pop.addEventListener('pointermove', e => { const n = [...box.children].indexOf(e.target.closest('.cl-item')); if (n >= 0 && n !== hot) mark(n); }); pop.addEventListener('click', e => { const o = e.target.closest('.cl-item'); if (o) { e.stopPropagation(); take(o.textContent); } });
-    const it = { isOpen, open, close, take, step: d => mark((hot + d + now.length) % now.length), pick: () => { if (now[hot] !== undefined) take(now[hot]); }, back: () => { inp.value = val; close(); },
-      settle: () => { if (!('clFree' in inp.dataset)) inp.value = inp.value.trim() ? same(inp.value) ?? val : ''; val = inp.value; } }; combos.set(inp, it); return it; };
-  let taking = false; const comboOf = e => e.target.matches?.('.cl-combobox input') ? combo(e.target) : null;
-  on('focusin', comboOf); on('click', e => { const c = comboOf(e); if (c && !c.isOpen() && !e.target.disabled && !e.target.readOnly) { e.target.select(); c.open(true); } });
-  on('input', e => { if (!taking) comboOf(e)?.open(false); }); on('change', e => { if (!taking) comboOf(e)?.settle(); }, true); on('focusout', e => { const c = comboOf(e); if (c) { c.close(); c.settle(); } });
-  on('keydown', e => { const c = comboOf(e); if (!c || e.isComposing) return; const d = { ArrowDown: 1, ArrowUp: -1 }[e.key], up = c.isOpen(); if (d) { e.preventDefault(); up ? c.step(d) : c.open(true); } else if (up && e.key === 'Enter') { e.preventDefault(); c.pick(); } else if (up && e.key === 'Escape') { e.preventDefault(); c.back(); } });
+  /* ── Combobox ── Its list belongs to the whole field, not to the input inside it, and opens where the choice is. */
+  const lists = () => doc.querySelectorAll('ui-combobox').forEach(c => { const f = c.querySelector('.cl-field'), l = c.querySelector('ui-combobox-content'); if (f && l && !l.anchor) { l.anchor = f; c.addEventListener('openchange', e => { if (e.detail.value) requestAnimationFrame(() => l.querySelector('[data-selected]')?.scrollIntoView({ block: 'nearest' })); }); } });
 
-  /* ── Number field ── The drums follow the browser's own number field, which lies over them. Whole numbers from nought up; for others the plain field stays.
-     If an app sets the value itself, it has to send an input event after it. */
+  /* ── Number field ── The drums stand where the input is and follow it; the input lies over them, unseen. Whole numbers from nought up, and as many
+     drums as max has figures (max on ui-number-input, or data-cl-figures on .cl-counter). Without either, or below nought, the plain field stays. */
   const reels = new WeakMap(), calm = matchMedia('(prefers-reduced-motion:reduce)'), FIGS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<u>${n}</u>`).join('');
-  const reel = inp => { if (reels.has(inp)) return; if (!(+inp.min >= 0) || inp.min === '' || inp.step && +inp.step % 1) return reels.set(inp, () => {});
-    const box = inp.parentNode, hold = () => Math.max(0, Math.round(+inp.value || 0)); let at = hold(), raf = 0, last = 0;
-    const paint = () => { const n = Math.max(String(inp.max || '').length || 3, String(Math.round(at)).length); let ds = box.querySelectorAll('i'); while (ds.length < n) { const d = make('i', '', `<b>${FIGS}</b>`); d.setAttribute('aria-hidden', 'true'); box.append(d); ds = box.querySelectorAll('i'); }
+  const reel = inp => { if (reels.has(inp)) return; const box = inp.closest('.cl-counter'), of = inp.closest('ui-number-input'), figs = +box.dataset.clFigures || (+of?.getAttribute('min') >= 0 && of.hasAttribute('min') && of.getAttribute('max') || '').length; if (!figs || +of?.getAttribute('step') % 1) return reels.set(inp, () => {});
+    const hold = () => Math.max(0, Math.round(+inp.value.replace(/\D/g, '') || 0)); let at = hold(), raf = 0, last = 0;
+    const paint = () => { const n = Math.max(figs, String(Math.round(at)).length); let ds = box.querySelectorAll('i'); while (ds.length < n) { const d = make('i', '', `<b>${FIGS}</b>`); d.setAttribute('aria-hidden', 'true'); box.append(d); ds = box.querySelectorAll('i'); }
       ds.forEach((d, i) => { const p = 10 ** (ds.length - 1 - i), k = Math.floor(at / p + 1e-6); d.firstChild.style.transform = `translateY(${-((k + Math.max(0, at - k * p - (p - 1))) % 10) / 11 * 100}%)`; }); };   // a drum stands still until all those right of it are on their way from nine to nought
     const go = t => { const v = hold(); at += (v - at) * (1 - Math.exp(-Math.min(40, t - last) / 70)); last = t; if (Math.abs(v - at) < .004) at = v; paint(); raf = at === v ? 0 : requestAnimationFrame(go); };
     paint(); reels.set(inp, () => { if (calm.matches) { at = hold(); paint(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(go); } }); };
-  const roll = e => { if (e.target.matches?.('.cl-counter input')) { reel(e.target); reels.get(e.target)(); } };
-  on('input', roll); on('change', e => { const i = e.target; if (!i.matches?.('.cl-counter input')) return; const v = Math.min(i.max === '' ? Infinity : +i.max, Math.max(i.min === '' ? -Infinity : +i.min, +i.value || 0)); if (i.value !== String(v)) i.value = v; ends(i); roll(e); }, true);
+  const roll = e => { const i = e.target.matches?.('.cl-counter input') ? e.target : e.target.querySelector?.('.cl-counter input'); if (i) requestAnimationFrame(() => { reel(i); reels.get(i)(); }); };
+  for (const t of ['input', 'change', 'valuechange', 'focusout']) on(t, roll, true);   // valuechange does not bubble, but it is seen on its way down
   on('focusin', e => { if (e.target.matches?.('.cl-counter input')) e.target.select(); });   // no caret is seen on a drum, so what is typed takes the place of what was there
-  const ends = i => i.closest('.cl-number-field')?.querySelectorAll('[data-cl-step]').forEach(b => { const end = +b.dataset.clStep < 0 ? i.min : i.max; b.disabled = i.disabled || end !== '' && +i.value === +end; });
-  const nudge = b => { const i = b.closest('.cl-number-field')?.querySelector('input'); if (!i || b.disabled) return; +b.dataset.clStep < 0 ? i.stepDown(-b.dataset.clStep) : i.stepUp(+b.dataset.clStep); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
-  let runs = 0, ran = false; const halt = () => clearTimeout(runs);
-  on('click', e => { const b = e.target.closest?.('[data-cl-step]'); if (b) { if (!ran) nudge(b); ran = false; } });
-  on('pointerdown', e => { const b = e.target.closest?.('[data-cl-step]'); ran = false; if (!b || e.button) return; let gap = 130; const go = () => { ran = true; nudge(b); gap = Math.max(34, gap * .92); if (!b.disabled) runs = setTimeout(go, gap); }; halt(); runs = setTimeout(go, 420); });   // held, it runs
-  for (const t of ['pointerup', 'pointercancel', 'dragstart']) on(t, halt, true);
-  const counters = () => doc.querySelectorAll('.cl-counter input').forEach(i => { if (!reels.has(i)) { reel(i); ends(i); } });
+  const counters = () => doc.querySelectorAll('.cl-counter input').forEach(i => { if (!reels.has(i)) reel(i); });
 
   /* ── File upload ── Candyglass.upload('#files', async (file, { progress, signal }) => { … progress(.4) … }, { onRemove })
      The app sends the file and says how far it is, from 0 to 1. When the promise is kept the disc is in; when it fails the disc comes back and the drive says so.
@@ -211,29 +353,21 @@
   const fills = () => { if (byHand) doc.querySelectorAll('.cl-slider').forEach(fill); };
   if (byHand) on('input', e => { if (e.target.matches?.('.cl-slider')) fill(e.target); });
 
-  /* ── Toast ── Candyglass.toast('Draft saved') · Candyglass.toast('Message deleted', { action: 'Undo', onAction }) */
-  let bar, say, barTimer, left = 0, since = 0;
-  const run = () => { since = performance.now(); barTimer = setTimeout(hideBar, left); }, hold = () => { clearTimeout(barTimer); left -= performance.now() - since; left = Math.max(left, 1500); };
-  const hideBar = () => { clearTimeout(barTimer); if (bar?.matches(':popover-open')) bar.hidePopover(); };
-  const toast = (text, { action, onAction, ms = action ? 8000 : 4000 } = {}) => {
-    if (!bar) { bar = make('div', 'cl-toast'); bar.popover = 'manual'; for (const t of ['pointerenter', 'focusin']) bar.addEventListener(t, hold); for (const t of ['pointerleave', 'focusout']) bar.addEventListener(t, run); say = make('div', 'cl-live'); say.role = 'status'; }   // it waits while you are on it
-    const top = [...doc.querySelectorAll('dialog:modal')].pop() || doc.body; hideBar(); if (bar.parentNode !== top) top.append(bar, say);   // under an open dialog nothing outside it can be pressed
-    top.addEventListener?.('close', () => { if (bar.parentNode === top) { const was = bar.matches(':popover-open'); doc.body.append(bar, say); if (was) bar.showPopover(); } }, { once: true });
-    bar.querySelectorAll(':scope>:not(.cl-glass)').forEach(n => n.remove()); const words = make('span'); words.textContent = text; bar.append(words);
-    if (action) { const b = make('button', 'cl-button'); b.type = 'button'; b.textContent = action; b.onclick = () => { hideBar(); onAction?.(); }; bar.append(b); }
-    bar.showPopover(); say.textContent = ''; setTimeout(() => { say.textContent = text; }, 60); left = ms; run(); return hideBar;
-  };
+  /* ── Toast ── Candyglass.toast('Draft saved') · Candyglass.toast('Message deleted', { action: 'Undo', onAction }) · returns a function that takes it away */
+  const sdk = () => { if (!window.UISDK) throw Error('Candyglass: load ui-sdk.js before candyglass.js.'); return window.UISDK; };
+  const toast = (text, { action, onAction, ms = action ? 8000 : 4000 } = {}) => { const { toast: say } = sdk();
+    if (!doc.querySelector('.cl-toasts')) { const r = make('ui-toast-region', 'cl-toasts', '<template><ui-toast class="cl-toast"><ui-toast-title></ui-toast-title><ui-toast-action><button class="cl-button" type="button"></button></ui-toast-action></ui-toast></template>'); r.setAttribute('expanded', ''); doc.body.append(r); }
+    const id = say(text, { duration: ms, ...action && { action: { label: action, onAction: () => onAction?.() } } }); return () => say.dismiss(id); };
 
   /* ── Confirm ── if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) … */
-  const confirm = ({ title, text = '', ok = 'OK', cancel = 'Cancel', danger = false }) => new Promise(done => {
-    const id = 'cl-ask-' + ++count, d = make('dialog', 'cl-dialog', `<div class="cl-plate"><h2 id="${id}"></h2><p id="${id}p"></p></div><form method="dialog" class="cl-actions"><button class="cl-button" value=""></button><button class="cl-button cl-primary${danger ? ' cl-danger' : ''}" value="ok"></button></form>`);
-    const [h, p] = d.firstChild.children, [no, yes] = d.lastChild.children; h.textContent = title; p.textContent = text; no.textContent = cancel; yes.textContent = ok; if (!text) p.remove(); else d.setAttribute('aria-describedby', id + 'p');
-    d.role = 'alertdialog'; d.setAttribute('aria-labelledby', id); d.setAttribute('closedby', 'any'); (danger ? no : yes).autofocus = true;   // what cannot be undone is never one stray Return away
-    d.addEventListener('close', () => { done(d.returnValue === 'ok'); setTimeout(() => d.remove(), 400); }, { once: true }); doc.body.append(d); d.showModal();
-  });
+  const confirm = async ({ title, text = '', ok = 'OK', cancel = 'Cancel', danger = false }) => { sdk();
+    const d = make('ui-alert-dialog', '', `<ui-alert-dialog-backdrop class="cl-backdrop" hidden></ui-alert-dialog-backdrop><ui-alert-dialog-content class="cl-dialog" hidden><div class="cl-plate"><ui-alert-dialog-title></ui-alert-dialog-title><ui-alert-dialog-description></ui-alert-dialog-description></div><div class="cl-actions"><ui-alert-dialog-close><button class="cl-button" type="button"></button></ui-alert-dialog-close><ui-alert-dialog-close value="confirm"><button class="cl-button cl-primary${danger ? ' cl-danger' : ''}" type="button"></button></ui-alert-dialog-close></div></ui-alert-dialog-content>`);
+    const [no, yes] = d.querySelectorAll('button'), p = d.querySelector('ui-alert-dialog-description'); d.querySelector('ui-alert-dialog-title').textContent = title; if (text) p.textContent = text; else p.remove(); no.textContent = cancel; yes.textContent = ok;
+    if (!danger) { yes.dataset.clFirst = ''; d.querySelector('ui-alert-dialog-content').setAttribute('initial-focus', '[data-cl-first]'); }   // what cannot be undone is never one stray Return away
+    doc.body.append(d); const end = await d.api.open(); setTimeout(() => d.remove(), 400); return end?.returnValue === 'confirm'; };
 
-  window.Candyglass = { toast, confirm, upload };
-  const cases = () => doc.querySelectorAll('.cl-case').forEach(shell);
-  const start = () => { ask(); fills(); counters(); cases(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) { ask(); fills(); counters(); cases(); } }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
+  window.Candyglass = { toast, confirm, upload, glass };
+  const look = () => { ask(); fills(); counters(); lists(); doc.querySelectorAll('.cl-case,.cl-toast').forEach(shell); };
+  const start = () => { look(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) look(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
   doc.readyState === 'loading' ? on('DOMContentLoaded', start) : start();
 })();

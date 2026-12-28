@@ -7,6 +7,12 @@ The parts the page needs are included in `index.html` without changes. The kit d
 
 Copyright 2026 Paper. Licensed under the Apache License 2.0. See [the license](licenses/paper-shaders-Apache-2.0.txt) and [the notice](licenses/paper-shaders-NOTICE.txt).
 
+## UI SDK
+
+The file `kit/ui-sdk.js` holds parts of [UI SDK](https://ui-sdk.dev), packages `@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.26. They are bundled into one file and minified, with no other changes. The demo does not use them.
+
+Copyright 2026 Vercel, Inc. Licensed under the Apache License 2.0. See [the license](licenses/ui-sdk-Apache-2.0.txt).
+
 ## Fonts
 
 [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) and [DM Mono](https://fonts.google.com/specimen/DM+Mono) are loaded from Google Fonts. They are licensed under the SIL Open Font License 1.1 and are not part of this repository.

@@ -25,6 +25,7 @@
     <div><button class="cl-button cl-primary" type="submit">Save</button></div>
   </form>
 </main>
+<script src="ui-sdk.js"></script>
 <script src="candyglass.js"></script>
 <script>
   form.onsubmit = event => { event.preventDefault(); if (form.checkValidity()) Candyglass.toast('Profile saved'); else form.querySelector(':invalid').focus(); };
