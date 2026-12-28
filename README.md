@@ -34,6 +34,7 @@ Copy `candyglass.css`, `ui-sdk.js`, `candyglass.js` and, if you want the ready t
 ```
 
 - [The kit page](https://charlie5188.github.io/candyglass/kit/) shows every part. Each one has a key that copies its HTML.
+- Sounds are optional. Add [`candyglass-sound.js`](kit/candyglass-sound.js) and turn them on with `Candyglass.sound(true)`.
 - [CANDYGLASS.md](kit/CANDYGLASS.md) is the full guide: themes, rules, script and parts. It is plain text, so you can also give it to an AI agent.
 - [example.html](kit/example.html) is a small page to start from. [example-windows.html](kit/example-windows.html) is the same for windows on a desk.
 

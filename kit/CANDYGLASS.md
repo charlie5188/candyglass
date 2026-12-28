@@ -1,7 +1,7 @@
 # Candyglass UI
 
 Opaque plastic for what you work with, see-through plastic for the case and for what lies on top.
-Plain HTML with classes: one stylesheet, two scripts, no framework and no build step. This is version 0.3.
+Plain HTML with classes: one stylesheet, two scripts, no framework and no build step. A third script adds sounds, if you want them. This is version 0.3.
 This file is written for people and for AI agents. Read "Rules" before you build a screen.
 
 ## Set up
@@ -54,7 +54,7 @@ The Theme Editor of the [demo](https://charlie5188.github.io/candyglass/) has a 
 - It sets the variables below on `<html>`, or on the element you give as a second argument. `Candyglass.theme(null)` takes them off again.
 - What the text leaves out gets the value the demo starts with.
 - To have CSS instead of a script, open the kit page, press "Paste settings" in its theme panel, and then "Copy theme".
-- Not taken over, because the kit has no such thing: the picture on the desk, the fine texture of the keys, and the sounds. The demo's "Rim" body becomes a title bar with a plastic of its own.
+- Not taken over, because the kit has no such thing: the picture on the desk, the fine texture of the keys, and the choice between kinds of click. The demo's "Rim" body becomes a title bar with a plastic of its own.
 
 ## Desk and window
 
@@ -162,6 +162,8 @@ For what you draw yourself, read these and do not set them: `--cl-ink` for text,
 | One of so many that typing is quicker | Combobox | Select |
 | A small whole number, changed by one or two | Number field | Slider |
 | A rough amount | Slider | Number field |
+| Several rough amounts, set against each other in a small space | Knobs | Sliders |
+| One exact value out of a long range | Dial | Slider |
 | Bold, starred, muted | Toggle | Switch |
 | One main way to do it, and a few others | Split button | Two buttons |
 | Things to do with one item | Menu | Select |
@@ -188,11 +190,33 @@ if (await Candyglass.confirm({ title: 'Delete the draft?', text: 'It cannot be b
 - From a script: `dialog.api.open()`, `dialog.api.close()`. The same for menu and popover.
 - A key that stands elsewhere opens a part by its id: `<ui-dialog-trigger for="invite"><button …>`. So one menu can serve every row of a table: put `payload="…"` on each trigger and listen for `payloadchange` on the menu.
 - Combobox: only what is on the list counts. `allow-custom-value` lets any text stay.
-- Slider: when a script sets the value, send an `input` event after it. Without one, the line does not follow in Safari.
+- Slider, knob and dial: when a script sets the value, send an `input` event after it. Without one, a knob or a dial stays where it was, and the line of a slider does not follow in Safari.
+- Knob and dial: the control is the `<input type="range">` inside. Read its `value` and listen for `input` and `change` as with any other. `min`, `max` and `step` say how it turns, and `data-cl-unit` adds a unit. The number next to a dial is filled in for you. One step is one rib of the dial, so give it a `step` that fits the range: 100 steps or more.
 - Number field: it rolls whole numbers from nought up, so it needs `min="0"` or more. It has as many drums as `max` has figures.
 - File upload: `Candyglass.upload(element, async (file, { progress, signal }) => { … }, { onRemove, text })`. You send the file and call `progress` with 0 to 1. If your function throws, the field says that it failed. `signal` is aborted when the file is taken out. `text` changes the words: `drop`, `choose`, `cancel`, `eject`, `failed`.
 - A field turns red after a failed try by `required`, `type` or `pattern`, or whenever you set `aria-invalid="true"`. The `cl-error` line after it shows itself. Put `novalidate` on the form and ask `form.checkValidity()` when it is sent, or the browser says it a second time in a bubble of its own.
 - `aria-busy="true"` on a button that holds a `cl-spinner` shows the disc and keeps the width of the key.
+
+## Sound
+
+The kit is silent. For an app where a click adds something, such as a player, a game or a small tool, there is a separate file:
+
+```html
+<script src="candyglass.js"></script>
+<script src="candyglass-sound.js"></script>
+<script>Candyglass.sound(localStorage.sound === 'on')</script>
+```
+
+```html
+<label class="cl-switch"><span>Sounds</span><input type="checkbox" role="switch" onchange="localStorage.sound = Candyglass.sound(this.checked) ? 'on' : 'off'"></label>
+```
+
+- Off is the default. Nobody expects a web page to make noise, so put a switch like this one in your settings, and let people turn the sounds on themselves.
+- `Candyglass.sound(true)` turns them on, `Candyglass.sound(false)` turns them off, and `Candyglass.sound()` tells which it is. The kit does not remember the choice. The two snippets above do. When the page loads, set the switch to match: `input.checked = Candyglass.sound()`.
+- What sounds: buttons and menu items, switches with checkboxes and radios, sliders, knobs, dials, and the lamp of a tab or row that is chosen. Nothing else, and a disabled part is silent.
+- Buttons pressed with the keyboard are silent. Sliders, knobs, dials, tabs and rows sound with the keyboard too.
+- A sound only goes with something that is also seen. Never tell people anything by sound alone.
+- There are no sound files to load. The browser makes the sounds, and lets the speakers rest when nothing is heard.
 
 ## Browsers
 
@@ -450,10 +474,30 @@ One of two to four, all in view. For how something is shown, not for going to an
 
 ### Slider
 
-A rough amount between two ends. For an exact number, use a text field.
+A rough amount between two ends. For an exact number, use a dial or a text field.
 
 ```html
 <input class="cl-slider" type="range" min="0" max="100" value="64" aria-label="Volume">
+```
+
+### Knob
+
+For several values that are set against each other in a small space. Drag it up or to the right. A finger can also take it by the rim and turn it.
+
+```html
+<div class="cl-knobs" role="group" aria-label="Tone">
+  <label class="cl-knob"><input type="range" min="0" max="100" value="64">Bass</label>
+  <label class="cl-knob"><input type="range" min="0" max="100" value="40">Mid</label>
+  <label class="cl-knob"><input type="range" min="0" max="100" value="50">Treble</label>
+</div>
+```
+
+### Dial
+
+For one exact value out of a long range. The number always stands next to it.
+
+```html
+<div class="cl-dial"><input type="range" min="76" max="108" step="0.1" value="88.4" data-cl-unit="MHz" aria-label="Station"></div>
 ```
 
 ### File upload

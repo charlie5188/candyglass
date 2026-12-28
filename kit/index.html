@@ -38,7 +38,7 @@ td.act{width:1%}td.quiet{color:var(--cl-ink-2);white-space:nowrap}
 .colours input::-webkit-color-swatch-wrapper{padding:0}.colours input::-webkit-color-swatch{border:0}.colours input::-moz-color-swatch{border:0}
 .plastic{display:grid;gap:3px;margin:0 0 18px;font-size:14px}.plastic label{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;white-space:nowrap}.plastic a{justify-self:start;margin-top:7px;color:var(--cl-ink-2);text-underline-offset:3px}.plastic a:hover{color:var(--cl-ink)}
 .side .cl-segmented{display:grid;margin:0 0 12px}.side h2{margin:0 0 14px;font-size:17px;line-height:1.3}
-.side .cl-actions{margin-top:18px}.side .cl-actions .cl-primary{flex:1}
+.side .cl-actions{margin-top:18px}#sounds{padding:2px 0}#sounds+.cl-actions{margin-top:12px}.side .cl-actions .cl-primary{flex:1}
 @media (max-width:1180px){.wrap{grid-template-columns:172px minmax(0,1fr)}.side{position:static;grid-column:1/-1}.colours,.plastic{grid-template-columns:1fr 1fr;gap:10px 40px}.themes{grid-template-columns:repeat(8,1fr)}}
 @media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:32px 16px 120px}nav{display:none}.top h1{font-size:32px}main{gap:56px}.colours,.plastic{grid-template-columns:minmax(0,1fr)}.themes{grid-template-columns:repeat(4,1fr)}}
 .code{position:relative;margin:0 0 14px;padding:14px 16px;overflow:auto;border-radius:12px;background:var(--cl-soft);font:500 13px/1.65 var(--cl-font-mono);color:var(--cl-ink);tab-size:2}
@@ -148,6 +148,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   </div>
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Appearance"><label><input type="radio" name="look" value="light" checked>Light</label><label><input type="radio" name="look" value="dark">Dark</label></div>
   <div class="cl-segmented cl-small" role="radiogroup" aria-label="Size"><label><input type="radio" name="size" value="cl-small">Small</label><label><input type="radio" name="size" value="" checked>Medium</label><label><input type="radio" name="size" value="cl-large">Large</label></div>
+  <label class="cl-switch cl-small" id="sounds"><span>Sounds</span><input type="checkbox" role="switch" autocomplete="off"></label>
   <div class="cl-actions"><button class="cl-button" type="button" id="copy-theme" style="flex:1">Copy theme</button></div>
   <div class="cl-actions" style="margin-top:8px"><ui-dialog-trigger for="s-paste" style="flex:1;display:grid"><button class="cl-button cl-ghost" type="button">Paste settings…</button></ui-dialog-trigger></div>
 </div></div></aside>
@@ -169,6 +170,7 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
   &lt;script src="candyglass.js">&lt;/script>   &lt;!-- the plastic -->
 &lt;/body></code></pre>
 <p>How the parts behave, with keyboard, screen reader and focus, comes from <a href="https://ui-sdk.dev" style="color:inherit">UI SDK</a>. That is why some tags below start with <code>ui-</code>: its documentation applies to them, and the <code>cl-</code> classes give them this look.</p>
+<p>The kit is silent. If keys, switches and sliders should click, add <code>candyglass-sound.js</code> and call <code>Candyglass.sound(true)</code>. Try it with Sounds in the theme panel.</p>
 <p>Every part below has a key that copies its HTML. <code>CANDYGLASS.md</code> holds the same parts and rules as text, so an AI agent can read it and build screens with the kit.</p>
 </section>
 
@@ -404,8 +406,18 @@ body{overflow-x:clip}.wrap{position:relative;padding-top:0}
     <label><input type="radio" name="g1">Month</label>
   </div>
 </div></section>
-<section class="part" id="slider"><header><div><h3>Slider</h3><p>A rough amount between two ends. For an exact number, use a text field.</p></div></header><div class="demo narrow">
+<section class="part" id="slider"><header><div><h3>Slider</h3><p>A rough amount between two ends. For an exact number, use a dial or a text field.</p></div></header><div class="demo narrow">
   <input class="cl-slider" type="range" min="0" max="100" value="64" aria-label="Volume">
+</div></section>
+<section class="part" id="knob"><header><div><h3>Knob</h3><p>For several values that are set against each other in a small space. Drag it up or to the right. A finger can also take it by the rim and turn it.</p></div></header><div class="demo">
+  <div class="cl-knobs" role="group" aria-label="Tone">
+    <label class="cl-knob"><input type="range" min="0" max="100" value="64">Bass</label>
+    <label class="cl-knob"><input type="range" min="0" max="100" value="40">Mid</label>
+    <label class="cl-knob"><input type="range" min="0" max="100" value="50">Treble</label>
+  </div>
+</div></section>
+<section class="part" id="dial"><header><div><h3>Dial</h3><p>For one exact value out of a long range. The number always stands next to it.</p></div></header><div class="demo narrow">
+  <div class="cl-dial"><input type="range" min="76" max="108" step="0.1" value="88.4" data-cl-unit="MHz" aria-label="Station"></div>
 </div></section>
 <section class="part" id="upload"><header><div><h3>File upload</h3><p>The file is a disc, and how far it is in is the progress. You send the file; the kit shows how it goes. The eject key stops it, or takes the file out again.</p></div></header><div class="demo narrow" data-code="&lt;div class=&quot;cl-upload&quot; id=&quot;up&quot;>&lt;input type=&quot;file&quot; aria-label=&quot;Attach a file&quot;>&lt;/div>&#10;&lt;script>&#10;  Candyglass.upload('#up', async (file, { progress, signal }) => {&#10;    await send(file, { signal, onProgress: progress });   // your own; progress takes 0 to 1&#10;  });&#10;&lt;/script>">
   <div class="cl-upload" id="up"><input type="file" aria-label="Attach a file"></div>
@@ -574,6 +586,7 @@ const CODE = new Map([...document.querySelectorAll('.demo')].map(d => {
 </script>
 <script src="ui-sdk.js"></script>
 <script src="candyglass.js"></script>
+<script src="candyglass-sound.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* A page in a frame may not be allowed to use the clipboard: then the old way, and if that fails too, the text is shown to be copied by hand. */
@@ -621,6 +634,7 @@ let due = 0; $('#plastic').oninput = e => { const k = e.target.dataset.k, v = DI
   Object.assign(own, put); due ||= requestAnimationFrame(() => { due = 0; for (const k in own) root.style.setProperty('--cl-' + k, own[k]); bends(); }); };
 $('#plastic').onchange = wear;
 $$('[name="look"]').forEach(r => r.onchange = () => { look = root.style.colorScheme = r.value; if (from) { const { a, b } = from; from = null; Object.assign(start(), { a, b }); } wear(); });
+$('#sounds input').onchange = e => Candyglass.sound(e.target.checked);
 $$('[name="size"]').forEach(r => r.onchange = () => { root.classList.remove('cl-small', 'cl-large'); if (r.value) root.classList.add(r.value); });
 /* The settings of the demo become the same variables as any theme, so they can be changed further here and copied as CSS */
 $('#s-form').onsubmit = e => { e.preventDefault(); const t = $('#s-text'), bad = () => { t.ariaInvalid = 'true'; t.focus(); }; let v; try { const s = JSON.parse(t.value); if (!('tint' in s || 'clarity' in s)) return bad(); v = Candyglass.theme(s); Candyglass.theme(null); } catch { return bad(); }

@@ -1,5 +1,6 @@
 /* Candyglass UI, the script of the kit. What a stylesheet cannot do for the look:
    - bends the page in the wall of the see-through parts (case, menu, popover, dialog, toast) and puts the light on it
+   - draws and turns the knob and the dial
    - the light under the open tab, the drums of a number field, the caps of keyboard shortcuts, the error state of a field for screen readers
    - the scroll bars
    - draws what is inside a case, and lets windows be moved, sized, rolled up and closed
@@ -391,7 +392,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
       const row = el.querySelector(':scope>.cl-keys'); if (row) { put(row, '--cl-kx', (m ? m.kx : R * .6).toFixed(1) + 'px'); put(row, '--cl-de', css(plastics[0][0].edge)); }
       return { dye: [plastics[0][0].D, plastics.at(-1)[0].D], cut, n }; };
     /* ── The settings of the demo ── What "Copy settings" in the Theme Editor of the demo gives, as the variables of this kit. A value that is left out is the one the demo opens with.
-       Not taken over: fine texture and key sounds, which the kit has not, and a second plastic on the rim alone, which becomes the title bar. */
+       Not taken over: fine texture, which the kit has not, the kind of click, as the kit has only one (candyglass-sound.js), and a second plastic on the rim alone, which becomes the title bar. */
     const SET = { tint: 'teal', clarity: 32, clarity2: 100, frost: 34, edge: 28, body: 'top', tint2: 'clear', accent: 'default', secondary: '#1b1b1d', modules: 'match', board: 'match', desk: '#ebebed', vents: 'slots', angle: -44, height: 23, spread: 32, strength: 44, refract: 25, fringe: 30, fringeFrom: 70, detail: 100, contrast: 31, ribOpacity: 23, ribWidth: 59, ribReach: 24 };
     const DYES = { smoke: [.72, .01, 262, '#6b7280'], grape: [.79, .15, 298, '#7a55c9'], teal: [.82, .115, 205, '#2fb3b5'], lime: [.88, .19, 128, '#a3cf2c'], tangerine: [.84, .16, 58, '#f59a3c'], clear: [.962, 0, 228, '#b9c6cc'] };
     const hex = c => '#' + c.map(v => Math.round(cl(0, v, 1) * 255).toString(16).padStart(2, '0')).join('');
@@ -445,7 +446,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
   const shut = which => { const w = pick(which); if (!w || w.hidden || !ask4(w, 'cl-close')) return; const had = w.contains(doc.activeElement); w.animate([{}, { opacity: 0, scale: .94 }], still(130)).finished.finally(() => { w.hidden = true; nextUp(w); if (had) requestAnimationFrame(() => [w._by, ...doc.querySelectorAll(`[data-cl-open="${CSS.escape(w.id)}"]`), ...w.parentElement.querySelectorAll(':scope>[data-cl-front]>.cl-keys>button')].find(e => e?.isConnected && !w.contains(e) && e.checkVisibility())?.focus({ preventScroll: true })); }); };   // back to what opened it; or to a key that would open it again; or to the window now in front
   const open = which => { const w = pick(which); if (!w) return; const come = doc.activeElement !== doc.body && !w.contains(doc.activeElement); if (doc.activeElement !== doc.body && !w.contains(doc.activeElement)) w._by = doc.activeElement; if (w._rolled && !w.hidden) curl(w); if (w.hidden) { w.hidden = false; w.animate([{ opacity: 0, scale: .94 }, {}], still(180)); } front(w); if (come) w.focus({ preventScroll: true }); if (NARROW.matches) w.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
   const least = w => (w.dataset.clMin || '260,160').split(',').map(Number), held = (desk, W, x, y) => [Math.min(desk.clientWidth - 80, Math.max(80 - W, x)), Math.min(desk.clientHeight - 48, Math.max(0, y))]; let named = 0;   // some of its bar can always be reached
-  const DO = [shut, curl, zoom], HANDS = 'a,button,input,select,textarea,label,summary,[role],[contenteditable],.cl-plate,.cl-tabs,.cl-list,.cl-slider,.cl-scrollbar';   // what a press is meant for something else on
+  const DO = [shut, curl, zoom], HANDS = 'a,button,input,select,textarea,label,summary,[role],[contenteditable],.cl-plate,.cl-tabs,.cl-list,.cl-slider,.cl-dial,.cl-scrollbar';   // what a press is meant for something else on
   const arm = w => { if (w.querySelector(':scope>.cl-keys')) return; const row = make('div', 'cl-keys', ['Close', 'Roll up', 'Fill the desk'].map((n, i) => `<button type="button" title="${n}" aria-label="${n}"${i ? ' aria-pressed="false"' : ''}><i></i></button>`).join('')), fixed = w.hasAttribute('data-cl-fixed'); if (fixed) row.lastChild.disabled = true; w.append(row); row.addEventListener('click', e => { const i = [...row.children].indexOf(e.target.closest('button')); if (i >= 0) DO[i](w); });
     /* The keyboard's way to do what is dragging for a mouse: on one of the three keys, arrows move the window, with Shift they change its size. So it needs no handle of its own to stop at */
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Window'); row.setAttribute('aria-description', fixed ? 'Arrow keys move it.' : 'Arrow keys move it. Shift and arrow keys change its size.');
@@ -546,6 +547,57 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
   on('input', e => { if (byHand && e.target.matches?.('.cl-slider')) fill(e.target); }, true);
   const tryFill = () => { if (byHand || moz) return; const t = make('input', 'cl-slider'); t.type = 'range'; t.value = 100; t.style.cssText = 'position:fixed;left:0;top:0;width:90px;visibility:hidden'; doc.body.append(t); requestAnimationFrame(() => requestAnimationFrame(() => { byHand = parseFloat(getComputedStyle(t).getPropertyValue('--cl-v')) < 90; t.remove(); fills(); })); };
 
+  /* ── Knob and dial ── In both, a plain <input type="range"> holds the value: it takes the arrow keys, tells a screen reader what it is and goes into a form. This draws what is seen of it, and turns it.
+     Both are drawn anew by the input event. So a script that sets a value has to send one, as with a slider. */
+  const TURN = '.cl-knob>input,.cl-dial>input', turned = new WeakMap(), RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), f2 = v => v.toFixed(2);
+  const span = i => ({ lo: +(i.min || 0), hi: +(i.max || 100), step: +i.step || 1 }), figures = (i, v = i.value) => (+v).toFixed((i.step.split('.')[1] || '').length);
+  const tell = i => { const u = i.dataset.clUnit; if (u) i.setAttribute('aria-valuetext', `${figures(i)} ${u}`); };
+  const put = (i, v) => { const was = i.value; i.value = v; if (i.value !== was) i.dispatchEvent(new Event('input', { bubbles: true })); };
+  /* One hold, from the press to the release. move gets every step of the pointer; back: a finger that turns out to scroll the page leaves the value as it was. cl-turn on the part while it is held: the sounds go by it too */
+  const hold = (e, box, i, move, done, back) => { const was = i.value, id = e.pointerId; e.preventDefault(); e.currentTarget.setPointerCapture(id); i.focus({ preventScroll: true, focusVisible: false }); box.classList.add('cl-turn');
+    const t = e.currentTarget, go = q => { if (q.pointerId === id) move(q); }, up = q => { if (q.pointerId !== id) return; for (const [n, f] of [['pointermove', go], ['pointerup', up], ['pointercancel', up]]) t.removeEventListener(n, f); if (back && q.type === 'pointercancel') put(i, was); box.classList.remove('cl-turn'); done?.(); if (i.value !== was) i.dispatchEvent(new Event('change', { bubbles: true })); };
+    t.addEventListener('pointermove', go); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up); };
+
+  /* What a finger covers is shown above it, on a strip of tape */
+  let tape; const shown = (el, text, y) => { if (text === null) return tape?.remove(); tape ||= make('div', 'cl-tooltip cl-reading'); tape.textContent = text; if (!tape.isConnected) (el.closest('dialog,[popover],.cl-dialog,.cl-popover') || doc.body).append(tape); const b = el.getBoundingClientRect(); tape.style.left = clamp(b.left + b.width / 2 - tape.offsetWidth / 2, 6, innerWidth - tape.offsetWidth - 6) + 'px'; tape.style.top = Math.max(6, Math.min(b.top, y - 30) - tape.offsetHeight - 10) + 'px'; };
+
+  /* The knob. A mouse drags it up or to the right for more. A finger can also do what it would do with a real one: take it by the rim and turn it, and the mark goes round with the finger. Put down on the middle, the finger pushes instead. */
+  const ARC = '<svg class="cl-arc" aria-hidden="true"><g filter="url(#cl-lip)"><circle class="cl-arc-lip" pathLength="100"/></g><circle pathLength="100"/><circle class="cl-arc-on" pathLength="100"/><g filter="url(#cl-groove)"><circle class="cl-arc-in" pathLength="100"/></g></svg><b></b>';
+  /* The ring is the groove of a slider, bent: its lit lower lip and the shade under its upper edge, which are the two box-shadows of a straight one. Kept once for all knobs */
+  const EDGE = 'x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"', groove = () => { if (doc.getElementById('cl-groove')) return; const s = make('div', '', `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="cl-groove" ${EDGE}><feComponentTransfer in="SourceAlpha"><feFuncA type="linear" slope="-20" intercept="1"/></feComponentTransfer><feOffset dy="1"/><feGaussianBlur stdDeviation="1" result="b"/><feComposite in="SourceGraphic" in2="b" operator="in"/></filter><filter id="cl-lip" ${EDGE}><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="20"/></feComponentTransfer><feOffset in="SourceGraphic" dy="1" result="o"/><feComposite in="o" in2="a" operator="out"/></filter></svg>`); doc.body.append(s.firstChild); };
+  const knob = i => { groove(); const k = i.parentNode, face = make('i', '', ARC); face.setAttribute('aria-hidden', 'true'); i.before(face);
+    const at = () => { const { lo, hi } = span(i); return (i.value - lo) / (hi - lo || 1); }, set = p => { const { lo, hi } = span(i); put(i, lo + p * (hi - lo)); };
+    k.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || i.matches(':disabled')) return; const x = e.clientX, y = e.clientY; let v = at();
+      if (e.pointerType === 'mouse') { const v0 = v; return hold(e, k, i, q => set(clamp(v0 + (y - q.clientY + q.clientX - x) / 150, 0, 1))); }
+      const b = face.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, turn = q => Math.atan2(q.clientY - cy, q.clientX - cx) / RAD, rim = Math.hypot(x - cx, y - cy) > b.width * .22; let way = '', a = 0, x1 = x, y1 = y;
+      hold(e, k, i, q => { const X = q.clientX, Y = q.clientY; if (!way) { if (Math.hypot(X - x, Y - y) < 5) return; way = rim ? 'turn' : Math.abs(X - x) > Math.abs(Y - y) ? 'x' : 'y'; a = turn(q); x1 = X; y1 = Y; }
+        const n = turn(q); v = clamp(v + (way === 'turn' ? ((n - a + 540) % 360 - 180) / 270 : way === 'x' ? (X - x1) / 190 : (y1 - Y) / 190), 0, 1); a = n; x1 = X; y1 = Y; set(v); shown(k, i.getAttribute('aria-valuetext') || figures(i), Y); }, () => shown(k, null)); });
+    return () => { k.style.setProperty('--cl-kn', at().toFixed(4)); tell(i); }; };
+
+  /* The dial. The scale is printed round a drum, of which the window shows AMAX degrees either side of the needle, DA degrees to a step: 2.2, or less on a wide dial, so that a rib is never wider than RIB px. A mark at angle a from the needle is drawn at R·sin(a) and loses light and weight with cos(a): that is all the drum is.
+     It is ribbed all round, one rib to a step: a groove half way between two steps and, on the flank that faces the light, a faint lit line. The marks stand on the crests, every second one, and every tenth is long.
+     A drag turns the drum by exactly what the pointer moved, so the rib under the thumb stays under it. For that the drum has a place of its own (pos) between the steps; let go, it settles on the nearest, like a wheel falling into its detent.
+     The figure beside it is always there: a dial is for an exact value, and the drum alone does not tell it. */
+  const AMAX = 66, RIB = 6;
+  const dial = i => { const d = i.parentNode, drum = make('i', '', '<svg aria-hidden="true"></svg>'), svg = drum.firstChild, out = make('output'), fig = make('b'), unit = make('small'); drum.setAttribute('aria-hidden', 'true'); out.setAttribute('aria-hidden', 'true'); out.append(fig, unit); i.before(drum); i.after(out);   // the output is for the eye: the input has said it already
+    const steps = () => { const { lo, hi, step } = span(i), a = Math.round(lo / step); return { lo: a, hi: a + Math.floor((hi - lo) / step + 1e-6), of: v => (v - lo) / step + a, value: t => lo + (t - a) * step }; }; let pos = steps().of(i.value), DA = 2.2, raf = 0, held = false, w = 0, h = 0;
+    const draw = () => { if (!w) return; const { lo, hi } = steps(), cx = w / 2, R = cx / Math.sin(AMAX * RAD), pitch = R * DA * RAD, X = a => f2(cx + R * Math.sin(a * RAD)); let ribs = '', marks = '';
+      const bar = (x, y1, y2, wide, al, c = '') => `<line x1="${x}" x2="${x}" y1="${f2(y1)}" y2="${f2(y2)}"${c} stroke-width="${f2(wide)}" opacity="${f2(al)}"/>`;
+      for (let t = Math.ceil(pos - AMAX / DA - 1); (t - pos) * DA < AMAX; t++) { const a = (t + .5 - pos) * DA, l = (t - .2 - pos) * DA, m = (t - pos) * DA;
+        if (Math.abs(a) < AMAX) { const c = Math.cos(a * RAD); ribs += bar(X(a), 0, h, Math.max(.7, pitch * c * .34), .34 + .3 * c, ' stroke="#000"'); }
+        if (Math.abs(l) < AMAX) { const c = Math.cos(l * RAD); ribs += bar(X(l), 0, h, Math.max(.5, pitch * c * .18), .2 * c ** 1.6, ' stroke="#fff"'); }
+        if (t % 2 === 0 && t >= lo && t <= hi && Math.abs(m) < AMAX) { const c = Math.cos(m * RAD), big = t % 10 === 0, half = (big ? .23 : .1) * h; marks += bar(X(m), h / 2 - half, h / 2 + half, (big ? 1.9 : 1.2) * (.4 + .6 * c), (big ? 1 : .78) * c ** 1.6); } }
+      svg.innerHTML = `<g>${ribs}</g><g class="cl-scale">${marks}</g>`; };
+    const settle = () => { cancelAnimationFrame(raf); const to = steps().of(i.value), step = () => { pos += (to - pos) * .4; if (calm.matches || Math.abs(to - pos) < .03) pos = to; else raf = requestAnimationFrame(step); draw(); }; step(); };
+    drum.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || i.matches(':disabled')) return; cancelAnimationFrame(raf); held = true; const x = e.clientX, p = pos, R = drum.getBoundingClientRect().width / 2 / Math.sin(AMAX * RAD), { lo, hi, value } = steps();
+      hold(e, d, i, q => { pos = clamp(p - (q.clientX - x) / R / RAD / DA, lo, hi); put(i, figures(i, value(Math.round(pos)))); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }, () => { held = false; settle(); }, true); });
+    new ResizeObserver(() => { w = drum.clientWidth; h = drum.clientHeight; DA = Math.min(2.2, RIB / (w / 2 / Math.sin(AMAX * RAD) * RAD)); draw(); }).observe(drum);
+    return () => { const { lo, hi } = span(i); fig.textContent = figures(i); fig.style.minWidth = Math.max(figures(i, lo).length, figures(i, hi).length) + 'ch'; unit.textContent = i.dataset.clUnit || ''; tell(i); if (!held) settle(); }; };
+  const turn = i => { let f = turned.get(i); if (!f) turned.set(i, f = (i.parentNode.matches('.cl-knob') ? knob : dial)(i)); f(); };
+  const turns = () => doc.querySelectorAll(TURN).forEach(i => { if (!turned.has(i)) turn(i); });
+  on('input', e => { if (e.target.matches?.(TURN)) turn(e.target); }, true);
+  on('reset', e => setTimeout(() => e.target.querySelectorAll?.(TURN).forEach(turn)));   // the fields only have their old values again after the event
+
   /* ── Toast ── Candyglass.toast('Draft saved') · Candyglass.toast('Message deleted', { action: 'Undo', onAction }) · returns a function that takes it away */
   const sdk = () => { if (!window.UISDK) throw Error('Candyglass: load ui-sdk.js before candyglass.js.'); return window.UISDK; };
   const toast = (text, { action, onAction, ms = action ? 8000 : 4000 } = {}) => { const { toast: say } = sdk();
@@ -563,7 +615,7 @@ float k=L.z>0.?smoothstep(0.,.3,t):1.;o=vec4(clamp(c,0.,1.)*mix(D,G,clamp((p.y-F
   /* a toast rests while the page moves on under it: its print is asked for again */
   let soon = 0; const inks = () => { soon ||= requestAnimationFrame(() => { soon = 0; doc.querySelectorAll('.cl-toast').forEach(t => t._ink?.()); }); };
   on('scroll', inks, { capture: true, passive: true }); on('transitionend', e => { if (e.target.matches?.('.cl-toast')) inks(); }); on('pointerup', inks);
-  const look = () => { ask(); rail(); fills(); counters(); lists(); windows().forEach(arm); doc.querySelectorAll('.cl-case,.cl-toast').forEach(shell); };
+  const look = () => { ask(); rail(); fills(); counters(); turns(); lists(); windows().forEach(arm); doc.querySelectorAll('.cl-case,.cl-toast').forEach(shell); };
   const start = () => { look(); tryFill(); doc.fonts?.ready.then(ask); new MutationObserver(all => { if (all.some(m => m.type === 'attributes' || m.addedNodes.length)) look(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] }); };
   doc.readyState === 'loading' ? on('DOMContentLoaded', start) : start();
 })();

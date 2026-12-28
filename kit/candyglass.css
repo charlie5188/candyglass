@@ -339,6 +339,43 @@ button.cl-select{background:radial-gradient(130% 130% at 50% 0%,var(--cl-key-a),
 /* How far the line is filled follows the cap itself, not a script, so it is right also when an app sets the value. candyglass.js does it where a browser cannot. */
 @supports (animation-timeline:--cl-a){.cl-slider{overflow:hidden;timeline-scope:--cl-cap-at;animation:cl-fill linear both reverse;animation-timeline:--cl-cap-at;animation-range:contain}.cl-slider::-webkit-slider-thumb{view-timeline:--cl-cap-at inline}}
 @property --cl-v{syntax:'<percentage>';inherits:true;initial-value:50%}
+
+/* ── Knob ── A cap in a ring that shows the value; the mark on it turns along. The cap itself does not turn, so the light on it stays put. --cl-kn, 0 to 1, and what is drawn come from candyglass.js; the input under it is the control. */
+.cl-knobs{display:flex;flex-wrap:wrap;gap:1.4em;font-size:var(--cl-text)}
+.cl-knob{position:relative;display:inline-grid;justify-items:center;gap:.35em;font:500 var(--cl-text)/1.43 var(--cl-font);color:var(--cl-ink);cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;--cl-kn:.5}
+.cl-knob>i{position:relative;display:block;font-size:.7em;width:6.4em;height:6.4em;border-radius:50%}
+.cl-knob>i~input{position:absolute;top:0;left:0;width:100%;height:4.48em;margin:0;opacity:0;pointer-events:none}
+.cl-knob>i::after{content:"";position:absolute;inset:1.05em;border-radius:50%;color-scheme:var(--cl-key-tone,inherit);
+  background:radial-gradient(circle,var(--cl-key-b) 0 56%,transparent 58%),repeating-conic-gradient(light-dark(rgba(20,20,30,.11),rgba(255,255,255,.1)) 0 4deg,transparent 4deg 14deg),radial-gradient(circle at 50% 24%,var(--cl-key-a),light-dark(oklab(from var(--cl-uk) calc(l - .115) a b),oklab(from var(--cl-uk) calc(l + .07) a b)) 82%);
+  box-shadow:0 0 0 1px var(--cl-key-seam),0 .3em .5em light-dark(rgba(20,20,30,.3),rgba(0,0,0,.65)),inset 0 .2em .3em -.1em light-dark(#fff,rgba(255,255,255,.25)),inset 0 -.3em .5em -.15em light-dark(rgba(20,20,30,.1),rgba(0,0,0,.5));transition:filter .12s}
+.cl-knob:hover>i::after,.cl-knob.cl-turn>i::after{filter:brightness(1.06)}
+.cl-knob>i>b{position:absolute;z-index:1;inset:1.05em;border-radius:50%;color-scheme:var(--cl-key-tone,inherit);rotate:calc(-135deg + var(--cl-kn)*270deg)}
+.cl-knob>i>b::before{content:"";position:absolute;left:50%;top:.34em;width:.2em;height:1.05em;translate:-50% 0;border-radius:99px;background:var(--cl-cap-ln)}
+.cl-arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:var(--cl-ln);stroke-linecap:round;pointer-events:none}
+.cl-arc circle{cx:50%;cy:50%;r:calc(50% - var(--cl-ln)/2);transform:rotate(135deg);transform-origin:50% 50%;stroke:var(--cl-track);stroke-dasharray:75px 100px}
+.cl-arc .cl-arc-lip{stroke:var(--cl-key-lip)}.cl-arc .cl-arc-in{stroke:var(--cl-track-in)}
+.cl-arc .cl-arc-on{stroke:var(--cl-val);stroke-dasharray:calc(var(--cl-kn)*75px) 100px;opacity:min(1,calc(var(--cl-kn)*999))}
+
+@property --cl-dial-far{syntax:'<color>';inherits:true;initial-value:#111}
+@property --cl-dial-mid{syntax:'<color>';inherits:true;initial-value:#111}
+/* ── Dial ── A wide wheel seen edge-on through a window, as on a radio. The needle stands still and the drum turns under it; the ribs, the scale and the figure come from candyglass.js.
+   far, mid: how dark a dark drum gets where it turns away. That goes by the surface it sits in, so both settle there: on a light page a drum that ends in black would be a black patch. */
+.cl-dial{--cl-dial-far:light-dark(oklab(from var(--cl-uk) calc(l*1.02) a b),oklab(from var(--cl-uk) calc(l*.36) calc(a*.4) calc(b*.4)));--cl-dial-mid:light-dark(oklab(from var(--cl-uk) calc(l*1.2) a b),oklab(from var(--cl-uk) calc(l*.75) calc(a*.8) calc(b*.8)));display:flex;align-items:center;gap:1em;min-width:0;font-size:var(--cl-text);color:var(--cl-ink)}
+.cl-dial>i{position:relative;flex:1;min-width:3em;height:calc(2.572em*var(--cl-sh,1));border-radius:calc(.76em*var(--cl-sh,1));overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;--cl-u:var(--cl-uk);color-scheme:var(--cl-key-tone,inherit);
+  --cl-dk:light-dark(oklab(from var(--cl-u) calc(l - .16) calc(a*1.3) calc(b*1.3)),var(--cl-dial-far));
+  background:radial-gradient(58% 170% at 50% 50%,var(--cl-key-a) 0%,var(--cl-key-b) 34%,light-dark(oklab(from var(--cl-u) calc(l - .12) calc(a*1.2) calc(b*1.2)),var(--cl-dial-mid)) 78%,var(--cl-dk) 100%);box-shadow:0 0 0 1px light-dark(rgba(20,20,30,.16),rgba(255,255,255,.11)),0 1px 0 1px var(--cl-key-lip)}
+.cl-dial.cl-turn>i{cursor:grabbing}
+.cl-dial>i~input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.cl-dial svg{position:absolute;inset:0;width:100%;height:100%}
+.cl-scale{stroke:var(--cl-cap-ln);stroke-linecap:round;filter:drop-shadow(0 0 1.5px light-dark(transparent,rgba(255,255,255,.35)))}
+.cl-dial>i::before{content:"";position:absolute;z-index:1;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,var(--cl-dk) 0,color-mix(in oklab,var(--cl-dk) 60%,transparent) 12%,transparent 34%,transparent 66%,color-mix(in oklab,var(--cl-dk) 60%,transparent) 88%,var(--cl-dk) 100%);
+  box-shadow:inset 0 .34em .5em -.08em light-dark(rgba(20,20,30,.24),rgba(0,0,0,.6)),inset 0 .1em .16em light-dark(rgba(20,20,30,.16),rgba(0,0,0,.45)),inset 0 -.2em .3em -.1em light-dark(rgba(20,20,30,.1),rgba(0,0,0,.4))}
+.cl-dial>i::after{content:"";position:absolute;z-index:2;left:50%;top:.3em;bottom:.3em;width:.16em;translate:-50% 0;border-radius:99px;background:var(--cl-val0);box-shadow:0 0 0 .5px rgba(0,0,0,.5);pointer-events:none}
+.cl-dial output{display:flex;align-items:baseline;white-space:nowrap;font:500 1.75em/1 var(--cl-font-mono);letter-spacing:-.04em}
+.cl-dial output b{font-weight:inherit;text-align:right}.cl-dial output small{margin-left:.35em;font-size:.5em;letter-spacing:0;color:var(--cl-ink-2)}.cl-dial output small:empty{display:none}
+:is(.cl-knob:has(>input:focus-visible)>i,.cl-dial:has(>input:focus-visible)>i){outline:2px solid var(--cl-accent);outline-offset:3px}
+:is(.cl-knob,.cl-dial):has(>input:disabled){opacity:.45}:is(.cl-knob,.cl-dial>i):has(~input:disabled),.cl-knob:has(>input:disabled){cursor:default}
+.cl-reading{z-index:9999}
 @keyframes cl-fill{from{--cl-v:0%}to{--cl-v:100%}}
 
 /* ── Combobox ── A text field with a list under it (ui-combobox). */
